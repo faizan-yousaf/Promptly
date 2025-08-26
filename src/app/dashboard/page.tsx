@@ -687,7 +687,7 @@ export default function Dashboard() {
 
           {/* Configuration Panel */}
           <div className="border-t border-white/10 p-4 bg-black/80 backdrop-blur-xl">
-            <div className="flex items-center space-x-4 mb-4 overflow-x-auto">
+            <div className="flex items-center space-x-4 mb-4">
               {[
                 { type: 'role', label: 'Role', icon: User },
                 { type: 'format', label: 'Format', icon: FileText },
@@ -734,7 +734,7 @@ export default function Dashboard() {
                       (config.type === 'format' && showFormatSelector) ||
                       (config.type === 'length' && showLengthSelector) ||
                       (config.type === 'tuning' && showTuningSelector)) && (
-                      <div className="absolute top-full left-0 mt-2 w-64 bg-black/90 backdrop-blur-xl border border-white/20 rounded-lg shadow-lg p-2 z-20">
+                      <div className="absolute bottom-full left-0 mb-2 w-64 bg-black/90 backdrop-blur-xl border border-white/20 rounded-lg shadow-lg p-2 z-50">
                         {config.type === 'role' && roleOptions.map((option) => (
                           <button
                             key={option.value}
