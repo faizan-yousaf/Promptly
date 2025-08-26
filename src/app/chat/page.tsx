@@ -36,6 +36,7 @@ type Role = 'developer' | 'marketer' | 'writer' | 'researcher' | 'entrepreneur' 
 type OutputFormat = 'text' | 'json';
 type ResponseLength = 'short' | 'medium' | 'long';
 type TuningOption = 'creative' | 'balanced' | 'precise';
+type AIModel = 'gemini' | 'groq';
 
 interface ChatMessage {
   id: string;
@@ -78,12 +79,14 @@ export default function ChatPage() {
   const [outputFormat, setOutputFormat] = useState<OutputFormat>('text');
   const [responseLength, setResponseLength] = useState<ResponseLength>('medium');
   const [tuningOption, setTuningOption] = useState<TuningOption>('balanced');
+  const [selectedModel, setSelectedModel] = useState<AIModel>('groq');
   
   // UI states
   const [showRoleSelector, setShowRoleSelector] = useState(false);
   const [showFormatSelector, setShowFormatSelector] = useState(false);
   const [showLengthSelector, setShowLengthSelector] = useState(false);
   const [showTuningSelector, setShowTuningSelector] = useState(false);
+  const [showModelSelector, setShowModelSelector] = useState(false);
   const [showChatMenu, setShowChatMenu] = useState(false);
   const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
   
@@ -290,12 +293,12 @@ export default function ChatPage() {
         },
         body: JSON.stringify({
           userInput: inputValue,
-          model: 'openrouter',
+          model: selectedModel,
           tone: tuningOption === 'creative' ? 'creative' : tuningOption === 'precise' ? 'professional' : 'friendly',
           role: selectedRole,
           language: 'en',
           agentMode: false,
-          openRouterModel: 'openai/gpt-4o',
+
         }),
       });
 
@@ -464,6 +467,11 @@ export default function ChatPage() {
     { value: 'precise', label: 'Precise', icon: Brain, desc: 'Accurate & focused' },
   ];
 
+  const modelOptions = [
+    { value: 'groq', label: 'Groq', icon: Zap, desc: 'Fast & efficient' },
+    { value: 'gemini', label: 'Gemini', icon: Sparkles, desc: 'Google AI model' },
+  ];
+
   const getCurrentOption = (type: string) => {
     switch (type) {
       case 'role':
@@ -474,6 +482,8 @@ export default function ChatPage() {
         return lengthOptions.find(opt => opt.value === responseLength);
       case 'tuning':
         return tuningOptions.find(opt => opt.value === tuningOption);
+      case 'model':
+        return modelOptions.find(opt => opt.value === selectedModel);
       default:
         return null;
     }
@@ -665,8 +675,8 @@ export default function ChatPage() {
           </div>
 
           {/* Messages */}
-          <div className={`flex-1 overflow-y-auto p-4 space-y-6 ${currentSession?.messages.length === 0 ? 'flex items-center justify-center' : ''}`}>
-            {currentSession?.messages.length === 0 ? (
+          <div className={`flex-1 overflow-y-auto p-4 space-y-6 ${!currentSession || currentSession.messages.length === 0 ? 'flex items-center justify-center' : ''}`}>
+            {!currentSession || currentSession.messages.length === 0 ? (
               <div className="text-center max-w-md">
                 <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-cyan-400/20 to-blue-500/20 rounded-full flex items-center justify-center">
                   <Bot className="w-8 h-8 text-cyan-400" />

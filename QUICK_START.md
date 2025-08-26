@@ -17,17 +17,12 @@ The only thing preventing your app from working is **missing environment variabl
 
 ### Step 1: Get API Keys (Choose at least one AI service)
 
-**Option A: OpenRouter (Recommended)**
-1. Visit https://openrouter.ai/keys
-2. Sign up and get your API key
-3. Provides access to GPT-4, Claude, and many other models
-
-**Option B: Google Gemini**
+**Option A: Google Gemini**
 1. Visit https://makersuite.google.com/app/apikey
 2. Create a new API key
 3. Free tier available
 
-**Option C: Groq**
+**Option B: Groq**
 1. Visit https://console.groq.com/keys
 2. Sign up and generate an API key
 3. Ultra-fast inference
@@ -58,7 +53,7 @@ The only thing preventing your app from working is **missing environment variabl
 
 ## 🎯 **Next Steps Priority**
 
-1. **HIGH**: Get at least one AI API key (OpenRouter recommended)
+1. **HIGH**: Get at least one AI API key (Gemini or Groq)
 2. **HIGH**: Set up Supabase database
 3. **HIGH**: Configure Clerk authentication
 4. **MEDIUM**: Fix ESLint warnings (optional but recommended)

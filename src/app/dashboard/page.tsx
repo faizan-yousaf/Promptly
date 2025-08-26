@@ -35,6 +35,7 @@ type Role = 'developer' | 'marketer' | 'writer' | 'researcher' | 'entrepreneur' 
 type OutputFormat = 'text' | 'json';
 type ResponseLength = 'short' | 'medium' | 'long';
 type TuningOption = 'creative' | 'balanced' | 'precise';
+type AIModel = 'gemini' | 'groq';
 
 interface ChatMessage {
   id: string;
@@ -77,12 +78,14 @@ export default function Dashboard() {
   const [outputFormat, setOutputFormat] = useState<OutputFormat>('text');
   const [responseLength, setResponseLength] = useState<ResponseLength>('medium');
   const [tuningOption, setTuningOption] = useState<TuningOption>('balanced');
+  const [selectedModel, setSelectedModel] = useState<AIModel>('groq');
   
   // UI states
   const [showRoleSelector, setShowRoleSelector] = useState(false);
   const [showFormatSelector, setShowFormatSelector] = useState(false);
   const [showLengthSelector, setShowLengthSelector] = useState(false);
   const [showTuningSelector, setShowTuningSelector] = useState(false);
+  const [showModelSelector, setShowModelSelector] = useState(false);
   const [showChatMenu, setShowChatMenu] = useState(false);
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -290,12 +293,12 @@ export default function Dashboard() {
         },
         body: JSON.stringify({
           userInput: inputValue,
-          model: 'openrouter',
+          model: selectedModel,
           tone: tuningOption === 'creative' ? 'creative' : tuningOption === 'precise' ? 'professional' : 'friendly',
           role: selectedRole,
           language: 'en',
           agentMode: false,
-          openRouterModel: 'openai/gpt-4o',
+
         }),
       });
 
@@ -436,6 +439,11 @@ export default function Dashboard() {
     { value: 'precise', label: 'Precise', icon: Brain, desc: 'Accurate & focused' },
   ];
 
+  const modelOptions = [
+    { value: 'groq', label: 'Groq', icon: Zap, desc: 'Fast & efficient' },
+    { value: 'gemini', label: 'Gemini', icon: Sparkles, desc: 'Google AI model' },
+  ];
+
   const getCurrentOption = (type: string) => {
     switch (type) {
       case 'role':
@@ -446,6 +454,8 @@ export default function Dashboard() {
         return lengthOptions.find(opt => opt.value === responseLength);
       case 'tuning':
         return tuningOptions.find(opt => opt.value === tuningOption);
+      case 'model':
+        return modelOptions.find(opt => opt.value === selectedModel);
       default:
         return null;
     }

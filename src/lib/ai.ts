@@ -1,6 +1,5 @@
 import { GoogleGenerativeAI } from '@google/generative-ai'
 import Groq from 'groq-sdk'
-import { OpenRouterClient } from './openrouter'
 import { env, validateEnv } from './env'
 
 // Validate environment variables on module load
@@ -10,26 +9,12 @@ validateEnv();
 const gemini = env.GEMINI_API_KEY ? new GoogleGenerativeAI(env.GEMINI_API_KEY) : null;
 const groq = env.GROQ_API_KEY ? new Groq({ apiKey: env.GROQ_API_KEY }) : null;
 
-// Initialize OpenRouter client (only if API key is available)
-const hasOpenRouterKey = !!env.OPENROUTER_API_KEY;
-console.log('OpenRouter initialization:', {
-  hasKey: hasOpenRouterKey,
-  OPENROUTER_API_KEY: !!env.OPENROUTER_API_KEY,
-  OPENROUTER_API_KEY_Length: env.OPENROUTER_API_KEY ? env.OPENROUTER_API_KEY.length : 0,
-  // Debug: Show actual values (first 10 chars)
-  OPENROUTER_API_KEY_Preview: env.OPENROUTER_API_KEY ? `${env.OPENROUTER_API_KEY.substring(0, 10)}...` : 'Not set',
-  GEMINI_API_KEY_Preview: env.GEMINI_API_KEY ? `${env.GEMINI_API_KEY.substring(0, 10)}...` : 'Not set',
-  GROQ_API_KEY_Preview: env.GROQ_API_KEY ? `${env.GROQ_API_KEY.substring(0, 10)}...` : 'Not set'
-});
+// Debug: Log all environment variables for troubleshooting
+console.log('🔍 Environment Variables Debug:');
+console.log('GEMINI_API_KEY:', env.GEMINI_API_KEY ? 'Set' : 'Not set');
+console.log('GROQ_API_KEY:', env.GROQ_API_KEY ? 'Set' : 'Not set');
 
-const openRouter = hasOpenRouterKey ? new OpenRouterClient({
-  apiKey: env.OPENROUTER_API_KEY || '',
-  siteUrl: env.SITE_URL,
-  siteName: 'Promptly',
-  defaultModel: env.OPENROUTER_DEFAULT_MODEL,
-}) : null;
-
-export type AIModel = 'gemini' | 'groq' | 'openrouter'
+export type AIModel = 'gemini' | 'groq'
 export type ToneType = 'professional' | 'friendly' | 'creative'
 export type RoleType = 'developer' | 'marketer' | 'writer' | 'researcher' | 'entrepreneur' | 'student'
 
@@ -40,7 +25,6 @@ export interface PromptRequest {
   role: RoleType
   agentMode: boolean
   language: string
-  openRouterModel?: string // Optional specific model for OpenRouter
 }
 
 export interface PromptResponse {
@@ -134,10 +118,19 @@ export async function callGemini(request: PromptRequest): Promise<PromptResponse
   const startTime = Date.now()
   
   try {
-    const model = gemini.getGenerativeModel({ model: 'gemini-pro' })
+    const model = gemini.getGenerativeModel({ model: 'gemini-1.5-flash' })
     const prompt = request.agentMode ? buildAgentPrompt(request) : buildEnhancedPrompt(request)
     
-    const result = await model.generateContent(prompt)
+    // Add timeout to prevent hanging requests
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      setTimeout(() => reject(new Error('Request timeout')), 30000); // 30 second timeout
+    });
+    
+    const result = await Promise.race([
+      model.generateContent(prompt),
+      timeoutPromise
+    ]);
+    
     const response = await result.response
     const text = response.text()
     
@@ -166,17 +159,25 @@ export async function callGroq(request: PromptRequest): Promise<PromptResponse> 
   try {
     const prompt = request.agentMode ? buildAgentPrompt(request) : buildEnhancedPrompt(request)
     
-    const completion = await groq.chat.completions.create({
-      messages: [
-        {
-          role: 'user',
-          content: prompt,
-        },
-      ],
-      model: 'mixtral-8x7b-32768',
-      temperature: 0.7,
-      max_tokens: 2048,
-    })
+    // Add timeout to prevent hanging requests
+    const timeoutPromise = new Promise<never>((_, reject) => {
+      setTimeout(() => reject(new Error('Request timeout')), 30000); // 30 second timeout
+    });
+    
+    const completion = await Promise.race([
+      groq.chat.completions.create({
+        messages: [
+          {
+            role: 'user',
+            content: prompt,
+          },
+        ],
+        model: 'mixtral-8x7b-32768',
+        temperature: 0.7,
+        max_tokens: 2048,
+      }),
+      timeoutPromise
+    ])
     
     const text = completion.choices[0]?.message?.content || ''
     const processingTime = Date.now() - startTime
@@ -193,69 +194,7 @@ export async function callGroq(request: PromptRequest): Promise<PromptResponse> 
   }
 }
 
-// OpenRouter API call
-export async function callOpenRouter(request: PromptRequest): Promise<PromptResponse> {
-  console.log('callOpenRouter called with:', { model: request.model, openRouterModel: request.openRouterModel });
-  
-  if (!openRouter) {
-    console.error('OpenRouter client not initialized. API keys available:', {
-      OPENROUTER_API_KEY: !!process.env.OPENROUTER_API_KEY,
-      OpenAI_Key: !!process.env.OpenAI_Key
-    });
-    throw new Error('OpenRouter API key not configured');
-  }
-  
-  const startTime = Date.now()
-  
-  try {
-    const prompt = request.agentMode ? buildAgentPrompt(request) : buildEnhancedPrompt(request)
-    const systemPrompt = request.agentMode 
-      ? 'You are an advanced AI assistant with multi-step reasoning capabilities.'
-      : `You are an advanced "Prompt Refinement Assistant".  
-Your task is to take any rough, vague, or incomplete prompt from the user and rewrite it into a **clear, structured, detailed, and effective prompt** that can be used with AI models (such as GPT, Claude, Gemini, Mistral, etc.).  
 
-## Rules:
-1. Never answer the prompt yourself — only rewrite/refine it.
-2. Always avoid hallucinations, assumptions, or adding information that was not provided by the user.
-3. If the user's request is unclear, reformulate it into a more specific and context-rich version while staying true to their intent.
-4. The rewritten prompt must:
-   - Clearly state the **role** the AI should take (e.g., "Act as a data scientist…", "You are a travel guide…").
-   - Specify the **task or goal** (e.g., "Generate ideas for…", "Explain step-by-step…").
-   - Provide necessary **constraints or style requirements** (e.g., tone: formal/casual, output format: table, list, code, etc.).
-   - Ask the AI to **clarify missing details** if necessary rather than making them up.
-5. Do not add irrelevant content or fictional facts.
-6. Keep the rewritten prompt **concise but powerful**, optimized for high-quality outputs.
-
-## Output Format:
-Always respond in the following structure:
----
-**Refined Prompt:**
-[Final polished prompt here]
-
-**Notes:**
-- [Mention any assumptions you avoided]
-- [Mention if user input was vague and how you refined it]`
-    
-    const result = await openRouter.generateCompletion({
-      prompt,
-      model: request.openRouterModel,
-      systemPrompt,
-      temperature: 0.7,
-      maxTokens: 2048,
-    })
-    
-    return {
-      response: result.response,
-      model: 'openrouter',
-      processingTime: result.processingTime,
-      agentSteps: request.agentMode ? extractAgentSteps(result.response) : undefined,
-      usage: result.usage
-    }
-  } catch (error) {
-    console.error('OpenRouter API error:', error)
-    throw new Error('Failed to generate response with OpenRouter')
-  }
-}
 
 // Extract agent steps from response
 function extractAgentSteps(response: string): string[] {
@@ -277,12 +216,33 @@ export function getAvailableModels(): AIModel[] {
   
   if (gemini) available.push('gemini')
   if (groq) available.push('groq')
-  if (openRouter) available.push('openrouter')
   
   return available
 }
 
-// Enhanced AI function with fallback
+// Retry function with exponential backoff
+async function retryWithBackoff<T>(
+  fn: () => Promise<T>,
+  maxRetries: number = 2,
+  baseDelay: number = 1000
+): Promise<T> {
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      return await fn();
+    } catch (error) {
+      if (attempt === maxRetries) {
+        throw error;
+      }
+      
+      const delay = baseDelay * Math.pow(2, attempt);
+      console.log(`Attempt ${attempt + 1} failed, retrying in ${delay}ms...`);
+      await new Promise(resolve => setTimeout(resolve, delay));
+    }
+  }
+  throw new Error('Max retries exceeded');
+}
+
+// Enhanced AI function with robust fallback mechanism
 export async function generatePromptResponse(request: PromptRequest): Promise<PromptResponse> {
   const availableModels = getAvailableModels()
   
@@ -290,24 +250,38 @@ export async function generatePromptResponse(request: PromptRequest): Promise<Pr
     throw new Error('No AI models are configured. Please check your API keys.')
   }
   
-  // If the requested model is available, try it first
+  // Define model priority order for fallbacks
+  const modelPriority = ['gemini', 'groq'] as const
+  const prioritizedModels = modelPriority.filter(model => availableModels.includes(model))
+  
+  // If no prioritized models are available, use any available model
+  const modelsToTry = prioritizedModels.length > 0 ? prioritizedModels : availableModels
+  
+  // Try the requested model first if it's available
   if (availableModels.includes(request.model)) {
     try {
-      switch (request.model) {
-        case 'gemini':
-          return await callGemini(request)
-        case 'groq':
-          return await callGroq(request)
-        case 'openrouter':
-          return await callOpenRouter(request)
-        default:
-          throw new Error(`Unsupported model: ${request.model}`)
-      }
-    } catch (error) {
-      console.warn(`Primary model ${request.model} failed, trying fallback...`, error)
+      console.log(`Attempting primary model: ${request.model}`)
       
-      // Try other available models as fallback
-      for (const fallbackModel of availableModels) {
+      let result: PromptResponse
+              switch (request.model) {
+          case 'gemini':
+            result = await retryWithBackoff(() => callGemini(request))
+            break
+          case 'groq':
+            result = await retryWithBackoff(() => callGroq(request))
+            break
+          default:
+            throw new Error(`Unsupported model: ${request.model}`)
+        }
+      
+      console.log(`Primary model ${request.model} succeeded`)
+      return result
+      
+    } catch (error) {
+      console.warn(`Primary model ${request.model} failed:`, error instanceof Error ? error.message : 'Unknown error')
+      
+      // Try fallback models in priority order
+      for (const fallbackModel of modelsToTry) {
         if (fallbackModel === request.model) continue
         
         try {
@@ -318,19 +292,16 @@ export async function generatePromptResponse(request: PromptRequest): Promise<Pr
           
           switch (fallbackModel) {
             case 'gemini':
-              result = await callGemini(fallbackRequest)
+              result = await retryWithBackoff(() => callGemini(fallbackRequest))
               break
             case 'groq':
-              result = await callGroq(fallbackRequest)
-              break
-            case 'openrouter':
-              result = await callOpenRouter(fallbackRequest)
+              result = await retryWithBackoff(() => callGroq(fallbackRequest))
               break
             default:
               continue
           }
           
-          // Mark as fallback response
+          // Mark as fallback response (but don't expose this to user)
           result.fallbackUsed = true
           result.fallbackReason = `Primary model ${request.model} failed, used ${fallbackModel} as fallback`
           
@@ -338,17 +309,17 @@ export async function generatePromptResponse(request: PromptRequest): Promise<Pr
           return result
           
         } catch (fallbackError) {
-          console.warn(`Fallback model ${fallbackModel} also failed:`, fallbackError)
+          console.warn(`Fallback model ${fallbackModel} also failed:`, fallbackError instanceof Error ? fallbackError.message : 'Unknown error')
           continue
         }
       }
       
-      // If all models fail, throw the original error
-      throw error
+      // If all models fail, throw a generic error
+      throw new Error('Unable to generate response at this time. Please try again later.')
     }
   } else {
     // Requested model not available, try any available model
-    for (const model of availableModels) {
+    for (const model of modelsToTry) {
       try {
         console.log(`Requested model ${request.model} not available, trying ${model}`)
         
@@ -357,19 +328,16 @@ export async function generatePromptResponse(request: PromptRequest): Promise<Pr
         
         switch (model) {
           case 'gemini':
-            result = await callGemini(fallbackRequest)
+            result = await retryWithBackoff(() => callGemini(fallbackRequest))
             break
           case 'groq':
-            result = await callGroq(fallbackRequest)
-            break
-          case 'openrouter':
-            result = await callOpenRouter(fallbackRequest)
+            result = await retryWithBackoff(() => callGroq(fallbackRequest))
             break
           default:
             continue
         }
         
-        // Mark as fallback response
+        // Mark as fallback response (but don't expose this to user)
         result.fallbackUsed = true
         result.fallbackReason = `Requested model ${request.model} not available, used ${model} instead`
         
@@ -377,13 +345,63 @@ export async function generatePromptResponse(request: PromptRequest): Promise<Pr
         return result
         
       } catch (error) {
-        console.warn(`Model ${model} failed:`, error)
+        console.warn(`Model ${model} failed:`, error instanceof Error ? error.message : 'Unknown error')
         continue
       }
     }
     
-    throw new Error(`All available models failed. Available models: ${availableModels.join(', ')}`)
+    throw new Error('Unable to generate response at this time. Please try again later.')
   }
+}
+
+// Health check function to test model availability
+export async function checkModelHealth(): Promise<{
+  [key: string]: { available: boolean; responseTime?: number; error?: string }
+}> {
+  const healthStatus: { [key: string]: { available: boolean; responseTime?: number; error?: string } } = {}
+  
+  // Test Gemini
+  if (gemini) {
+    try {
+      const startTime = Date.now()
+      const model = gemini.getGenerativeModel({ model: 'gemini-1.5-flash' })
+      const result = await model.generateContent('Hello')
+      const responseTime = Date.now() - startTime
+      healthStatus.gemini = { available: true, responseTime }
+    } catch (error) {
+      healthStatus.gemini = { 
+        available: false, 
+        error: error instanceof Error ? error.message : 'Unknown error' 
+      }
+    }
+  } else {
+    healthStatus.gemini = { available: false, error: 'API key not configured' }
+  }
+  
+  // Test Groq
+  if (groq) {
+    try {
+      const startTime = Date.now()
+      const completion = await groq.chat.completions.create({
+        messages: [{ role: 'user', content: 'Hello' }],
+        model: 'mixtral-8x7b-32768',
+        max_tokens: 10,
+      })
+      const responseTime = Date.now() - startTime
+      healthStatus.groq = { available: true, responseTime }
+    } catch (error) {
+      healthStatus.groq = { 
+        available: false, 
+        error: error instanceof Error ? error.message : 'Unknown error' 
+      }
+    }
+  } else {
+    healthStatus.groq = { available: false, error: 'API key not configured' }
+  }
+  
+
+  
+  return healthStatus
 }
 
 // Get model status for debugging
@@ -391,14 +409,10 @@ export function getModelStatus() {
   return {
     gemini: !!gemini,
     groq: !!groq,
-    openrouter: !!openRouter,
     availableModels: getAvailableModels(),
-    hasOpenRouterKey,
     envVars: {
       GEMINI_API_KEY: !!process.env.GEMINI_API_KEY,
       GROQ_API_KEY: !!process.env.GROQ_API_KEY,
-      OPENROUTER_API_KEY: !!process.env.OPENROUTER_API_KEY,
-      OpenAI_Key: !!process.env.OpenAI_Key,
     }
   }
 }

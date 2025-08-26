@@ -59,10 +59,8 @@ const fileEnv = loadEnvFromFile();
 // Export environment variables with validation
 export const env = {
   // AI Services
-  OPENROUTER_API_KEY: process.env.OPENROUTER_API_KEY || fileEnv.OPENROUTER_API_KEY,
   GEMINI_API_KEY: process.env.GEMINI_API_KEY || fileEnv.GEMINI_API_KEY,
   GROQ_API_KEY: process.env.GROQ_API_KEY || fileEnv.GROQ_API_KEY,
-  OPENROUTER_DEFAULT_MODEL: process.env.OPENROUTER_DEFAULT_MODEL || fileEnv.OPENROUTER_DEFAULT_MODEL || 'openai/gpt-4o',
   
   // Clerk Authentication
   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || fileEnv.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
@@ -81,7 +79,6 @@ export const env = {
 // Validation function
 export function validateEnv() {
   const required = [
-    'OPENROUTER_API_KEY',
     'GEMINI_API_KEY', 
     'GROQ_API_KEY',
     'NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY',

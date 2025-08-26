@@ -1,23 +1,27 @@
 import { NextResponse } from 'next/server';
-import { getModelStatus } from '@/lib/ai';
+import { checkModelHealth, getModelStatus } from '@/lib/ai';
 
 export async function GET() {
   try {
+    const healthStatus = await checkModelHealth();
     const modelStatus = getModelStatus();
     
     return NextResponse.json({
-      success: true,
-      message: 'AI Model Status',
-      data: modelStatus,
+      message: 'AI Model Health Check',
       timestamp: new Date().toISOString(),
-      recommendations: getRecommendations(modelStatus)
+      health: healthStatus,
+      status: modelStatus,
+      summary: {
+        totalModels: Object.keys(modelStatus).filter(key => key !== 'envVars' && key !== 'availableModels').length,
+        availableModels: modelStatus.availableModels.length,
+        healthyModels: Object.values(healthStatus).filter(model => model.available).length,
+      }
     });
   } catch (error) {
-    console.error('Error getting AI status:', error);
+    console.error('Health check error:', error);
     return NextResponse.json(
       { 
-        success: false,
-        error: 'Failed to get AI model status',
+        error: 'Failed to check model health',
         timestamp: new Date().toISOString()
       },
       { status: 500 }
@@ -33,7 +37,6 @@ function getRecommendations(status: any) {
       type: 'error',
       message: 'No AI models are configured. Please add at least one API key to your .env.local file.',
       actions: [
-        'Add OPENROUTER_API_KEY for OpenRouter access',
         'Add GEMINI_API_KEY for Google Gemini access',
         'Add GROQ_API_KEY for Groq access'
       ]
@@ -59,7 +62,7 @@ function getRecommendations(status: any) {
   }
   
   // Check specific model configurations
-  if (!status.gemini && !status.groq && !status.openrouter) {
+  if (!status.gemini && !status.groq) {
     recommendations.push({
       type: 'error',
       message: 'No AI models are properly configured.',

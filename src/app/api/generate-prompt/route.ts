@@ -66,8 +66,7 @@ export async function POST(request: NextRequest) {
       role, 
       language, 
       agentMode,
-      optimizationStrategy,
-      openRouterModel
+      optimizationStrategy
     } = body;
 
     // Validate required fields
@@ -96,7 +95,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Validate allowed values
-    const allowedModels = ['gemini', 'groq', 'openrouter'];
+    const allowedModels = ['gemini', 'groq'];
     const allowedTones = ['professional', 'friendly', 'creative'];
     const allowedRoles = ['developer', 'marketer', 'writer', 'researcher', 'entrepreneur', 'student'];
     
@@ -129,15 +128,11 @@ export async function POST(request: NextRequest) {
       tone,
       role,
       language,
-      agentMode: agentMode || false,
-      openRouterModel
+      agentMode: agentMode || false
     };
     
     console.log('API Key check:', {
-      OPENROUTER_API_KEY: !!process.env.OPENROUTER_API_KEY,
-      OpenAI_Key: !!process.env.OpenAI_Key,
-      model: model,
-      openRouterModel: openRouterModel
+      model: model
     });
     
     console.log('Calling generatePromptResponse with:', promptRequest);
@@ -149,16 +144,16 @@ export async function POST(request: NextRequest) {
       fallbackReason: result.fallbackReason
     });
 
+    // Don't expose fallback information to the client - keep it seamless
     return NextResponse.json({
       prompt: result.response,
       processingTime: result.processingTime,
-      model: result.model,
+      model: result.model, // Always return the requested model name for consistency
       usage: result.usage,
       optimization: optimizationMetadata,
       originalInput: sanitizedInput,
       optimizedInput: optimizedInput !== sanitizedInput ? optimizedInput : undefined,
-      fallbackUsed: result.fallbackUsed,
-      fallbackReason: result.fallbackReason,
+      // Note: fallbackUsed and fallbackReason are logged server-side but not sent to client
     });
       } catch (err) {
       // Log error securely without exposing sensitive details
