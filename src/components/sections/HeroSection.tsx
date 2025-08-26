@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { useRef } from 'react';
+import { useAuth } from '@clerk/nextjs';
 import { Button } from "@/components/ui/Button"
 import Aurora from '@/components/Aurora'
 import StarBorder from '@/components/StarBorder'
@@ -12,6 +13,7 @@ interface HeroSectionProps {
 
 export default function HeroSection({ mousePosition }: HeroSectionProps) {
   const heroRef = useRef<HTMLElement>(null);
+  const { isSignedIn, isLoaded } = useAuth();
 
   return (
     <section ref={heroRef} className="relative min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8 z-10">
@@ -41,16 +43,29 @@ export default function HeroSection({ mousePosition }: HeroSectionProps) {
           </p>
         </div>
         <div className="mt-8">
-          <Link href="/dashboard">
-            <StarBorder
-              as="div"
-              className="cursor-pointer"
-              color="cyan"
-              speed="5s"
-            >
-              Get Started
-            </StarBorder>
-          </Link>
+          {isLoaded && isSignedIn ? (
+            <Link href="/chat" target="_blank">
+              <StarBorder
+                as="div"
+                className="cursor-pointer"
+                color="cyan"
+                speed="5s"
+              >
+                Get Started
+              </StarBorder>
+            </Link>
+          ) : (
+            <Link href="/sign-up">
+              <StarBorder
+                as="div"
+                className="cursor-pointer"
+                color="cyan"
+                speed="5s"
+              >
+                Get Started
+              </StarBorder>
+            </Link>
+          )}
         </div>
       </div>
     </section>

@@ -80,10 +80,11 @@ const Navigation: React.FC<NavigationProps> = ({ currentPage = 'home' }) => {
                 {isSignedIn ? (
                   <div className="flex items-center space-x-4">
                     <Link
-                      href="/dashboard"
+                      href="/chat"
+                      target="_blank"
                       className="bg-gradient-to-r from-[#0ea5e9] to-[#06b6d4] hover:from-[#0284c7] hover:to-[#0891b2] text-black px-6 py-2.5 rounded-full font-semibold text-sm transition-all duration-200 hover:scale-105 hover:shadow-lg hover:shadow-[#0ea5e9]/25 glow-primary"
                     >
-                      Dashboard
+                      Chat
                     </Link>
                     <UserButton 
                       appearance={{
@@ -162,11 +163,12 @@ const Navigation: React.FC<NavigationProps> = ({ currentPage = 'home' }) => {
                     {isSignedIn ? (
                       <div className="space-y-2">
                         <Link
-                          href="/dashboard"
+                          href="/chat"
+                          target="_blank"
                           onClick={() => setIsMobileMenuOpen(false)}
                           className="block w-full bg-gradient-to-r from-cyan-400 to-blue-500 text-black px-4 py-3 rounded-lg font-semibold text-center transition-all duration-200 hover:scale-105"
                         >
-                          Dashboard
+                          Chat
                         </Link>
                         <SignOutButton>
                           <button className="block w-full text-gray-400 hover:text-white px-4 py-2 text-center transition-colors">
