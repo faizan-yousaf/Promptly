@@ -294,7 +294,7 @@ export default function ChatPage() {
         body: JSON.stringify({
           userInput: inputValue,
           model: selectedModel,
-          tone: tuningOption === 'creative' ? 'creative' : tuningOption === 'precise' ? 'professional' : 'friendly',
+          style: tuningOption === 'creative' ? 'creative' : tuningOption === 'precise' ? 'analytical' : 'structured',
           role: selectedRole,
           language: 'en',
           agentMode: false,

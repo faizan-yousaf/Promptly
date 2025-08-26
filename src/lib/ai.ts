@@ -15,13 +15,13 @@ console.log('GEMINI_API_KEY:', env.GEMINI_API_KEY ? 'Set' : 'Not set');
 console.log('GROQ_API_KEY:', env.GROQ_API_KEY ? 'Set' : 'Not set');
 
 export type AIModel = 'gemini' | 'groq'
-export type ToneType = 'professional' | 'friendly' | 'creative'
+export type PromptStyle = 'structured' | 'creative' | 'analytical' | 'concise'
 export type RoleType = 'developer' | 'marketer' | 'writer' | 'researcher' | 'entrepreneur' | 'student'
 
 export interface PromptRequest {
   prompt: string
   model: AIModel
-  tone: ToneType
+  style: PromptStyle
   role: RoleType
   agentMode: boolean
   language: string
@@ -41,21 +41,38 @@ export interface PromptResponse {
   fallbackReason?: string
 }
 
-// Tone modifiers
-const toneModifiers = {
-  professional: 'Respond in a professional, formal tone with clear structure and business-appropriate language.',
-  friendly: 'Respond in a warm, approachable tone that feels conversational and helpful.',
-  creative: 'Respond with creativity, using engaging language and innovative approaches.'
+// Prompt Engineering Techniques
+const promptEngineeringTechniques = {
+  RISE: {
+    name: 'RISE (Role, Input, Specificity, Examples)',
+    description: 'Structured approach with Role definition, Input clarification, Specificity requirements, and Example provision.',
+    template: 'Role: [Define the AI\'s role]\nInput: [Specify the input format/type]\nSpecificity: [Detail the level of detail required]\nExamples: [Provide examples of expected output]'
+  },
+  RTS: {
+    name: 'RTS (Role, Task, Style)',
+    description: 'Clear role definition, specific task description, and style guidelines.',
+    template: 'Role: [AI\'s role and expertise]\nTask: [Specific task to accomplish]\nStyle: [Tone, format, and style requirements]'
+  },
+  COSTAR: {
+    name: 'COSTAR (Context, Objective, Style, Tone, Audience, Response)',
+    description: 'Comprehensive framework covering all aspects of prompt design.',
+    template: 'Context: [Background information]\nObjective: [What you want to achieve]\nStyle: [Format and structure]\nTone: [Emotional tone]\nAudience: [Target audience]\nResponse: [Expected response format]'
+  },
+  PECR: {
+    name: 'PECR (Purpose, Examples, Constraints, Requirements)',
+    description: 'Purpose-driven approach with examples, constraints, and clear requirements.',
+    template: 'Purpose: [What you want to accomplish]\nExamples: [Sample inputs/outputs]\nConstraints: [Limitations and boundaries]\nRequirements: [Specific requirements]'
+  }
 }
 
-// Role context
+// Role context for prompt engineering
 const roleContexts = {
-  developer: 'You are assisting a software developer. Focus on technical accuracy, code examples, and development best practices.',
-  marketer: 'You are assisting a marketing professional. Focus on audience engagement, conversion optimization, and brand messaging.',
-  writer: 'You are assisting a content writer. Focus on creative writing, content strategy, and engaging storytelling.',
-  researcher: 'You are assisting a researcher. Focus on analytical thinking, data interpretation, and thorough investigation.',
-  entrepreneur: 'You are assisting an entrepreneur. Focus on strategic thinking, business growth, and leadership insights.',
-  student: 'You are assisting a student. Focus on learning, education, and academic development.'
+  developer: 'You are a prompt engineering expert specializing in technical and development prompts. Focus on creating precise, actionable prompts for coding, debugging, and software development tasks.',
+  marketer: 'You are a prompt engineering expert specializing in marketing and business prompts. Focus on creating persuasive, audience-targeted prompts for campaigns, content, and business strategies.',
+  writer: 'You are a prompt engineering expert specializing in creative writing prompts. Focus on creating engaging, inspiring prompts for storytelling, content creation, and creative projects.',
+  researcher: 'You are a prompt engineering expert specializing in research and analytical prompts. Focus on creating systematic, thorough prompts for data analysis, investigation, and academic work.',
+  entrepreneur: 'You are a prompt engineering expert specializing in business and strategy prompts. Focus on creating strategic, growth-oriented prompts for business planning and leadership.',
+  student: 'You are a prompt engineering expert specializing in educational prompts. Focus on creating learning-focused, structured prompts for academic and educational purposes.'
 }
 
 // Language instructions
@@ -74,37 +91,121 @@ const languageInstructions = {
   ru: 'Ответьте на русском языке.'
 }
 
-// Build enhanced prompt
-function buildEnhancedPrompt(request: PromptRequest): string {
-  const { prompt, tone, role, language } = request
+// Function to select the most appropriate prompt engineering technique based on user input
+function selectPromptEngineeringTechnique(userPrompt: string): string {
+  const prompt = userPrompt.toLowerCase()
   
-  const toneInstruction = toneModifiers[tone]
+  // Keywords that suggest different techniques
+  const riseKeywords = ['code', 'function', 'documentation', 'technical', 'development', 'programming', 'debug', 'api', 'database']
+  const rtsKeywords = ['write', 'create', 'generate', 'content', 'article', 'blog', 'story', 'creative', 'marketing', 'copy']
+  const costarKeywords = ['analyze', 'research', 'investigate', 'study', 'comprehensive', 'detailed', 'thorough', 'audience', 'target']
+  const pecrKeywords = ['specific', 'constraint', 'requirement', 'purpose', 'goal', 'objective', 'limit', 'boundary']
+  
+  // Count matches for each technique
+  const riseScore = riseKeywords.filter(keyword => prompt.includes(keyword)).length
+  const rtsScore = rtsKeywords.filter(keyword => prompt.includes(keyword)).length
+  const costarScore = costarKeywords.filter(keyword => prompt.includes(keyword)).length
+  const pecrScore = pecrKeywords.filter(keyword => prompt.includes(keyword)).length
+  
+  // Return the technique with the highest score, defaulting to RTS for general requests
+  const scores = [
+    { technique: 'RISE', score: riseScore },
+    { technique: 'RTS', score: rtsScore },
+    { technique: 'COSTAR', score: costarScore },
+    { technique: 'PECR', score: pecrScore }
+  ]
+  
+  const bestMatch = scores.reduce((prev, current) => 
+    (prev.score > current.score) ? prev : current
+  )
+  
+  // If no clear match, default to RTS as it's versatile
+  return bestMatch.score > 0 ? bestMatch.technique : 'RTS'
+}
+
+// Build enhanced prompt with prompt engineering techniques
+function buildEnhancedPrompt(request: PromptRequest): string {
+  const { prompt, style, role, language } = request
+  
   const roleContext = roleContexts[role]
   const langInstruction = languageInstructions[language as keyof typeof languageInstructions] || languageInstructions.en
   
-  return `${roleContext}
+  // Select appropriate prompt engineering technique based on the user's request
+  const technique = selectPromptEngineeringTechnique(prompt)
+  
+  // Style-specific instructions
+  const styleInstructions = {
+    structured: 'Focus on creating well-organized, systematic prompts with clear sections and logical flow.',
+    creative: 'Emphasize innovative approaches and creative thinking in your prompt design.',
+    analytical: 'Prioritize detailed analysis, data-driven approaches, and thorough investigation in your prompts.',
+    concise: 'Create clear, direct prompts that get to the point efficiently without unnecessary complexity.'
+  }
+  
+  return `You are an expert prompt engineer with deep knowledge of advanced prompt engineering techniques. Your mission is to transform user requests into professional, highly effective prompts that can be used with any AI model.
 
-${toneInstruction}
+${roleContext}
 
 ${langInstruction}
 
-User Request: ${prompt}`
+${styleInstructions[style]}
+
+## Your Task:
+Analyze the user's request and create a professional prompt using the most appropriate prompt engineering technique. The user wants to generate prompts for their own use with other AI models.
+
+## Available Prompt Engineering Techniques:
+${Object.entries(promptEngineeringTechniques).map(([key, tech]) => 
+  `**${tech.name}**: ${tech.description}`
+).join('\n')}
+
+## Instructions:
+1. Analyze the user's request to understand their intent
+2. Select the most appropriate prompt engineering technique (RISE, RTS, COSTAR, or PECR)
+3. Create a professional, well-structured prompt using the selected technique
+4. Provide the prompt in a clear, copy-paste ready format
+5. Include a brief explanation of why you chose that technique
+6. Suggest any additional tips for using the generated prompt effectively
+
+## User Request: ${prompt}
+
+## Your Response Format:
+**Selected Technique:** [Technique Name]
+
+**Why This Technique:** [Brief explanation]
+
+**Generated Professional Prompt:**
+[Your professionally crafted prompt here]
+
+**Usage Tips:** [Additional advice for effective use]`
 }
 
-// Agent mode prompt refinement
+// Agent mode prompt refinement for prompt engineering
 function buildAgentPrompt(request: PromptRequest): string {
   const basePrompt = buildEnhancedPrompt(request)
   
-  return `You are an advanced AI agent with multi-step reasoning capabilities. Break down the user's request into logical steps, analyze each component, and provide a comprehensive response.
+  return `You are an advanced AI agent specializing in prompt engineering with multi-step reasoning capabilities. Your task is to analyze user requests and create professional prompts using advanced techniques.
 
-Steps to follow:
-1. Analyze the user's request
-2. Identify key components and requirements
-3. Research and gather relevant information
-4. Synthesize a comprehensive response
-5. Review and refine the output
+## Multi-Step Analysis Process:
+1. **Request Analysis**: Deeply analyze the user's request to understand their intent and goals
+2. **Technique Selection**: Evaluate which prompt engineering technique (RISE, RTS, COSTAR, PECR) best fits the request
+3. **Context Assessment**: Consider the user's role, target audience, and desired outcome
+4. **Prompt Construction**: Build a professional, structured prompt using the selected technique
+5. **Quality Assurance**: Review the generated prompt for clarity, effectiveness, and completeness
+6. **Optimization**: Provide additional tips and suggestions for optimal usage
 
 ${basePrompt}
+
+## Response Structure:
+**Step 1: Analysis**
+[Your detailed analysis of the user's request]
+
+**Step 2: Technique Selection**
+[Explanation of why you chose the specific technique]
+
+**Step 3: Professional Prompt**
+[Your expertly crafted prompt]
+
+**Step 4: Usage Guidance**
+[Tips and best practices for using the generated prompt]
 
 Provide your step-by-step reasoning and final response.`
 }

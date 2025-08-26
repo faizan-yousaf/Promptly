@@ -8,14 +8,10 @@ interface AIStatus {
   data: {
     gemini: boolean;
     groq: boolean;
-    openrouter: boolean;
     availableModels: string[];
-    hasOpenRouterKey: boolean;
     envVars: {
       GEMINI_API_KEY: boolean;
       GROQ_API_KEY: boolean;
-      OPENROUTER_API_KEY: boolean;
-      OpenAI_Key: boolean;
     };
   };
   recommendations: Array<{
@@ -55,14 +51,10 @@ export default function TestAIPage() {
         data: {
           gemini: false,
           groq: false,
-          openrouter: false,
           availableModels: [],
-          hasOpenRouterKey: false,
           envVars: {
             GEMINI_API_KEY: false,
             GROQ_API_KEY: false,
-            OPENROUTER_API_KEY: false,
-            OpenAI_Key: false,
           }
         },
         recommendations: []
@@ -83,7 +75,7 @@ export default function TestAIPage() {
         body: JSON.stringify({
           userInput: testInput,
           model,
-          tone: 'friendly',
+          style: 'structured',
           role: 'developer',
           language: 'en',
           agentMode: false,
@@ -157,10 +149,7 @@ export default function TestAIPage() {
                   <h3 className="font-semibold">Groq</h3>
                   <p>{status.data.groq ? '✅ Available' : '❌ Not configured'}</p>
                 </div>
-                <div className={`p-4 rounded-lg ${status.data.openrouter ? 'bg-green-900' : 'bg-red-900'}`}>
-                  <h3 className="font-semibold">OpenRouter</h3>
-                  <p>{status.data.openrouter ? '✅ Available' : '❌ Not configured'}</p>
-                </div>
+
                 <div className="p-4 rounded-lg bg-blue-900">
                   <h3 className="font-semibold">Available Models</h3>
                   <p>{status.data.availableModels.length}</p>
@@ -172,8 +161,6 @@ export default function TestAIPage() {
                 <div className="grid grid-cols-2 gap-2 text-sm">
                   <div>GEMINI_API_KEY: {status.data.envVars.GEMINI_API_KEY ? '✅' : '❌'}</div>
                   <div>GROQ_API_KEY: {status.data.envVars.GROQ_API_KEY ? '✅' : '❌'}</div>
-                  <div>OPENROUTER_API_KEY: {status.data.envVars.OPENROUTER_API_KEY ? '✅' : '❌'}</div>
-                  <div>OpenAI_Key: {status.data.envVars.OpenAI_Key ? '✅' : '❌'}</div>
                 </div>
               </div>
               

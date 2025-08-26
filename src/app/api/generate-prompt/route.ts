@@ -62,7 +62,7 @@ export async function POST(request: NextRequest) {
     const { 
       userInput, 
       model, 
-      tone, 
+      style, 
       role, 
       language, 
       agentMode,
@@ -70,7 +70,7 @@ export async function POST(request: NextRequest) {
     } = body;
 
     // Validate required fields
-    if (!userInput || !model || !tone || !role || !language) {
+    if (!userInput || !model || !style || !role || !language) {
       return NextResponse.json(
         { error: 'Missing required fields' },
         { status: 400 }
@@ -96,10 +96,10 @@ export async function POST(request: NextRequest) {
 
     // Validate allowed values
     const allowedModels = ['gemini', 'groq'];
-    const allowedTones = ['professional', 'friendly', 'creative'];
+    const allowedStyles = ['structured', 'creative', 'analytical', 'concise'];
     const allowedRoles = ['developer', 'marketer', 'writer', 'researcher', 'entrepreneur', 'student'];
     
-    if (!allowedModels.includes(model) || !allowedTones.includes(tone) || !allowedRoles.includes(role)) {
+    if (!allowedModels.includes(model) || !allowedStyles.includes(style) || !allowedRoles.includes(role)) {
       return NextResponse.json(
         { error: 'Invalid parameter values' },
         { status: 400 }
@@ -114,7 +114,7 @@ export async function POST(request: NextRequest) {
       const optimized = PromptOptimizer.optimize(
         sanitizedInput,
         optimizationStrategy,
-        { tone, role, language }
+        { style, role, language }
       );
       
       optimizedInput = optimized.optimizedPrompt;
@@ -125,7 +125,7 @@ export async function POST(request: NextRequest) {
     const promptRequest: PromptRequest = {
       prompt: optimizedInput,
       model,
-      tone,
+      style,
       role,
       language,
       agentMode: agentMode || false
