@@ -273,7 +273,7 @@ export async function callGroq(request: PromptRequest): Promise<PromptResponse> 
             content: prompt,
           },
         ],
-        model: 'mixtral-8x7b-32768',
+        model: 'llama-3.3-70b-versatile',
         temperature: 0.7,
         max_tokens: 2048,
       }),
@@ -485,7 +485,7 @@ export async function checkModelHealth(): Promise<{
       const startTime = Date.now()
       const completion = await groq.chat.completions.create({
         messages: [{ role: 'user', content: 'Hello' }],
-        model: 'mixtral-8x7b-32768',
+        model: 'llama-3.3-70b-versatile',
         max_tokens: 10,
       })
       const responseTime = Date.now() - startTime
