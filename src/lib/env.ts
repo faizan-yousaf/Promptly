@@ -6,107 +6,92 @@ import fs from 'fs';
 const envPath = path.join(process.cwd(), '.env.local');
 config({ path: envPath });
 
-// Fallback: Direct file reading if dotenv doesn't work
-function loadEnvFromFile() {
-  if (!fs.existsSync(envPath)) {
-    console.warn('⚠️ .env.local file not found');
-    return {};
-  }
-
-  // Try different encodings to handle the file properly
-  let content = '';
-  try {
-    // First try UTF-8
-    content = fs.readFileSync(envPath, 'utf8');
-  } catch (error) {
-    try {
-      // If UTF-8 fails, try UTF-16
-      content = fs.readFileSync(envPath, 'utf16le');
-    } catch (error2) {
-      console.error('Error reading .env.local file:', error2);
-      return {};
-    }
-  }
-
-  // Clean up the content - remove null bytes and normalize
-  content = content.replace(/\u0000/g, '');
+// Environment variables interface
+interface EnvVars {
+  // AI Services
+  GEMINI_API_KEY: string;
+  GROQ_API_KEY: string;
   
-  const lines = content.split('\n');
-  const envVars: Record<string, string> = {};
+  // Clerk Authentication
+  NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: string;
+  CLERK_SECRET_KEY: string;
+  
+  // Application Settings
+  SITE_URL: string;
+  NODE_ENV: string;
+}
 
-  for (const line of lines) {
-    const trimmedLine = line.trim();
-    if (trimmedLine && !trimmedLine.startsWith('#')) {
-      const [key, ...valueParts] = trimmedLine.split('=');
-      if (key && valueParts.length > 0) {
-        const value = valueParts.join('=').trim();
-        // Clean up the key and value
-        const cleanKey = key.trim().replace(/\u0000/g, '');
-        const cleanValue = value.replace(/\u0000/g, '');
-        if (cleanKey && cleanValue) {
-          envVars[cleanKey] = cleanValue;
+// Load environment variables from file
+function loadEnvFromFile() {
+  try {
+    const envPath = path.join(process.cwd(), '.env.local');
+    
+    if (fs.existsSync(envPath)) {
+      const envContent = fs.readFileSync(envPath, 'utf8');
+      const envVars: Record<string, string> = {};
+      
+      envContent.split('\n').forEach((line: string) => {
+        const trimmedLine = line.trim();
+        if (trimmedLine && !trimmedLine.startsWith('#')) {
+          const [key, ...valueParts] = trimmedLine.split('=');
+          if (key && valueParts.length > 0) {
+            envVars[key.trim()] = valueParts.join('=').trim();
+          }
         }
-      }
+      });
+      
+      return envVars;
     }
+  } catch (error) {
+    console.warn('Could not load .env.local file:', error);
   }
-
-  return envVars;
+  
+  return {};
 }
 
 // Get environment variables with fallback
 const fileEnv = loadEnvFromFile();
 
-// Export environment variables with validation
-export const env = {
+export const env: EnvVars = {
   // AI Services
-  GEMINI_API_KEY: process.env.GEMINI_API_KEY || fileEnv.GEMINI_API_KEY,
-  GROQ_API_KEY: process.env.GROQ_API_KEY || fileEnv.GROQ_API_KEY,
+  GEMINI_API_KEY: process.env.GEMINI_API_KEY || fileEnv.GEMINI_API_KEY || '',
+  GROQ_API_KEY: process.env.GROQ_API_KEY || fileEnv.GROQ_API_KEY || '',
   
   // Clerk Authentication
-  NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || fileEnv.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
-  CLERK_SECRET_KEY: process.env.CLERK_SECRET_KEY || fileEnv.CLERK_SECRET_KEY,
-  
-  // Supabase Database
-  NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_PUBLIC_SUPABASE_URL || fileEnv.NEXT_PUBLIC_SUPABASE_URL,
-  NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || fileEnv.NEXT_PUBLIC_SUPABASE_ANON_KEY,
-  SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY || fileEnv.SUPABASE_SERVICE_ROLE_KEY,
+  NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || fileEnv.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || '',
+  CLERK_SECRET_KEY: process.env.CLERK_SECRET_KEY || fileEnv.CLERK_SECRET_KEY || '',
   
   // Application Settings
   SITE_URL: process.env.SITE_URL || fileEnv.SITE_URL || 'http://localhost:3000',
   NODE_ENV: process.env.NODE_ENV || fileEnv.NODE_ENV || 'development',
 };
 
-// Validation function
+// Validate environment variables
 export function validateEnv() {
-  const required = [
-    'GEMINI_API_KEY', 
+  const requiredVars = [
+    'GEMINI_API_KEY',
     'GROQ_API_KEY',
     'NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY',
-    'CLERK_SECRET_KEY',
-    'NEXT_PUBLIC_SUPABASE_URL',
-    'NEXT_PUBLIC_SUPABASE_ANON_KEY',
-    'SUPABASE_SERVICE_ROLE_KEY'
+    'CLERK_SECRET_KEY'
   ];
+
+  const missingVars = requiredVars.filter(varName => !env[varName as keyof EnvVars]);
   
-  const missing = required.filter(key => !env[key as keyof typeof env]);
-  
-  if (missing.length > 0) {
-    console.warn('⚠️ Missing environment variables:', missing);
+  if (missingVars.length > 0) {
+    console.warn('Missing environment variables:', missingVars);
     return false;
   }
   
-  console.log('✅ All environment variables loaded successfully');
   return true;
 }
 
 // Debug function
 export function debugEnv() {
   console.log('🔍 Environment Variables Debug:');
-  Object.entries(env).forEach(([key, value]) => {
-    if (value) {
-      console.log(`  ✅ ${key}: ${value.substring(0, 10)}...`);
-    } else {
-      console.log(`  ❌ ${key}: Not set`);
-    }
-  });
+  console.log('NODE_ENV:', env.NODE_ENV);
+  console.log('SITE_URL:', env.SITE_URL);
+  console.log('GEMINI_API_KEY:', env.GEMINI_API_KEY ? '✅ Set' : '❌ Missing');
+  console.log('GROQ_API_KEY:', env.GROQ_API_KEY ? '✅ Set' : '❌ Missing');
+  console.log('CLERK_PUBLISHABLE_KEY:', env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ? '✅ Set' : '❌ Missing');
+  console.log('CLERK_SECRET_KEY:', env.CLERK_SECRET_KEY ? '✅ Set' : '❌ Missing');
 }
