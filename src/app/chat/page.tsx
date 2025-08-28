@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import { useAuth } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 import { UserButton } from '@clerk/nextjs';
+import { useChatSessions, type ChatMessage, type ChatSession } from '@/lib/hooks/useChatSessions';
 import { 
   Send, 
   Plus, 
@@ -38,32 +39,26 @@ type ResponseLength = 'short' | 'medium' | 'long';
 type TuningOption = 'creative' | 'balanced' | 'precise';
 type AIModel = 'gemini' | 'groq';
 
-interface ChatMessage {
-  id: string;
-  content: string;
-  isUser: boolean;
-  timestamp: Date;
-  role?: Role;
-  format?: OutputFormat;
-  length?: ResponseLength;
-  tuning?: TuningOption;
-}
-
-interface ChatSession {
-  id: string;
-  title: string;
-  messages: ChatMessage[];
-  createdAt: Date;
-  lastMessage: Date;
-}
-
 export default function ChatPage() {
   const { isSignedIn, isLoaded } = useAuth();
   const router = useRouter();
   
+  // Use the chat sessions hook
+  const {
+    sessions: chatSessions,
+    currentSession,
+    loading: sessionsLoading,
+    error: sessionsError,
+    createSession,
+    loadSession,
+    updateSessionTitle,
+    deleteSession,
+    addMessage,
+    updateSessionMessages,
+    setCurrentSession,
+  } = useChatSessions();
+  
   const [inputValue, setInputValue] = useState('');
-  const [currentSession, setCurrentSession] = useState<ChatSession | null>(null);
-  const [chatSessions, setChatSessions] = useState<ChatSession[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
@@ -223,17 +218,11 @@ export default function ChatPage() {
     }
   };
 
-  const createNewSession = () => {
-    const newSession: ChatSession = {
-      id: Date.now().toString(),
-      title: 'New Chat',
-      messages: [],
-      createdAt: new Date(),
-      lastMessage: new Date(),
-    };
-    setCurrentSession(newSession);
-    setChatSessions(prev => [newSession, ...prev]);
+  const createNewSession = async () => {
+    const newSession = await createSession('New Chat');
+    if (newSession) {
     setSidebarOpen(false);
+    }
   };
 
   const generateSessionTitle = (firstMessage: string): string => {
@@ -247,15 +236,8 @@ export default function ChatPage() {
 
     let session = currentSession;
     if (!session) {
-      session = {
-        id: Date.now().toString(),
-        title: generateSessionTitle(inputValue),
-        messages: [],
-        createdAt: new Date(),
-        lastMessage: new Date(),
-      };
-      setCurrentSession(session);
-      setChatSessions(prev => [session!, ...prev]);
+      session = await createSession(generateSessionTitle(inputValue));
+      if (!session) return;
     }
 
     const userMessage: ChatMessage = {
@@ -269,15 +251,14 @@ export default function ChatPage() {
       tuning: tuningOption,
     };
 
-    const updatedSession = {
-      ...session,
-      messages: [...session.messages, userMessage],
-      lastMessage: new Date(),
-      title: session.messages.length === 0 ? generateSessionTitle(inputValue) : session.title,
-    };
+    // Add user message to session
+    await addMessage(userMessage);
+    
+    // Update session title if it's the first message
+    if (session.messages.length === 0) {
+      await updateSessionTitle(session.id, generateSessionTitle(inputValue));
+    }
 
-    setCurrentSession(updatedSession);
-    setChatSessions(prev => prev.map(s => s.id === session!.id ? updatedSession : s));
     setInputValue('');
     setIsGenerating(true);
     setIsTyping(true);
@@ -298,7 +279,6 @@ export default function ChatPage() {
           role: selectedRole,
           language: 'en',
           agentMode: false,
-
         }),
       });
 
@@ -321,14 +301,8 @@ export default function ChatPage() {
         timestamp: new Date(),
       };
 
-      const finalSession = {
-        ...updatedSession,
-        messages: [...updatedSession.messages, aiMessage],
-        lastMessage: new Date(),
-      };
-
-      setCurrentSession(finalSession);
-      setChatSessions(prev => prev.map(s => s.id === session!.id ? finalSession : s));
+      // Add AI message to session
+      await addMessage(aiMessage);
     } catch (error) {
       console.error('Error generating response:', error);
       const errorContent = error instanceof Error ? error.message : 'Unknown error occurred';
@@ -339,14 +313,8 @@ export default function ChatPage() {
         timestamp: new Date(),
       };
 
-      const errorSession = {
-        ...updatedSession,
-        messages: [...updatedSession.messages, errorMessage],
-        lastMessage: new Date(),
-      };
-
-      setCurrentSession(errorSession);
-      setChatSessions(prev => prev.map(s => s.id === session!.id ? errorSession : s));
+      // Add error message to session
+      await addMessage(errorMessage);
     } finally {
       setIsGenerating(false);
       setIsTyping(false);
@@ -361,11 +329,8 @@ export default function ChatPage() {
     }
   };
 
-  const deleteSession = (sessionId: string) => {
-    setChatSessions(prev => prev.filter(s => s.id !== sessionId));
-    if (currentSession?.id === sessionId) {
-      setCurrentSession(null);
-    }
+  const handleDeleteSession = async (sessionId: string) => {
+    await deleteSession(sessionId);
   };
 
   const exportChat = (session: ChatSession) => {
@@ -489,13 +454,34 @@ export default function ChatPage() {
     }
   };
 
-  // Show loading state while checking authentication - moved after all hooks
-  if (!isLoaded || !isSignedIn) {
+  // Show loading state while checking authentication or loading sessions
+  if (!isLoaded || !isSignedIn || sessionsLoading) {
     return (
       <div className="min-h-screen bg-black flex items-center justify-center">
         <div className="text-white text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0ea5e9] mx-auto mb-4"></div>
           <p>Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // Show error state
+  if (sessionsError) {
+    return (
+      <div className="min-h-screen bg-black flex items-center justify-center">
+        <div className="text-white text-center max-w-md">
+          <div className="w-16 h-16 mx-auto mb-4 bg-red-500/20 rounded-full flex items-center justify-center">
+            <span className="text-red-400 text-2xl">⚠️</span>
+          </div>
+          <h3 className="text-xl font-semibold mb-2">Error Loading Chats</h3>
+          <p className="text-white/60 mb-4">{sessionsError}</p>
+          <button
+            onClick={() => window.location.reload()}
+            className="bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-500 hover:to-blue-600 text-black px-4 py-2 rounded-lg font-semibold"
+          >
+            Try Again
+          </button>
         </div>
       </div>
     );
@@ -592,7 +578,7 @@ export default function ChatPage() {
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          deleteSession(session.id);
+                          handleDeleteSession(session.id);
                         }}
                         className="opacity-0 group-hover:opacity-100 p-1 hover:bg-white/10 rounded transition-colors"
                       >
@@ -658,7 +644,7 @@ export default function ChatPage() {
                         </button>
                         <button
                           onClick={() => {
-                            deleteSession(currentSession.id);
+                            handleDeleteSession(currentSession.id);
                             setShowChatMenu(false);
                           }}
                           className="w-full flex items-center space-x-3 p-2 hover:bg-white/10 rounded-lg transition-colors text-left text-red-400 hover:text-red-300"
