@@ -1,4 +1,4 @@
-import { clsx, type ClassValue } from "clsx"
+import { type ClassValue, clsx } from "clsx"
 import { twMerge } from "tailwind-merge"
 
 export function cn(...inputs: ClassValue[]) {
@@ -7,13 +7,18 @@ export function cn(...inputs: ClassValue[]) {
 
 export function validateEnvironmentVariables() {
   const requiredVars = [
-    'NEXT_PUBLIC_SUPABASE_URL',
-    'NEXT_PUBLIC_SUPABASE_ANON_KEY'
-  ]
+    'GEMINI_API_KEY',
+    'GROQ_API_KEY',
+    'NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY',
+    'CLERK_SECRET_KEY'
+  ];
+
+  const missingVars = requiredVars.filter(varName => !process.env[varName]);
   
-  const missing = requiredVars.filter(varName => !process.env[varName])
-  
-  if (missing.length > 0) {
-    throw new Error(`Missing required environment variables: ${missing.join(', ')}`)
+  if (missingVars.length > 0) {
+    console.warn('Missing environment variables:', missingVars);
+    return false;
   }
+  
+  return true;
 }
