@@ -95,7 +95,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Validate allowed values
-    const allowedModels = ['gemini', 'groq'];
+    const allowedModels = ['gemini', 'groq', 'chatgpt', 'claude', 'perplexity', 'dalle', 'midjourney', 'stable-diffusion'];
     const allowedStyles = ['structured', 'creative', 'analytical', 'concise'];
     const allowedRoles = ['developer', 'marketer', 'writer', 'researcher', 'entrepreneur', 'student'];
     
