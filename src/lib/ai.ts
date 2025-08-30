@@ -14,7 +14,7 @@ console.log('🔍 Environment Variables Debug:');
 console.log('GEMINI_API_KEY:', env.GEMINI_API_KEY ? 'Set' : 'Not set');
 console.log('GROQ_API_KEY:', env.GROQ_API_KEY ? 'Set' : 'Not set');
 
-export type AIModel = 'gemini' | 'groq'
+export type AIModel = 'gemini' | 'groq' | 'chatgpt' | 'claude' | 'perplexity' | 'dalle' | 'midjourney' | 'stable-diffusion' | 'bolt.new' | 'v0.dev' | 'lovable' | 'trae' | 'minimax' | 'cursor' | 'github-copilot' | 'replit' | 'codespaces'
 export type PromptStyle = 'structured' | 'creative' | 'analytical' | 'concise'
 export type RoleType = 'developer' | 'marketer' | 'writer' | 'researcher' | 'entrepreneur' | 'student'
 
@@ -95,17 +95,36 @@ const languageInstructions = {
 function selectPromptEngineeringTechnique(userPrompt: string): string {
   const prompt = userPrompt.toLowerCase()
   
-  // Keywords that suggest different techniques
-  const riseKeywords = ['code', 'function', 'documentation', 'technical', 'development', 'programming', 'debug', 'api', 'database']
-  const rtsKeywords = ['write', 'create', 'generate', 'content', 'article', 'blog', 'story', 'creative', 'marketing', 'copy']
-  const costarKeywords = ['analyze', 'research', 'investigate', 'study', 'comprehensive', 'detailed', 'thorough', 'audience', 'target']
-  const pecrKeywords = ['specific', 'constraint', 'requirement', 'purpose', 'goal', 'objective', 'limit', 'boundary']
+  // Enhanced keywords that suggest different techniques
+  const riseKeywords = ['code', 'function', 'documentation', 'technical', 'development', 'programming', 'debug', 'api', 'database', 'algorithm', 'system', 'architecture', 'framework', 'library', 'module', 'class', 'method', 'variable', 'loop', 'condition', 'error', 'exception', 'test', 'unit', 'integration', 'deployment', 'server', 'client', 'frontend', 'backend', 'fullstack', 'mobile', 'web', 'app', 'application']
   
-  // Count matches for each technique
-  const riseScore = riseKeywords.filter(keyword => prompt.includes(keyword)).length
-  const rtsScore = rtsKeywords.filter(keyword => prompt.includes(keyword)).length
-  const costarScore = costarKeywords.filter(keyword => prompt.includes(keyword)).length
-  const pecrScore = pecrKeywords.filter(keyword => prompt.includes(keyword)).length
+  const rtsKeywords = ['write', 'create', 'generate', 'content', 'article', 'blog', 'story', 'creative', 'marketing', 'copy', 'email', 'letter', 'proposal', 'report', 'document', 'script', 'dialogue', 'conversation', 'message', 'post', 'social', 'media', 'advertisement', 'campaign', 'brand', 'voice', 'tone', 'style', 'narrative', 'plot', 'character', 'scene', 'description', 'summary', 'review', 'analysis', 'opinion', 'perspective', 'viewpoint']
+  
+  const costarKeywords = ['analyze', 'research', 'investigate', 'study', 'comprehensive', 'detailed', 'thorough', 'audience', 'target', 'market', 'customer', 'user', 'demographic', 'psychographic', 'behavior', 'preference', 'need', 'pain', 'point', 'solution', 'problem', 'challenge', 'opportunity', 'trend', 'pattern', 'insight', 'finding', 'conclusion', 'recommendation', 'strategy', 'approach', 'methodology', 'framework', 'model', 'theory', 'hypothesis', 'experiment', 'survey', 'interview', 'focus', 'group', 'data', 'statistics', 'metrics', 'kpi', 'performance', 'evaluation', 'assessment']
+  
+  const pecrKeywords = ['specific', 'constraint', 'requirement', 'purpose', 'goal', 'objective', 'limit', 'boundary', 'deadline', 'budget', 'resource', 'time', 'scope', 'quality', 'standard', 'criteria', 'condition', 'rule', 'policy', 'guideline', 'procedure', 'process', 'workflow', 'step', 'phase', 'stage', 'milestone', 'deliverable', 'output', 'result', 'outcome', 'success', 'failure', 'risk', 'mitigation', 'contingency', 'backup', 'alternative', 'option', 'choice', 'decision', 'priority', 'importance', 'urgency', 'critical', 'essential', 'mandatory', 'optional', 'flexible', 'rigid', 'strict', 'loose']
+  
+  // Count matches for each technique with weighted scoring
+  const riseScore = riseKeywords.filter(keyword => prompt.includes(keyword)).length * 1.2 // Slight boost for technical content
+  const rtsScore = rtsKeywords.filter(keyword => prompt.includes(keyword)).length * 1.0 // Base weight
+  const costarScore = costarKeywords.filter(keyword => prompt.includes(keyword)).length * 1.1 // Boost for analytical content
+  const pecrScore = pecrKeywords.filter(keyword => prompt.includes(keyword)).length * 1.3 // Higher boost for specific requirements
+  
+  // Additional context-based scoring
+  if (prompt.includes('image') || prompt.includes('visual') || prompt.includes('picture') || prompt.includes('photo') || prompt.includes('art') || prompt.includes('design')) {
+    // For image-related prompts, prefer RTS or PECR
+    return Math.random() > 0.5 ? 'RTS' : 'PECR'
+  }
+  
+  if (prompt.includes('email') || prompt.includes('message') || prompt.includes('communication')) {
+    // For communication prompts, prefer COSTAR for audience targeting
+    return 'COSTAR'
+  }
+  
+  if (prompt.includes('code') || prompt.includes('programming') || prompt.includes('technical')) {
+    // For technical prompts, prefer RISE
+    return 'RISE'
+  }
   
   // Return the technique with the highest score, defaulting to RTS for general requests
   const scores = [
@@ -119,8 +138,15 @@ function selectPromptEngineeringTechnique(userPrompt: string): string {
     (prev.score > current.score) ? prev : current
   )
   
-  // If no clear match, default to RTS as it's versatile
-  return bestMatch.score > 0 ? bestMatch.technique : 'RTS'
+  // If no clear match, use intelligent default based on prompt length and complexity
+  if (bestMatch.score === 0) {
+    if (prompt.length < 50) return 'RTS' // Short prompts -> RTS
+    if (prompt.includes('?') && prompt.split(' ').length > 10) return 'COSTAR' // Complex questions -> COSTAR
+    if (prompt.includes('for') && prompt.includes('to')) return 'PECR' // Purpose-driven -> PECR
+    return 'RTS' // Default fallback
+  }
+  
+  return bestMatch.technique
 }
 
 // Build enhanced prompt with prompt engineering techniques
@@ -318,6 +344,9 @@ export function getAvailableModels(): AIModel[] {
   if (gemini) available.push('gemini')
   if (groq) available.push('groq')
   
+  // Add all supported models (they will use fallback to available APIs)
+  available.push('chatgpt', 'claude', 'perplexity', 'dalle', 'midjourney', 'stable-diffusion')
+  
   return available
 }
 
@@ -352,7 +381,7 @@ export async function generatePromptResponse(request: PromptRequest): Promise<Pr
   }
   
   // Define model priority order for fallbacks
-  const modelPriority = ['gemini', 'groq'] as const
+  const modelPriority = ['gemini', 'groq', 'chatgpt', 'claude', 'perplexity'] as const
   const prioritizedModels = modelPriority.filter(model => availableModels.includes(model))
   
   // If no prioritized models are available, use any available model
@@ -364,16 +393,26 @@ export async function generatePromptResponse(request: PromptRequest): Promise<Pr
       console.log(`Attempting primary model: ${request.model}`)
       
       let result: PromptResponse
-              switch (request.model) {
-          case 'gemini':
-            result = await retryWithBackoff(() => callGemini(request))
-            break
-          case 'groq':
-            result = await retryWithBackoff(() => callGroq(request))
-            break
-          default:
-            throw new Error(`Unsupported model: ${request.model}`)
-        }
+      switch (request.model) {
+        case 'gemini':
+          result = await retryWithBackoff(() => callGemini(request))
+          break
+        case 'groq':
+          result = await retryWithBackoff(() => callGroq(request))
+          break
+        case 'chatgpt':
+        case 'claude':
+        case 'perplexity':
+        case 'dalle':
+        case 'midjourney':
+        case 'stable-diffusion':
+          // For now, use Groq as fallback for unsupported models
+          console.log(`Model ${request.model} not yet implemented, using Groq as fallback`)
+          result = await retryWithBackoff(() => callGroq(request))
+          break
+        default:
+          throw new Error(`Unsupported model: ${request.model}`)
+      }
       
       console.log(`Primary model ${request.model} succeeded`)
       return result
@@ -396,6 +435,15 @@ export async function generatePromptResponse(request: PromptRequest): Promise<Pr
               result = await retryWithBackoff(() => callGemini(fallbackRequest))
               break
             case 'groq':
+              result = await retryWithBackoff(() => callGroq(fallbackRequest))
+              break
+            case 'chatgpt':
+            case 'claude':
+            case 'perplexity':
+            case 'dalle':
+            case 'midjourney':
+            case 'stable-diffusion':
+              // For now, use Groq as fallback for unsupported models
               result = await retryWithBackoff(() => callGroq(fallbackRequest))
               break
             default:
@@ -432,6 +480,15 @@ export async function generatePromptResponse(request: PromptRequest): Promise<Pr
             result = await retryWithBackoff(() => callGemini(fallbackRequest))
             break
           case 'groq':
+            result = await retryWithBackoff(() => callGroq(fallbackRequest))
+            break
+          case 'chatgpt':
+          case 'claude':
+          case 'perplexity':
+          case 'dalle':
+          case 'midjourney':
+          case 'stable-diffusion':
+            // For now, use Groq as fallback for unsupported models
             result = await retryWithBackoff(() => callGroq(fallbackRequest))
             break
           default:

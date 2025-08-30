@@ -8,7 +8,7 @@ const CACHE_TTL = 5 * 60 * 1000; // 5 minutes
 interface RAGRequest {
   query?: string;
   userInput?: string;
-  model?: 'gemini' | 'groq' | 'chatgpt' | 'claude' | 'perplexity' | 'dalle' | 'midjourney' | 'stable-diffusion';
+  model?: 'gemini' | 'groq' | 'chatgpt' | 'claude' | 'perplexity' | 'dalle' | 'midjourney' | 'stable-diffusion' | 'bolt.new' | 'v0.dev' | 'lovable' | 'trae' | 'minimax' | 'cursor' | 'github-copilot' | 'replit' | 'codespaces';
   top_k?: number;
   use_cache?: boolean;
   style?: string;

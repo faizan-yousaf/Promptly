@@ -28,14 +28,16 @@ import {
   MoreVertical,
   Mic,
   MicOff,
-  Volume2
+  Volume2,
+  Search,
+  Image
 } from 'lucide-react';
 
 type Role = 'developer' | 'marketer' | 'writer' | 'researcher' | 'entrepreneur' | 'student';
 type OutputFormat = 'text' | 'json';
 type ResponseLength = 'short' | 'medium' | 'long';
 type TuningOption = 'creative' | 'balanced' | 'precise';
-type AIModel = 'gemini' | 'groq';
+type AIModel = 'gemini' | 'groq' | 'chatgpt' | 'claude' | 'perplexity' | 'dalle' | 'midjourney' | 'stable-diffusion' | 'bolt.new' | 'v0.dev' | 'lovable' | 'trae' | 'minimax' | 'cursor' | 'github-copilot' | 'replit' | 'codespaces';
 
 interface ChatMessage {
   id: string;
@@ -440,8 +442,23 @@ export default function Dashboard() {
   ];
 
   const modelOptions = [
-    { value: 'groq', label: 'Groq', icon: Zap, desc: 'Fast & efficient' },
+    { value: 'groq', label: 'Groq', icon: Zap, desc: 'Fast & efficient LLM' },
     { value: 'gemini', label: 'Gemini', icon: Sparkles, desc: 'Google AI model' },
+    { value: 'chatgpt', label: 'ChatGPT', icon: MessageSquare, desc: 'OpenAI GPT model' },
+    { value: 'claude', label: 'Claude', icon: Brain, desc: 'Anthropic AI model' },
+    { value: 'perplexity', label: 'Perplexity', icon: Search, desc: 'Search-enhanced AI' },
+    { value: 'bolt.new', label: 'Bolt.new', icon: Code, desc: 'AI-powered code generation' },
+    { value: 'v0.dev', label: 'v0.dev', icon: Code, desc: 'Vercel AI UI generator' },
+    { value: 'lovable', label: 'Lovable', icon: Code, desc: 'AI code assistant' },
+    { value: 'trae', label: 'TRAE', icon: Code, desc: 'AI coding platform' },
+    { value: 'minimax', label: 'MiniMAX', icon: Code, desc: 'AI development tools' },
+    { value: 'cursor', label: 'Cursor', icon: Code, desc: 'AI-powered code editor' },
+    { value: 'github-copilot', label: 'GitHub Copilot', icon: Code, desc: 'AI pair programmer' },
+    { value: 'replit', label: 'Replit', icon: Code, desc: 'AI coding workspace' },
+    { value: 'codespaces', label: 'GitHub Codespaces', icon: Code, desc: 'Cloud development environment' },
+    { value: 'dalle', label: 'DALL-E', icon: Palette, desc: 'OpenAI image generation' },
+    { value: 'midjourney', label: 'Midjourney', icon: Sparkles, desc: 'Advanced image AI' },
+    { value: 'stable-diffusion', label: 'Stable Diffusion', icon: Image, desc: 'Open source image AI' },
   ];
 
   const getCurrentOption = (type: string) => {
@@ -624,16 +641,16 @@ export default function Dashboard() {
                 </div>
                 <h3 className="text-xl font-semibold mb-2 text-white">Welcome to Promptly</h3>
                 <p className="text-white/60 mb-6">
-                  Start a conversation by typing your message below. I'll help you create perfect prompts for any task.
+                  Optimize your prompts for any AI model. Select your target model and I'll help you create the perfect prompt for the best results.
                 </p>
                 
                 {/* Quick Start Suggestions */}
                 <div className="grid grid-cols-1 gap-3">
                   {[
-                    "Write a professional email to a client",
-                    "Create a marketing campaign for a new product",
-                    "Generate code documentation for a function",
-                    "Write a blog post about AI trends"
+                    "Create a React component for a landing page",
+                    "Generate a marketing email for a SaaS product",
+                    "Write documentation for an API endpoint",
+                    "Create a blog post about AI trends"
                   ].map((suggestion, index) => (
                     <button
                       key={index}
@@ -837,7 +854,7 @@ export default function Dashboard() {
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
                   onKeyPress={handleKeyPress}
-                  placeholder="Describe what you need help with..."
+                  placeholder="Describe what you want to create or accomplish..."
                   className="w-full bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl px-4 py-3 text-white placeholder-white/40 resize-none focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-transparent"
                   rows={1}
                   style={{ minHeight: '48px', maxHeight: '120px' }}

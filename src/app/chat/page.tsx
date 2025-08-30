@@ -1,10 +1,10 @@
 'use client';
 
 import { useState, useRef, useEffect } from 'react';
+import Link from 'next/link';
+import Navigation from '@/components/Navigation';
 import { useAuth } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
-import { UserButton } from '@clerk/nextjs';
-import { useChatSessions, type ChatMessage, type ChatSession } from '@/lib/hooks/useChatSessions';
 import { 
   Send, 
   Plus, 
@@ -29,36 +29,43 @@ import {
   Mic,
   MicOff,
   Volume2,
-  Copy,
-  Check
+  Search,
+  Image,
+  Database
 } from 'lucide-react';
 
 type Role = 'developer' | 'marketer' | 'writer' | 'researcher' | 'entrepreneur' | 'student';
 type OutputFormat = 'text' | 'json';
 type ResponseLength = 'short' | 'medium' | 'long';
 type TuningOption = 'creative' | 'balanced' | 'precise';
-type AIModel = 'gemini' | 'groq';
+type AIModel = 'chatgpt' | 'claude' | 'gemini' | 'groq' | 'qwen' | 'perplexity' | 'anthropic' | 'openai' | 'mistral' | 'llama' | 'codellama' | 'phind' | 'poe' | 'bard' | 'bing' | 'duckduckgo' | 'bolt.new' | 'v0.dev' | 'lovable' | 'trae' | 'minimax' | 'cursor' | 'github-copilot' | 'replit' | 'codespaces' | 'dalle' | 'midjourney' | 'stable-diffusion' | 'leonardo' | 'runway' | 'pika' | 'sora' | 'firefly';
+
+interface ChatMessage {
+  id: string;
+  content: string;
+  isUser: boolean;
+  timestamp: Date;
+  role?: Role;
+  format?: OutputFormat;
+  length?: ResponseLength;
+  tuning?: TuningOption;
+}
+
+interface ChatSession {
+  id: string;
+  title: string;
+  messages: ChatMessage[];
+  createdAt: Date;
+  lastMessage: Date;
+}
 
 export default function ChatPage() {
   const { isSignedIn, isLoaded } = useAuth();
   const router = useRouter();
   
-  // Use the chat sessions hook
-  const {
-    sessions: chatSessions,
-    currentSession,
-    loading: sessionsLoading,
-    error: sessionsError,
-    createSession,
-    loadSession,
-    updateSessionTitle,
-    deleteSession,
-    addMessage,
-    updateSessionMessages,
-    setCurrentSession,
-  } = useChatSessions();
-  
   const [inputValue, setInputValue] = useState('');
+  const [currentSession, setCurrentSession] = useState<ChatSession | null>(null);
+  const [chatSessions, setChatSessions] = useState<ChatSession[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [isTyping, setIsTyping] = useState(false);
@@ -76,6 +83,12 @@ export default function ChatPage() {
   const [tuningOption, setTuningOption] = useState<TuningOption>('balanced');
   const [selectedModel, setSelectedModel] = useState<AIModel>('groq');
   
+  // RAG functionality
+  const [useRAG, setUseRAG] = useState(false);
+  
+  // Client-side only state to prevent hydration mismatch
+  const [isClient, setIsClient] = useState(false);
+  
   // UI states
   const [showRoleSelector, setShowRoleSelector] = useState(false);
   const [showFormatSelector, setShowFormatSelector] = useState(false);
@@ -83,24 +96,22 @@ export default function ChatPage() {
   const [showTuningSelector, setShowTuningSelector] = useState(false);
   const [showModelSelector, setShowModelSelector] = useState(false);
   const [showChatMenu, setShowChatMenu] = useState(false);
-  const [copiedMessageId, setCopiedMessageId] = useState<string | null>(null);
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
+  const roleDropdownRef = useRef<HTMLDivElement>(null);
+  const formatDropdownRef = useRef<HTMLDivElement>(null);
+  const lengthDropdownRef = useRef<HTMLDivElement>(null);
+  const tuningDropdownRef = useRef<HTMLDivElement>(null);
 
-  // Check authentication - this must be called before any conditional returns
+  // Set client-side flag to prevent hydration mismatch
   useEffect(() => {
-    if (isLoaded && !isSignedIn) {
-      router.push('/sign-in');
-    }
-  }, [isLoaded, isSignedIn, router]);
+    setIsClient(true);
+  }, []);
 
   // Initialize speech recognition
   useEffect(() => {
-    // Only run on client side to avoid hydration issues
-    if (typeof window === 'undefined') return;
-    
-    if ('webkitSpeechRecognition' in window) {
+    if (isClient && typeof window !== 'undefined' && 'webkitSpeechRecognition' in window) {
       const SpeechRecognition = (window as any).webkitSpeechRecognition || (window as any).SpeechRecognition;
       const recognitionInstance = new SpeechRecognition();
       
@@ -145,18 +156,14 @@ export default function ChatPage() {
       
       setRecognition(recognitionInstance);
     }
-  }, []);
+  }, [isListening]);
 
-  // Handle speech recognition state changes
+  // Check authentication
   useEffect(() => {
-    if (recognition) {
-      if (isListening && !isRecording) {
-        recognition.start();
-      } else if (!isListening && isRecording) {
-        recognition.stop();
-      }
+    if (isLoaded && !isSignedIn) {
+      router.push('/sign-in');
     }
-  }, [isListening, recognition, isRecording]);
+  }, [isLoaded, isSignedIn, router]);
 
   useEffect(() => {
     scrollToBottom();
@@ -218,11 +225,29 @@ export default function ChatPage() {
     }
   };
 
-  const createNewSession = async () => {
-    const newSession = await createSession('New Chat');
-    if (newSession) {
+  // Show loading state while checking authentication
+  if (!isLoaded || !isSignedIn) {
+    return (
+      <div className="min-h-screen bg-black flex items-center justify-center">
+        <div className="text-white text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0ea5e9] mx-auto mb-4"></div>
+          <p>Loading...</p>
+        </div>
+      </div>
+    );
+  }
+
+  const createNewSession = () => {
+    const newSession: ChatSession = {
+      id: Date.now().toString(),
+      title: 'New Chat',
+      messages: [],
+      createdAt: new Date(),
+      lastMessage: new Date(),
+    };
+    setCurrentSession(newSession);
+    setChatSessions(prev => [newSession, ...prev]);
     setSidebarOpen(false);
-    }
   };
 
   const generateSessionTitle = (firstMessage: string): string => {
@@ -236,8 +261,15 @@ export default function ChatPage() {
 
     let session = currentSession;
     if (!session) {
-      session = await createSession(generateSessionTitle(inputValue));
-      if (!session) return;
+      session = {
+        id: Date.now().toString(),
+        title: generateSessionTitle(inputValue),
+        messages: [],
+        createdAt: new Date(),
+        lastMessage: new Date(),
+      };
+      setCurrentSession(session);
+      setChatSessions(prev => [session!, ...prev]);
     }
 
     const userMessage: ChatMessage = {
@@ -251,14 +283,15 @@ export default function ChatPage() {
       tuning: tuningOption,
     };
 
-    // Add user message to session
-    await addMessage(userMessage);
-    
-    // Update session title if it's the first message
-    if (session.messages.length === 0) {
-      await updateSessionTitle(session.id, generateSessionTitle(inputValue));
-    }
+    const updatedSession = {
+      ...session,
+      messages: [...session.messages, userMessage],
+      lastMessage: new Date(),
+      title: session.messages.length === 0 ? generateSessionTitle(inputValue) : session.title,
+    };
 
+    setCurrentSession(updatedSession);
+    setChatSessions(prev => prev.map(s => s.id === session!.id ? updatedSession : s));
     setInputValue('');
     setIsGenerating(true);
     setIsTyping(true);
@@ -267,7 +300,10 @@ export default function ChatPage() {
       // Simulate typing delay
       await new Promise(resolve => setTimeout(resolve, 500));
 
-      const response = await fetch('/api/generate-prompt', {
+      // Choose API endpoint based on RAG setting
+      const endpoint = useRAG ? '/api/rag' : '/api/generate-prompt';
+      
+      const response = await fetch(endpoint, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -279,6 +315,7 @@ export default function ChatPage() {
           role: selectedRole,
           language: 'en',
           agentMode: false,
+          useRAG: useRAG
         }),
       });
 
@@ -296,13 +333,19 @@ export default function ChatPage() {
       
       const aiMessage: ChatMessage = {
         id: (Date.now() + 1).toString(),
-        content: outputFormat === 'json' ? formatAsJSON(data.prompt) : data.prompt,
+        content: outputFormat === 'json' ? formatAsJSON(data.prompt || data.response) : (data.prompt || data.response),
         isUser: false,
         timestamp: new Date(),
       };
 
-      // Add AI message to session
-      await addMessage(aiMessage);
+      const finalSession = {
+        ...updatedSession,
+        messages: [...updatedSession.messages, aiMessage],
+        lastMessage: new Date(),
+      };
+
+      setCurrentSession(finalSession);
+      setChatSessions(prev => prev.map(s => s.id === session!.id ? finalSession : s));
     } catch (error) {
       console.error('Error generating response:', error);
       const errorContent = error instanceof Error ? error.message : 'Unknown error occurred';
@@ -313,8 +356,14 @@ export default function ChatPage() {
         timestamp: new Date(),
       };
 
-      // Add error message to session
-      await addMessage(errorMessage);
+      const errorSession = {
+        ...updatedSession,
+        messages: [...updatedSession.messages, errorMessage],
+        lastMessage: new Date(),
+      };
+
+      setCurrentSession(errorSession);
+      setChatSessions(prev => prev.map(s => s.id === session!.id ? errorSession : s));
     } finally {
       setIsGenerating(false);
       setIsTyping(false);
@@ -329,8 +378,11 @@ export default function ChatPage() {
     }
   };
 
-  const handleDeleteSession = async (sessionId: string) => {
-    await deleteSession(sessionId);
+  const deleteSession = (sessionId: string) => {
+    setChatSessions(prev => prev.filter(s => s.id !== sessionId));
+    if (currentSession?.id === sessionId) {
+      setCurrentSession(null);
+    }
   };
 
   const exportChat = (session: ChatSession) => {
@@ -371,34 +423,6 @@ export default function ChatPage() {
     }
   };
 
-  const copyMessage = async (content: string, messageId: string) => {
-    try {
-      await navigator.clipboard.writeText(content);
-      setCopiedMessageId(messageId);
-      setTimeout(() => setCopiedMessageId(null), 2000);
-    } catch (error) {
-      console.error('Error copying message:', error);
-    }
-  };
-
-  const shareMessage = async (content: string) => {
-    try {
-      if (navigator.share) {
-        await navigator.share({
-          title: 'AI Response from Promptly',
-          text: content,
-          url: window.location.href
-        });
-      } else {
-        // Fallback: copy to clipboard
-        await navigator.clipboard.writeText(content);
-        alert('Message copied to clipboard!');
-      }
-    } catch (error) {
-      console.error('Error sharing message:', error);
-    }
-  };
-
   const handleKeyPress = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
@@ -433,8 +457,39 @@ export default function ChatPage() {
   ];
 
   const modelOptions = [
-    { value: 'groq', label: 'Groq', icon: Zap, desc: 'Fast & efficient' },
+    { value: 'chatgpt', label: 'ChatGPT', icon: MessageSquare, desc: 'OpenAI GPT model' },
+    { value: 'claude', label: 'Claude', icon: Brain, desc: 'Anthropic AI model' },
     { value: 'gemini', label: 'Gemini', icon: Sparkles, desc: 'Google AI model' },
+    { value: 'groq', label: 'Groq', icon: Zap, desc: 'Fast & efficient LLM' },
+    { value: 'qwen', label: 'Qwen', icon: Brain, desc: 'Alibaba AI model' },
+    { value: 'perplexity', label: 'Perplexity', icon: Search, desc: 'Search-enhanced AI' },
+    { value: 'anthropic', label: 'Anthropic', icon: Brain, desc: 'Anthropic AI models' },
+    { value: 'openai', label: 'OpenAI', icon: MessageSquare, desc: 'OpenAI models' },
+    { value: 'mistral', label: 'Mistral', icon: Sparkles, desc: 'Mistral AI models' },
+    { value: 'llama', label: 'Llama', icon: Brain, desc: 'Meta AI models' },
+    { value: 'codellama', label: 'CodeLlama', icon: Code, desc: 'Code-focused LLM' },
+    { value: 'phind', label: 'Phind', icon: Search, desc: 'AI search assistant' },
+    { value: 'poe', label: 'Poe', icon: MessageSquare, desc: 'Quora AI platform' },
+    { value: 'bard', label: 'Bard', icon: Sparkles, desc: 'Google Bard AI' },
+    { value: 'bing', label: 'Bing', icon: Search, desc: 'Microsoft Bing AI' },
+    { value: 'duckduckgo', label: 'DuckDuckGo', icon: Search, desc: 'DuckDuckGo AI' },
+    { value: 'bolt.new', label: 'Bolt.new', icon: Code, desc: 'AI-powered code generation' },
+    { value: 'v0.dev', label: 'v0.dev', icon: Code, desc: 'Vercel AI UI generator' },
+    { value: 'lovable', label: 'Lovable', icon: Code, desc: 'AI code assistant' },
+    { value: 'trae', label: 'TRAE', icon: Code, desc: 'AI coding platform' },
+    { value: 'minimax', label: 'MiniMAX', icon: Code, desc: 'AI development tools' },
+    { value: 'cursor', label: 'Cursor', icon: Code, desc: 'AI-powered code editor' },
+    { value: 'github-copilot', label: 'GitHub Copilot', icon: Code, desc: 'AI pair programmer' },
+    { value: 'replit', label: 'Replit', icon: Code, desc: 'AI coding workspace' },
+    { value: 'codespaces', label: 'GitHub Codespaces', icon: Code, desc: 'Cloud development environment' },
+    { value: 'dalle', label: 'DALL-E', icon: Palette, desc: 'OpenAI image generation' },
+    { value: 'midjourney', label: 'Midjourney', icon: Sparkles, desc: 'Advanced image AI' },
+    { value: 'stable-diffusion', label: 'Stable Diffusion', icon: Image, desc: 'Open source image AI' },
+    { value: 'leonardo', label: 'Leonardo', icon: Image, desc: 'AI art generation' },
+    { value: 'runway', label: 'Runway', icon: Image, desc: 'AI video generation' },
+    { value: 'pika', label: 'Pika', icon: Image, desc: 'AI video creation' },
+    { value: 'sora', label: 'Sora', icon: Image, desc: 'OpenAI video generation' },
+    { value: 'firefly', label: 'Firefly', icon: Image, desc: 'Adobe AI generation' },
   ];
 
   const getCurrentOption = (type: string) => {
@@ -454,63 +509,9 @@ export default function ChatPage() {
     }
   };
 
-  // Show loading state while checking authentication or loading sessions
-  if (!isLoaded || !isSignedIn || sessionsLoading) {
-    return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
-        <div className="text-white text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0ea5e9] mx-auto mb-4"></div>
-          <p>Loading...</p>
-        </div>
-      </div>
-    );
-  }
-
-  // Show error state
-  if (sessionsError) {
-    return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
-        <div className="text-white text-center max-w-md">
-          <div className="w-16 h-16 mx-auto mb-4 bg-red-500/20 rounded-full flex items-center justify-center">
-            <span className="text-red-400 text-2xl">⚠️</span>
-          </div>
-          <h3 className="text-xl font-semibold mb-2">Error Loading Chats</h3>
-          <p className="text-white/60 mb-4">{sessionsError}</p>
-          <button
-            onClick={() => window.location.reload()}
-            className="bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-500 hover:to-blue-600 text-black px-4 py-2 rounded-lg font-semibold"
-          >
-            Try Again
-          </button>
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-black text-white">
-      {/* Simple Header with Promptly logo and user profile */}
-      <div className="fixed top-0 left-0 right-0 z-50 bg-black/80 backdrop-blur-xl border-b border-white/10">
-        <div className="flex justify-between items-center h-16 px-4">
-          {/* Promptly Logo */}
-          <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-gradient-to-r from-[#0ea5e9] to-[#06b6d4] rounded-lg flex items-center justify-center">
-              <span className="text-black font-bold text-sm">P</span>
-            </div>
-            <span className="text-xl font-bold text-white">Promptly</span>
-          </div>
-          
-          {/* User Profile */}
-          <UserButton 
-            appearance={{
-              elements: {
-                userButtonAvatarBox: "w-8 h-8",
-                userButtonTrigger: "focus:shadow-none",
-              }
-            }}
-          />
-        </div>
-      </div>
+      <Navigation currentPage="chat" />
       
       <div className="flex h-screen pt-16">
         {/* Mobile Sidebar Overlay */}
@@ -529,7 +530,9 @@ export default function ChatPage() {
             {/* Header */}
             <div className="p-4 border-b border-white/10">
               <div className="flex items-center justify-between">
-                <span className="text-xl font-bold text-white">Chats</span>
+                <Link href="/" className="text-xl font-bold text-white">
+                  Promptly
+                </Link>
                 <button
                   onClick={() => setSidebarOpen(false)}
                   className="lg:hidden p-2 hover:bg-white/10 rounded-lg transition-colors"
@@ -578,7 +581,7 @@ export default function ChatPage() {
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
-                          handleDeleteSession(session.id);
+                          deleteSession(session.id);
                         }}
                         className="opacity-0 group-hover:opacity-100 p-1 hover:bg-white/10 rounded transition-colors"
                       >
@@ -644,7 +647,7 @@ export default function ChatPage() {
                         </button>
                         <button
                           onClick={() => {
-                            handleDeleteSession(currentSession.id);
+                            deleteSession(currentSession.id);
                             setShowChatMenu(false);
                           }}
                           className="w-full flex items-center space-x-3 p-2 hover:bg-white/10 rounded-lg transition-colors text-left text-red-400 hover:text-red-300"
@@ -661,24 +664,24 @@ export default function ChatPage() {
           </div>
 
           {/* Messages */}
-          <div className={`flex-1 overflow-y-auto p-4 space-y-6 ${!currentSession || currentSession.messages.length === 0 ? 'flex items-center justify-center' : ''}`}>
-            {!currentSession || currentSession.messages.length === 0 ? (
+          <div className={`flex-1 overflow-y-auto p-4 space-y-6 ${currentSession?.messages.length === 0 ? 'flex items-center justify-center' : ''}`}>
+            {currentSession?.messages.length === 0 ? (
               <div className="text-center max-w-md">
                 <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-cyan-400/20 to-blue-500/20 rounded-full flex items-center justify-center">
                   <Bot className="w-8 h-8 text-cyan-400" />
                 </div>
                 <h3 className="text-xl font-semibold mb-2 text-white">Welcome to Promptly</h3>
                 <p className="text-white/60 mb-6">
-                  Start a conversation by typing your message below. I'll help you create perfect prompts for any task.
+                  Optimize your prompts for any AI model. Select your target model and I'll help you create the perfect prompt for the best results.
                 </p>
                 
                 {/* Quick Start Suggestions */}
                 <div className="grid grid-cols-1 gap-3">
                   {[
-                    "Write a professional email to a client",
-                    "Create a marketing campaign for a new product",
-                    "Generate code documentation for a function",
-                    "Write a blog post about AI trends"
+                    "Create a React component for a landing page",
+                    "Generate a marketing email for a SaaS product",
+                    "Write documentation for an API endpoint",
+                    "Create a blog post about AI trends"
                   ].map((suggestion, index) => (
                     <button
                       key={index}
@@ -715,32 +718,6 @@ export default function ChatPage() {
                           : 'bg-gray-600 text-white'
                       }`}>
                         <div className="whitespace-pre-wrap text-sm leading-relaxed">{message.content}</div>
-                        
-                        {/* Copy and Share buttons for AI responses */}
-                        {!message.isUser && (
-                          <div className="flex items-center space-x-2 mt-3 pt-3 border-t border-white/10">
-                            <button
-                              onClick={() => copyMessage(message.content, message.id)}
-                              className="flex items-center space-x-1 px-2 py-1 text-xs text-white/60 hover:text-white/80 hover:bg-white/10 rounded transition-colors"
-                              title="Copy response"
-                            >
-                              {copiedMessageId === message.id ? (
-                                <Check className="w-3 h-3 text-green-400" />
-                              ) : (
-                                <Copy className="w-3 h-3" />
-                              )}
-                              <span>{copiedMessageId === message.id ? 'Copied!' : 'Copy'}</span>
-                            </button>
-                            <button
-                              onClick={() => shareMessage(message.content)}
-                              className="flex items-center space-x-1 px-2 py-1 text-xs text-white/60 hover:text-white/80 hover:bg-white/10 rounded transition-colors"
-                              title="Share response"
-                            >
-                              <Share2 className="w-3 h-3" />
-                              <span>Share</span>
-                            </button>
-                          </div>
-                        )}
                       </div>
                     </div>
                   </div>
@@ -769,6 +746,123 @@ export default function ChatPage() {
           {/* Configuration Panel */}
           <div className="border-t border-white/10 p-4 bg-black/80 backdrop-blur-xl">
             <div className="flex items-center space-x-4 mb-4">
+              {/* RAG Toggle */}
+              <button
+                onClick={() => setUseRAG(!useRAG)}
+                className={`flex items-center space-x-2 px-3 py-2 rounded-lg border transition-colors text-sm ${
+                  useRAG 
+                    ? 'bg-blue-600 border-blue-500 text-white' 
+                    : 'bg-white/10 border-white/20 text-white hover:bg-white/20'
+                }`}
+              >
+                <Database className="w-4 h-4" />
+                <span>RAG</span>
+              </button>
+
+              {/* Model Selector */}
+              <div className="relative flex-shrink-0 dropdown-container">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowRoleSelector(false);
+                    setShowFormatSelector(false);
+                    setShowLengthSelector(false);
+                    setShowTuningSelector(false);
+                    setShowModelSelector(!showModelSelector);
+                  }}
+                  className="flex items-center space-x-2 px-3 py-2 bg-white/10 hover:bg-white/20 rounded-lg border border-white/20 transition-colors text-sm"
+                >
+                  <Code className="w-4 h-4 text-white/60" />
+                  <span className="text-white">{getCurrentOption('model')?.label}</span>
+                  <ChevronDown className="w-4 h-4 text-white/60" />
+                </button>
+                
+                {/* Model Dropdown */}
+                {showModelSelector && (
+                  <div className="absolute bottom-full left-0 mb-2 w-64 max-h-60 overflow-y-auto bg-black/90 backdrop-blur-xl border border-white/20 rounded-lg shadow-lg p-2 z-50">
+                    <div className="text-xs font-medium text-white/60 mb-2 px-2">Popular LLMs</div>
+                    {['chatgpt', 'claude', 'gemini', 'groq', 'qwen'].map((model) => (
+                      <button
+                        key={model}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedModel(model as AIModel);
+                          setShowModelSelector(false);
+                        }}
+                        className={`w-full flex items-center space-x-3 p-2 hover:bg-white/10 rounded-lg transition-colors text-left ${
+                          selectedModel === model ? 'bg-blue-600/20' : ''
+                        }`}
+                      >
+                        <Code className="w-4 h-4 text-white/60" />
+                        <div>
+                          <div className="text-sm text-white">{model.charAt(0).toUpperCase() + model.slice(1)}</div>
+                        </div>
+                      </button>
+                    ))}
+                    
+                    <div className="text-xs font-medium text-white/60 mb-2 px-2 mt-3">Coding Tools</div>
+                    {['bolt.new', 'v0.dev', 'lovable', 'trae', 'minimax', 'cursor', 'github-copilot', 'replit', 'codespaces'].map((model) => (
+                      <button
+                        key={model}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedModel(model as AIModel);
+                          setShowModelSelector(false);
+                        }}
+                        className={`w-full flex items-center space-x-3 p-2 hover:bg-white/10 rounded-lg transition-colors text-left ${
+                          selectedModel === model ? 'bg-blue-600/20' : ''
+                        }`}
+                      >
+                        <Code className="w-4 h-4 text-white/60" />
+                        <div>
+                          <div className="text-sm text-white">{model}</div>
+                        </div>
+                      </button>
+                    ))}
+                    
+                    <div className="text-xs font-medium text-white/60 mb-2 px-2 mt-3">AI Models</div>
+                    {['perplexity', 'anthropic', 'openai', 'mistral', 'llama', 'codellama', 'phind', 'poe', 'bard', 'bing', 'duckduckgo'].map((model) => (
+                      <button
+                        key={model}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedModel(model as AIModel);
+                          setShowModelSelector(false);
+                        }}
+                        className={`w-full flex items-center space-x-3 p-2 hover:bg-white/10 rounded-lg transition-colors text-left ${
+                          selectedModel === model ? 'bg-blue-600/20' : ''
+                        }`}
+                      >
+                        <Code className="w-4 h-4 text-white/60" />
+                        <div>
+                          <div className="text-sm text-white">{model.charAt(0).toUpperCase() + model.slice(1)}</div>
+                        </div>
+                      </button>
+                    ))}
+                    
+                    <div className="text-xs font-medium text-white/60 mb-2 px-2 mt-3">Image Generation</div>
+                    {['dalle', 'midjourney', 'stable-diffusion', 'leonardo', 'runway', 'pika', 'sora', 'firefly'].map((model) => (
+                      <button
+                        key={model}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setSelectedModel(model as AIModel);
+                          setShowModelSelector(false);
+                        }}
+                        className={`w-full flex items-center space-x-3 p-2 hover:bg-white/10 rounded-lg transition-colors text-left ${
+                          selectedModel === model ? 'bg-blue-600/20' : ''
+                        }`}
+                      >
+                        <Image className="w-4 h-4 text-white/60" />
+                        <div>
+                          <div className="text-sm text-white">{model.charAt(0).toUpperCase() + model.slice(1)}</div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
               {[
                 { type: 'role', label: 'Role', icon: User },
                 { type: 'format', label: 'Format', icon: FileText },
@@ -908,7 +1002,7 @@ export default function ChatPage() {
                   value={inputValue}
                   onChange={(e) => setInputValue(e.target.value)}
                   onKeyPress={handleKeyPress}
-                  placeholder="Describe what you need help with..."
+                  placeholder="Describe what you want to create or accomplish..."
                   className="w-full bg-white/10 backdrop-blur-sm border border-white/20 rounded-xl px-4 py-3 text-white placeholder-white/40 resize-none focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-transparent"
                   rows={1}
                   style={{ minHeight: '48px', maxHeight: '120px' }}
