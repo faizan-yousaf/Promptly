@@ -49,7 +49,7 @@ def embed_text(text: str) -> Optional[List[float]]:
 
 def create_sample_data() -> List[dict]:
     """
-    Create sample Q&A data for testing
+    Create sample Q&A data
     """
     return [
         {
