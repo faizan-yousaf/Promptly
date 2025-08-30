@@ -113,15 +113,4 @@ def query_supabase(question: str, top_k: int = 3) -> List[str]:
     """
     return retrieve_relevant_docs(question, top_k)
 
-if __name__ == "__main__":
-    # Test the retrieval system
-    test_query = "What is Promptly?"
-    print(f"🔍 Testing retrieval with query: '{test_query}'")
-    
-    results = retrieve_relevant_docs(test_query, top_k=3)
-    if results:
-        print(f"✅ Found {len(results)} relevant documents:")
-        for i, doc in enumerate(results, 1):
-            print(f"{i}. {doc[:100]}...")
-    else:
-        print("❌ No results found")
+# Test code removed for production

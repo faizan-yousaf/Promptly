@@ -1,0 +1,9 @@
+torch
+transformers
+sentence-transformers
+supabase
+psycopg2-binary
+aiohttp
+python-dotenv
+fastapi
+uvicorn
