@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { Github, Twitter, Linkedin, Mail } from 'lucide-react';
+import Logo from './Logo';
 
 const Footer: React.FC = () => {
   const currentYear = new Date().getFullYear();
@@ -46,14 +47,9 @@ const Footer: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-8">
           {/* Brand Section */}
           <div className="lg:col-span-2">
-            <Link href="/" className="flex items-center space-x-2 mb-4">
-              <div className="w-8 h-8 bg-gradient-to-r from-[#0ea5e9] to-[#06b6d4] rounded-lg flex items-center justify-center glow-primary">
-                <span className="text-black font-bold text-sm">P</span>
-              </div>
-              <span className="text-2xl font-bold text-white">
-                Promptly
-              </span>
-            </Link>
+            <div className="mb-4">
+              <Logo size="md" href="/" />
+            </div>
             <p className="text-white/60 text-sm leading-relaxed mb-6 max-w-md">
               The next-generation AI prompt generator that helps you create professional, 
               effective prompts with advanced reasoning and multilingual support.
