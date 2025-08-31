@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useState, useEffect } from 'react';
 import { Menu, X, Search } from 'lucide-react';
 import { useAuth, SignInButton, SignOutButton, UserButton } from '@clerk/nextjs';
+import Logo from './Logo';
 
 interface NavigationProps {
   currentPage?: string;
@@ -39,14 +40,7 @@ const Navigation: React.FC<NavigationProps> = ({ currentPage = 'home' }) => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16 lg:h-20">
           {/* Logo */}
-          <Link href="/" className="flex items-center space-x-2 group">
-            <div className="w-8 h-8 bg-gradient-to-r from-[#0ea5e9] to-[#06b6d4] rounded-lg flex items-center justify-center glow-primary">
-              <span className="text-black font-bold text-sm">P</span>
-            </div>
-            <span className="text-2xl font-bold text-white group-hover:scale-105 transition-transform">
-              Promptly
-            </span>
-          </Link>
+          <Logo size="md" href="/" />
 
           {/* Desktop Navigation */}
           <div className="hidden lg:flex items-center space-x-8">
