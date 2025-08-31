@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import Navigation from '@/components/Navigation';
+import Logo from '@/components/Logo';
 import { useAuth } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 import { 
@@ -575,9 +576,7 @@ export default function ChatPage() {
             {/* Header */}
             <div className="p-4 border-b border-white/10">
               <div className="flex items-center justify-between">
-                <Link href="/" className="text-xl font-bold text-white">
-                  Promptly
-                </Link>
+                <Logo size="sm" href="/" />
                 <button
                   onClick={() => setSidebarOpen(false)}
                   className="lg:hidden p-2 hover:bg-white/10 rounded-lg transition-colors"
