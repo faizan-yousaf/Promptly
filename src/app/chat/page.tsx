@@ -36,7 +36,7 @@ import {
 } from 'lucide-react';
 
 type Role = 'developer' | 'marketer' | 'writer' | 'researcher' | 'entrepreneur' | 'student';
-type OutputFormat = 'text' | 'json';
+type OutputFormat = 'text' | 'json' | 'xml';
 type ResponseLength = 'short' | 'medium' | 'long';
 type TuningOption = 'creative' | 'balanced' | 'precise';
 type AIModel = 'chatgpt' | 'claude' | 'gemini' | 'groq' | 'qwen' | 'perplexity' | 'anthropic' | 'openai' | 'mistral' | 'llama' | 'codellama' | 'phind' | 'poe' | 'bard' | 'bing' | 'duckduckgo' | 'bolt.new' | 'v0.dev' | 'lovable' | 'trae' | 'minimax' | 'cursor' | 'github-copilot' | 'replit' | 'codespaces' | 'dalle' | 'midjourney' | 'stable-diffusion' | 'leonardo' | 'runway' | 'pika' | 'sora' | 'firefly';
@@ -97,6 +97,7 @@ export default function ChatPage() {
   const [showTuningSelector, setShowTuningSelector] = useState(false);
   const [showModelSelector, setShowModelSelector] = useState(false);
   const [showChatMenu, setShowChatMenu] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -370,7 +371,9 @@ export default function ChatPage() {
       
       const aiMessage: ChatMessage = {
         id: (Date.now() + 1).toString(),
-        content: outputFormat === 'json' ? formatAsJSON(data.prompt || data.response) : (data.prompt || data.response),
+        content: outputFormat === 'json' ? formatAsJSON(data.prompt || data.response) : 
+                outputFormat === 'xml' ? formatAsXML(data.prompt || data.response) : 
+                (data.prompt || data.response),
         isUser: false,
         timestamp: new Date(),
       };
@@ -410,6 +413,25 @@ export default function ChatPage() {
   const formatAsJSON = (content: string) => {
     try {
       return JSON.stringify({ response: content }, null, 2);
+    } catch {
+      return content;
+    }
+  };
+
+  const formatAsXML = (content: string) => {
+    try {
+      return `<?xml version="1.0" encoding="UTF-8"?>
+<response>
+  <content>${content.replace(/[<>&]/g, (match) => {
+    switch (match) {
+      case '<': return '&lt;';
+      case '>': return '&gt;';
+      case '&': return '&amp;';
+      default: return match;
+    }
+  })}</content>
+  <timestamp>${new Date().toISOString()}</timestamp>
+</response>`;
     } catch {
       return content;
     }
@@ -486,8 +508,9 @@ export default function ChatPage() {
   ];
 
   const formatOptions = [
-    { value: 'text', label: 'Text', icon: FileText, desc: 'Plain text response' },
+    { value: 'text', label: 'Plain', icon: FileText, desc: 'Standard text format' },
     { value: 'json', label: 'JSON', icon: Code, desc: 'Structured JSON format' },
+    { value: 'xml', label: 'XML', icon: Code, desc: 'XML format with tags - See Anthropic docs for guidance' },
   ];
 
   const lengthOptions = [
@@ -569,34 +592,43 @@ export default function ChatPage() {
         )}
 
         {/* Sidebar */}
-        <div className={`fixed lg:static inset-y-0 left-0 z-50 lg:z-auto bg-black/80 backdrop-blur-xl border-r border-white/10 transition-transform duration-300 lg:transition-none ${
+        <div className={`fixed lg:static inset-y-0 left-0 z-50 lg:z-auto bg-black/80 backdrop-blur-xl border-r border-white/10 transition-all duration-300 lg:transition-none ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-        } lg:w-64`}>
+        } ${sidebarCollapsed ? 'lg:w-16' : 'lg:w-64'}`}>
           <div className="flex flex-col h-full">
             {/* Header */}
             <div className="p-4 border-b border-white/10">
               <div className="flex items-center justify-between">
-                <Logo size="sm" href="/" />
-                <button
-                  onClick={() => setSidebarOpen(false)}
-                  className="lg:hidden p-2 hover:bg-white/10 rounded-lg transition-colors"
-                >
-                  <X className="w-5 h-5 text-white" />
-                </button>
+                {!sidebarCollapsed && <Logo size="sm" href="/" />}
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+                    className="hidden lg:flex p-2 hover:bg-white/10 rounded-lg transition-colors"
+                    title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
+                  >
+                    <ChevronDown className={`w-4 h-4 text-white transition-transform duration-300 ${sidebarCollapsed ? 'rotate-90' : '-rotate-90'}`} />
+                  </button>
+                  <button
+                    onClick={() => setSidebarOpen(false)}
+                    className="lg:hidden p-2 hover:bg-white/10 rounded-lg transition-colors"
+                  >
+                    <X className="w-5 h-5 text-white" />
+                  </button>
+                </div>
               </div>
               <button
                 onClick={createNewSession}
-                className="w-full mt-3 bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-500 hover:to-blue-600 text-black py-2 px-4 rounded-lg transition-all duration-200 flex items-center justify-center gap-2 font-semibold"
+                className={`w-full mt-3 bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-500 hover:to-blue-600 text-black py-2 px-4 rounded-lg transition-all duration-200 flex items-center justify-center gap-2 font-semibold ${sidebarCollapsed ? 'px-2' : ''}`}
               >
                 <Plus className="w-4 h-4" />
-                New Chat
+                {!sidebarCollapsed && <span>New Chat</span>}
               </button>
             </div>
 
             {/* Chat History */}
             <div className="flex-1 overflow-y-auto p-4 space-y-2">
               {chatSessions.length === 0 ? (
-                <div className="text-white/40 text-sm text-center py-8">
+                <div className={`text-white/40 text-sm text-center py-8 ${sidebarCollapsed ? 'hidden' : ''}`}>
                   No conversations yet
                 </div>
               ) : (
@@ -614,7 +646,7 @@ export default function ChatPage() {
                     }}
                   >
                     <div className="flex items-start justify-between">
-                      <div className="flex-1 min-w-0">
+                      <div className={`flex-1 min-w-0 ${sidebarCollapsed ? 'hidden' : ''}`}>
                         <div className="text-sm font-medium text-white truncate">
                           {session.title}
                         </div>
@@ -622,12 +654,17 @@ export default function ChatPage() {
                           {session.lastMessage.toLocaleDateString()}
                         </div>
                       </div>
+                      {sidebarCollapsed && (
+                        <div className="w-8 h-8 rounded-full bg-gradient-to-r from-cyan-400/20 to-blue-500/20 flex items-center justify-center">
+                          <MessageSquare className="w-4 h-4 text-white/60" />
+                        </div>
+                      )}
                       <button
                         onClick={(e) => {
                           e.stopPropagation();
                           deleteSession(session.id);
                         }}
-                        className="opacity-0 group-hover:opacity-100 p-1 hover:bg-white/10 rounded transition-colors"
+                        className={`opacity-0 group-hover:opacity-100 p-1 hover:bg-white/10 rounded transition-colors ${sidebarCollapsed ? 'hidden' : ''}`}
                       >
                         <Trash2 className="w-4 h-4 text-white/60 hover:text-red-400" />
                       </button>
@@ -640,7 +677,7 @@ export default function ChatPage() {
         </div>
 
         {/* Main Chat Area */}
-        <div className="flex-1 flex flex-col bg-black">
+        <div className={`flex-1 flex flex-col bg-black transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-0' : ''}`}>
           {/* Chat Header */}
           <div className="border-b border-white/10 px-4 py-3 bg-black/80 backdrop-blur-xl">
             <div className="flex items-center justify-between">
@@ -758,8 +795,8 @@ export default function ChatPage() {
                        </div>
                        <div className={`rounded-xl px-4 py-3 max-w-2xl shadow-lg ${
                          message.isUser
-                           ? 'bg-gray-600 text-white'
-                           : 'bg-gray-600 text-white'
+                           ? 'bg-gray-800 text-white'
+                           : 'bg-gray-800 text-white'
                        }`}>
                          <div className="whitespace-pre-wrap text-sm leading-relaxed">{message.content}</div>
                        </div>
@@ -1025,6 +1062,51 @@ export default function ChatPage() {
                         }}
                         className={`w-full flex items-center space-x-3 p-2 hover:bg-white/10 rounded-lg transition-colors text-left ${
                           tuningOption === option.value ? 'bg-blue-600/20 border border-blue-500/30' : ''
+                        }`}
+                      >
+                        <option.icon className="w-4 h-4 text-white/60" />
+                        <div>
+                          <div className="text-sm font-medium text-white">{option.label}</div>
+                          <div className="text-xs text-white/60">{option.desc}</div>
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Format Selector */}
+              <div className="relative dropdown-container">
+                <button
+                  onClick={() => {
+                    setShowFormatSelector(!showFormatSelector);
+                    setShowRoleSelector(false);
+                    setShowLengthSelector(false);
+                    setShowTuningSelector(false);
+                    setShowModelSelector(false);
+                  }}
+                  className={`flex items-center space-x-2 px-3 py-2 rounded-lg border transition-all duration-200 text-sm font-medium ${
+                    showFormatSelector ? 'bg-white/20 border-white/30 shadow-lg' : 'bg-white/10 border-white/20 hover:bg-white/20 hover:border-white/30'
+                  }`}
+                >
+                  <FileText className="w-4 h-4 text-white/60" />
+                  <span className="text-white">{getCurrentOption('format')?.label || 'Format'}</span>
+                  <ChevronDown className="w-4 h-4 text-white/60" />
+                </button>
+                
+                {/* Format Dropdown */}
+                {showFormatSelector && (
+                  <div className="absolute bottom-full left-0 mb-2 w-48 bg-black/95 backdrop-blur-xl border border-white/20 rounded-lg shadow-xl p-2 z-50">
+                    {formatOptions.map((option) => (
+                      <button
+                        key={option.value}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setOutputFormat(option.value as OutputFormat);
+                          setShowFormatSelector(false);
+                        }}
+                        className={`w-full flex items-center space-x-3 p-2 hover:bg-white/10 rounded-lg transition-colors text-left ${
+                          outputFormat === option.value ? 'bg-blue-600/20 border border-blue-500/30' : ''
                         }`}
                       >
                         <option.icon className="w-4 h-4 text-white/60" />
