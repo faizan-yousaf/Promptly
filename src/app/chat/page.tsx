@@ -371,9 +371,7 @@ export default function ChatPage() {
       
       const aiMessage: ChatMessage = {
         id: (Date.now() + 1).toString(),
-        content: outputFormat === 'json' ? formatAsJSON(data.prompt || data.response) : 
-                outputFormat === 'xml' ? formatAsXML(data.prompt || data.response) : 
-                (data.prompt || data.response),
+        content: smartFormatContent(data.prompt || data.response, outputFormat),
         isUser: false,
         timestamp: new Date(),
       };
@@ -412,14 +410,90 @@ export default function ChatPage() {
 
   const formatAsJSON = (content: string) => {
     try {
-      return JSON.stringify({ response: content }, null, 2);
-    } catch {
-      return content;
+      // Check if content is already JSON to avoid double-formatting
+      if (content.trim().startsWith('{') || content.trim().startsWith('[')) {
+        try {
+          // Try to parse and re-format with proper indentation
+          const parsed = JSON.parse(content);
+          return JSON.stringify(parsed, null, 2);
+        } catch {
+          // If parsing fails, treat as regular content
+        }
+      }
+
+      // Create a comprehensive JSON response with proper structure
+      const responseData = {
+        response: content,
+        metadata: {
+          timestamp: new Date().toISOString(),
+          format: "json",
+          version: "1.0",
+          encoding: "UTF-8",
+          generator: "Promptly AI Assistant",
+          contentType: "text/plain"
+        },
+        status: {
+          success: true,
+          message: "Response generated successfully",
+          code: 200
+        },
+        info: {
+          wordCount: content.split(/\s+/).length,
+          characterCount: content.length,
+          language: "en"
+        }
+      };
+      
+      // Use 2-space indentation for better readability
+      return JSON.stringify(responseData, null, 2);
+    } catch (error) {
+      // Fallback to simple format if complex formatting fails
+      return JSON.stringify({ 
+        response: content, 
+        error: "Formatting failed", 
+        fallback: true 
+      }, null, 2);
     }
   };
 
   const formatAsXML = (content: string) => {
     try {
+      // Check if content is already XML to avoid double-formatting
+      if (content.trim().startsWith('<?xml') || content.trim().startsWith('<')) {
+        return content; // Return as-is if already XML
+      }
+
+      // Create a well-structured XML response with proper formatting
+      const escapedContent = content.replace(/[<>&]/g, (match) => {
+        switch (match) {
+          case '<': return '&lt;';
+          case '>': return '&gt;';
+          case '&': return '&amp;';
+          default: return match;
+        }
+      });
+
+      // Format with proper indentation and structure following XML best practices
+      return `<?xml version="1.0" encoding="UTF-8"?>
+<response xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <header>
+    <timestamp>${new Date().toISOString()}</timestamp>
+    <format>xml</format>
+    <version>1.0</version>
+    <encoding>UTF-8</encoding>
+    <generator>Promptly AI Assistant</generator>
+  </header>
+  <content>
+    <text>${escapedContent}</text>
+  </content>
+  <status>
+    <success>true</success>
+    <message>Response generated successfully</message>
+    <code>200</code>
+  </status>
+</response>`;
+    } catch (error) {
+      // Fallback to simple XML if complex formatting fails
       return `<?xml version="1.0" encoding="UTF-8"?>
 <response>
   <content>${content.replace(/[<>&]/g, (match) => {
@@ -432,8 +506,75 @@ export default function ChatPage() {
   })}</content>
   <timestamp>${new Date().toISOString()}</timestamp>
 </response>`;
-    } catch {
+    }
+  };
+
+  // Utility function to validate and beautify content
+  const validateAndBeautify = (content: string, format: OutputFormat) => {
+    try {
+      if (format === 'json') {
+        // Try to parse and re-format JSON for better readability
+        const parsed = JSON.parse(content);
+        return JSON.stringify(parsed, null, 2);
+      } else if (format === 'xml') {
+        // For XML, we'll return as-is since XML formatting is more complex
+        return content;
+      }
       return content;
+    } catch {
+      return content; // Return original content if validation fails
+    }
+  };
+
+  // Enhanced content processing for better formatting
+  const processContentForFormat = (content: string, format: OutputFormat) => {
+    // Remove extra whitespace and normalize line breaks
+    const normalizedContent = content.trim().replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    
+    // Handle code blocks and preserve formatting
+    if (normalizedContent.includes('```')) {
+      return normalizedContent; // Preserve markdown code blocks
+    }
+    
+    // Handle special characters and ensure proper escaping
+    if (format === 'xml') {
+      return normalizedContent.replace(/[<>&]/g, (match) => {
+        switch (match) {
+          case '<': return '&lt;';
+          case '>': return '&gt;';
+          case '&': return '&amp;';
+          default: return match;
+        }
+      });
+    }
+    
+    return normalizedContent;
+  };
+
+  // Smart content detection and formatting
+  const smartFormatContent = (content: string, format: OutputFormat) => {
+    // Detect if content is already in the target format
+    if (format === 'json' && (content.trim().startsWith('{') || content.trim().startsWith('['))) {
+      try {
+        const parsed = JSON.parse(content);
+        return JSON.stringify(parsed, null, 2);
+      } catch {
+        // If parsing fails, format as new JSON
+      }
+    }
+    
+    if (format === 'xml' && (content.trim().startsWith('<?xml') || content.trim().startsWith('<'))) {
+      return content; // Return as-is if already XML
+    }
+    
+    // Apply appropriate formatting
+    switch (format) {
+      case 'json':
+        return formatAsJSON(content);
+      case 'xml':
+        return formatAsXML(content);
+      default:
+        return processContentForFormat(content, format);
     }
   };
 
