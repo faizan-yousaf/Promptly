@@ -244,6 +244,91 @@ export default function Dashboard() {
       : firstMessage;
   };
 
+  // Clean and format the AI response to remove duplicates and format properly
+  const cleanAndFormatResponse = (aiResponse: string, outputFormat: OutputFormat) => {
+    try {
+      // Clean up the response first - remove any duplicate sections
+      let cleanedResponse = aiResponse;
+      
+      // Remove duplicate sections by keeping only the first occurrence of each
+      const sectionsToClean = [
+        '**Selected Technique:**',
+        '**Why This Technique:**', 
+        '**Generated Professional Prompt:**',
+        '**Usage Tips:**'
+      ];
+      
+      sectionsToClean.forEach(sectionHeader => {
+        const regex = new RegExp(`(${sectionHeader.replace(/\*/g, '\\*')}[\\s\\S]*?)(?=\\*\\*[^*]+\\*\\*:|$)`, 'g');
+        const matches = cleanedResponse.match(regex);
+        if (matches && matches.length > 1) {
+          // Keep only the first occurrence, remove the rest
+          const firstMatch = matches[0];
+          const restMatches = matches.slice(1);
+          restMatches.forEach(match => {
+            cleanedResponse = cleanedResponse.replace(match, '');
+          });
+        }
+      });
+      
+      // Extract the prompt section for formatting
+      const promptSection = extractSection(cleanedResponse, "Generated Professional Prompt");
+      
+      if (promptSection && outputFormat !== 'text') {
+        const formattedPrompt = outputFormat === 'json' ? formatAsJSON(promptSection) : formatAsXML(promptSection);
+        
+        // Replace the original prompt section with the formatted one
+        const originalPromptPattern = /(\*\*Generated Professional Prompt:\*\*[\s\S]*?)(?=\*\*|$)/;
+        cleanedResponse = cleanedResponse.replace(originalPromptPattern, `**Generated Professional Prompt:**\n${formattedPrompt}`);
+      }
+      
+      // Clean up any extra whitespace and normalize line breaks
+      cleanedResponse = cleanedResponse
+        .replace(/\n\s*\n\s*\n/g, '\n\n') // Remove excessive blank lines
+        .replace(/\*\*\s*\*\*/g, '**') // Clean up malformed bold markers
+        .trim();
+      
+      return cleanedResponse;
+      
+    } catch (error) {
+      console.error('Error cleaning response:', error);
+      // Fallback to original response
+      return aiResponse;
+    }
+  };
+
+  // Extract a specific section from the AI response
+  const extractSection = (content: string, sectionName: string): string | null => {
+    // Try multiple patterns for section extraction
+    const patterns = [
+      // Pattern 1: **Section Name:** content
+      new RegExp(`\\*\\*${sectionName}\\*\\*:?\\s*([\\s\\S]*?)(?=\\*\\*|$)`, 'i'),
+      // Pattern 2: Section Name: content
+      new RegExp(`${sectionName}:\\s*([\\s\\S]*?)(?=\\n\\s*[A-Z]|$)`, 'i'),
+      // Pattern 3: ## Section Name content
+      new RegExp(`##\\s*${sectionName}\\s*\\n([\\s\\S]*?)(?=##|$)`, 'i'),
+      // Pattern 4: # Section Name content
+      new RegExp(`#\\s*${sectionName}\\s*\\n([\\s\\S]*?)(?=#|$)`, 'i'),
+      // Pattern 5: Section Name (without colon) followed by content
+      new RegExp(`${sectionName}\\s+([\\s\\S]*?)(?=\\n\\s*[A-Z]|$)`, 'i'),
+      // Pattern 6: Section Name with different formatting variations
+      new RegExp(`\\*${sectionName}\\*:?\\s*([\\s\\S]*?)(?=\\*|$)`, 'i'),
+      // Pattern 7: Section Name with underscores
+      new RegExp(`__${sectionName}__:?\\s*([\\s\\S]*?)(?=__|$)`, 'i'),
+      // Pattern 8: Section Name with different spacing
+      new RegExp(`${sectionName}\\s*:?\\s*([\\s\\S]*?)(?=\\n\\s*[A-Z]|$)`, 'i'),
+    ];
+    
+    for (const pattern of patterns) {
+      const match = content.match(pattern);
+      if (match && match[1]) {
+        return match[1].trim();
+      }
+    }
+    
+    return null;
+  };
+
   const handleSendMessage = async () => {
     if (!inputValue.trim() || isGenerating) return;
 
@@ -316,9 +401,12 @@ export default function Dashboard() {
 
       const data = await response.json();
       
+      // Clean the response to remove duplicates and format properly
+      const cleanedContent = cleanAndFormatResponse(data.prompt, outputFormat);
+      
       const aiMessage: ChatMessage = {
         id: (Date.now() + 1).toString(),
-        content: outputFormat === 'json' ? formatAsJSON(data.prompt) : outputFormat === 'xml' ? formatAsXML(data.prompt) : data.prompt,
+        content: cleanedContent,
         isUser: false,
         timestamp: new Date(),
       };
@@ -335,7 +423,7 @@ export default function Dashboard() {
       console.error('Error generating response:', error);
       const errorContent = error instanceof Error ? error.message : 'Unknown error occurred';
       const errorMessage: ChatMessage = {
-        id: (Date.now() + 1).toString(),
+        id: Date.now().toString(),
         content: `Sorry, I encountered an error generating a response: ${errorContent}. Please check your API keys and try again.`,
         isUser: false,
         timestamp: new Date(),
@@ -357,46 +445,50 @@ export default function Dashboard() {
 
   const formatAsJSON = (content: string) => {
     try {
-      return JSON.stringify({ response: content }, null, 2);
-    } catch {
-      return content;
+      // Clean the content first - remove any markdown formatting and extra text
+      let cleanContent = content.trim();
+      
+      // Remove markdown code blocks if present
+      cleanContent = cleanContent.replace(/```json\s*|\s*```/g, '');
+      
+      // Check if content is already valid JSON
+      if (cleanContent.trim().startsWith('{') || cleanContent.trim().startsWith('[')) {
+        try {
+          const parsed = JSON.parse(cleanContent);
+          return JSON.stringify(parsed, null, 2);
+        } catch {
+          // If parsing fails, treat as regular content
+        }
+      }
+
+      // If the content is not already JSON, create a simple JSON structure
+      // This should rarely happen now since the AI generates JSON content
+      const promptData = {
+        prompt: cleanContent,
+        format: "json"
+      };
+      
+      return JSON.stringify(promptData, null, 2);
+    } catch (error) {
+      // Fallback to simple format if complex formatting fails
+      return JSON.stringify({ prompt: content }, null, 2);
     }
   };
 
   const formatAsXML = (content: string) => {
     try {
-      // Create a comprehensive XML response with proper structure
-      const xmlResponse = `<?xml version="1.0" encoding="UTF-8"?>
-<response>
-  <content>${content.replace(/[<>&]/g, (match) => {
-    switch (match) {
-      case '<': return '&lt;';
-      case '>': return '&gt;';
-      case '&': return '&amp;';
-      default: return match;
-    }
-  })}</content>
-  <metadata>
-    <timestamp>${new Date().toISOString()}</timestamp>
-    <format>xml</format>
-    <version>1.0</version>
-    <encoding>UTF-8</encoding>
-    <generator>Promptly AI Assistant</generator>
-    <contentType>text/plain</contentType>
-  </metadata>
-  <status>
-    <success>true</success>
-    <message>Response generated successfully</message>
-    <code>200</code>
-  </status>
-  <info>
-    <wordCount>${content.split(/\s+/).length}</wordCount>
-    <characterCount>${content.length}</characterCount>
-    <language>en</language>
-  </info>
-</response>`;
-      
-      return xmlResponse;
+      // Create a simple XML structure for the prompt content only
+      const escapedContent = content.replace(/[<>&]/g, (match) => {
+        switch (match) {
+          case '<': return '&lt;';
+          case '>': return '&gt;';
+          case '&': return '&amp;';
+          default: return match;
+        }
+      });
+
+      return `<?xml version="1.0" encoding="UTF-8"?>
+<prompt>${escapedContent}</prompt>`;
     } catch (error) {
       return content;
     }
