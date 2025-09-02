@@ -353,7 +353,8 @@ export default function ChatPage() {
           role: selectedRole,
           language: 'en',
           agentMode: false,
-          useRAG: useRAG
+          useRAG: useRAG,
+          format: outputFormat
         }),
       });
 
@@ -371,7 +372,7 @@ export default function ChatPage() {
       
       const aiMessage: ChatMessage = {
         id: (Date.now() + 1).toString(),
-        content: smartFormatContent(data.prompt || data.response, outputFormat),
+        content: parseAndFormatResponse(data.prompt || data.response, outputFormat),
         isUser: false,
         timestamp: new Date(),
       };
@@ -576,6 +577,113 @@ export default function ChatPage() {
       default:
         return processContentForFormat(content, format);
     }
+  };
+
+  // Extract a specific section from the AI response
+  const extractSection = (content: string, sectionName: string): string | null => {
+    // Try multiple patterns for section extraction
+    const patterns = [
+      // Pattern 1: **Section Name:** content
+      new RegExp(`\\*\\*${sectionName}\\*\\*:?\\s*([\\s\\S]*?)(?=\\*\\*|$)`, 'i'),
+      // Pattern 2: Section Name: content
+      new RegExp(`${sectionName}:\\s*([\\s\\S]*?)(?=\\n\\s*[A-Z]|$)`, 'i'),
+      // Pattern 3: ## Section Name content
+      new RegExp(`##\\s*${sectionName}\\s*\\n([\\s\\S]*?)(?=##|$)`, 'i'),
+      // Pattern 4: # Section Name content
+      new RegExp(`#\\s*${sectionName}\\s*\\n([\\s\\S]*?)(?=#|$)`, 'i'),
+      // Pattern 5: Section Name (without colon) followed by content
+      new RegExp(`${sectionName}\\s+([\\s\\S]*?)(?=\\n\\s*[A-Z]|$)`, 'i'),
+      // Pattern 6: Section Name with different formatting variations
+      new RegExp(`\\*${sectionName}\\*:?\\s*([\\s\\S]*?)(?=\\*|$)`, 'i'),
+      // Pattern 7: Section Name with underscores
+      new RegExp(`__${sectionName}__:?\\s*([\\s\\S]*?)(?=__|$)`, 'i'),
+      // Pattern 8: Section Name with different spacing
+      new RegExp(`${sectionName}\\s*:?\\s*([\\s\\S]*?)(?=\\n\\s*[A-Z]|$)`, 'i'),
+      // Pattern 9: Section Name with brackets
+      new RegExp(`\\[${sectionName}\\]:?\\s*([\\s\\S]*?)(?=\\n\\s*[A-Z]|$)`, 'i'),
+      // Pattern 10: Section Name with parentheses
+      new RegExp(`\\(${sectionName}\\):?\\s*([\\s\\S]*?)(?=\\n\\s*[A-Z]|$)`, 'i')
+    ];
+    
+    for (const pattern of patterns) {
+      const match = content.match(pattern);
+      if (match && match[1]) {
+        return match[1].trim();
+      }
+    }
+    
+    return null;
+  };
+
+  // Parse AI response and format only the prompt section
+  const parseAndFormatResponse = (aiResponse: string, outputFormat: OutputFormat) => {
+    try {
+      console.log('Parsing AI response for sections...');
+      
+      // Extract different sections from the AI response
+      const sections = {
+        technique: extractSection(aiResponse, "Selected Technique"),
+        whyTechnique: extractSection(aiResponse, "Why This Technique"),
+        prompt: extractSection(aiResponse, "Generated Professional Prompt"),
+        tips: extractSection(aiResponse, "Useful Tips")
+      };
+      
+      console.log('Extracted sections:', sections);
+      
+      // If we found structured sections, format only the prompt
+      if (sections.prompt) {
+        console.log('Found prompt section, formatting as:', outputFormat);
+        const formattedPrompt = formatSection(sections.prompt, outputFormat);
+        const reconstructed = reconstructResponse(sections, formattedPrompt);
+        console.log('Reconstructed response with formatted prompt');
+        return reconstructed;
+      }
+      
+      // If no structured sections found, apply formatting to entire content
+      console.log('No structured sections found, applying full formatting');
+      return smartFormatContent(aiResponse, outputFormat);
+    } catch (error) {
+      console.error('Error parsing response:', error);
+      // Fallback to original formatting
+      return smartFormatContent(aiResponse, outputFormat);
+    }
+  };
+
+  // Format a specific section based on output format
+  const formatSection = (content: string, format: OutputFormat): string => {
+    if (!content) return '';
+    
+    switch (format) {
+      case 'json':
+        return formatAsJSON(content);
+      case 'xml':
+        return formatAsXML(content);
+      default:
+        return content;
+    }
+  };
+
+  // Reconstruct the response with formatted prompt section
+  const reconstructResponse = (sections: any, formattedPrompt: string): string => {
+    let response = '';
+    
+    if (sections.technique) {
+      response += `**Selected Technique:** ${sections.technique}\n\n`;
+    }
+    
+    if (sections.whyTechnique) {
+      response += `**Why This Technique:** ${sections.whyTechnique}\n\n`;
+    }
+    
+    if (sections.prompt) {
+      response += `**Generated Professional Prompt:**\n${formattedPrompt}\n\n`;
+    }
+    
+    if (sections.tips) {
+      response += `**Useful Tips:** ${sections.tips}`;
+    }
+    
+    return response.trim();
   };
 
   const deleteSession = (sessionId: string) => {
