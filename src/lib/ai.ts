@@ -174,17 +174,27 @@ function buildEnhancedPrompt(request: PromptRequest): string {
     formatInstructions = `
 
 ## IMPORTANT: Response Format Requirement
-You MUST format ONLY the "Generated Professional Prompt" section as valid JSON. The JSON should contain the prompt structure that can be directly used with AI models. Other sections should remain in plain text.
+You MUST generate the "Generated Professional Prompt" section as a complete, structured JSON object that users can copy and paste directly into other AI models. The JSON should contain the actual prompt structure with all necessary fields for optimal AI performance.
+
+DO NOT wrap existing text in JSON - CREATE a proper JSON prompt structure.
+
+The generated JSON should be a complete, actionable prompt that users can directly copy and paste into ChatGPT, Claude, Gemini, or any other AI model to get better results.
 
 Example JSON structure for the prompt section:
 {
   "role": "AI Assistant",
   "task": "Specific task description",
-  "context": "Background information",
-  "requirements": ["requirement1", "requirement2"],
+  "context": "Background information and context",
+  "requirements": ["requirement1", "requirement2", "requirement3"],
+  "constraints": ["constraint1", "constraint2"],
+  "examples": ["example1", "example2"],
   "output_format": "Expected output format",
-  "examples": ["example1", "example2"]
-}`
+  "tone": "Desired tone and style",
+  "audience": "Target audience",
+  "success_criteria": ["criteria1", "criteria2"]
+}
+
+Other sections should remain in plain text.`
   } else if (format === 'xml') {
     formatInstructions = `
 
@@ -270,7 +280,7 @@ ${basePrompt}
 [Explanation of why you chose the specific technique]
 
 **Step 3: Professional Prompt**
-[Your expertly crafted prompt${request.format === 'json' ? ' - FORMAT AS JSON' : request.format === 'xml' ? ' - FORMAT AS XML' : ''}]
+[Your expertly crafted prompt${request.format === 'json' ? ' - GENERATE AS COMPLETE JSON STRUCTURE' : request.format === 'xml' ? ' - FORMAT AS XML' : ''}]
 
 **Step 4: Usage Guidance**
 [Tips and best practices for using the generated prompt]
