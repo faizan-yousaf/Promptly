@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { useRef } from 'react';
 import { useAuth } from '@clerk/nextjs';
 import { Button } from "@/components/ui/Button"
-import Aurora from '@/components/Aurora'
+import LightRays from '@/components/LightRays'
 import StarBorder from '@/components/StarBorder'
 
 interface HeroSectionProps {
@@ -17,13 +17,19 @@ export default function HeroSection({ mousePosition }: HeroSectionProps) {
 
   return (
     <section ref={heroRef} className="relative min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8 z-10">
-      {/* WebGL Aurora Background */}
+      {/* WebGL Light Rays Background */}
       <div className="absolute inset-0 z-0">
-        <Aurora 
-          colorStops={["#3A29FF", "#FF94B4", "#FF3232"]}
-          blend={0.8}
-          amplitude={2.0}
-          speed={0.5}
+        <LightRays
+          raysOrigin="top-center"
+          raysColor="#00ffff"
+          raysSpeed={1.5}
+          lightSpread={0.8}
+          rayLength={1.2}
+          followMouse={true}
+          mouseInfluence={0}
+          noiseAmount={0.1}
+          distortion={0.05}
+          className="custom-rays"
         />
       </div>
       

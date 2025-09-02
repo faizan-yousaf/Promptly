@@ -7,6 +7,8 @@ import Logo from '@/components/Logo';
 import ShareModal from '@/components/ShareModal';
 import { useAuth } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { 
   Send, 
   Plus, 
@@ -34,7 +36,9 @@ import {
   Search,
   Image,
   Database,
-  Copy
+  Copy,
+  Lightbulb,
+  Target
 } from 'lucide-react';
 
 type Role = 'developer' | 'marketer' | 'writer' | 'researcher' | 'entrepreneur' | 'student';
@@ -649,85 +653,83 @@ export default function ChatPage() {
     }
   };
 
-  // Format a specific section based on output format
-  const formatSection = (content: string, format: OutputFormat): string => {
-    if (!content) return '';
-    
-    switch (format) {
-      case 'json':
-        return formatAsJSON(content);
-      case 'xml':
-        return formatAsXML(content);
-      default:
-        return content;
-    }
-  };
 
-  // Reconstruct the response with formatted prompt section
-  const reconstructResponse = (sections: any, formattedPrompt: string): string => {
-    let response = '';
-    
-    if (sections.technique) {
-      response += `**Selected Technique:** ${sections.technique}\n\n`;
-    }
-    
-    if (sections.whyTechnique) {
-      response += `**Why This Technique:** ${sections.whyTechnique}\n\n`;
-    }
-    
-    if (sections.prompt) {
-      response += `**Generated Professional Prompt:**\n${formattedPrompt}\n\n`;
-    }
-    
-    if (sections.tips) {
-      response += `**Useful Tips:** ${sections.tips}`;
-    }
-    
-    return response.trim();
-  };
+
+
 
   // Clean and format the AI response to remove duplicates and format properly
   const cleanAndFormatResponse = (aiResponse: string, outputFormat: OutputFormat) => {
     try {
       let cleanedResponse = aiResponse;
       
-      // Define the sections we want to keep (in order)
-      const sections = [
-        '**Selected Technique:**',
-        '**Why This Technique:**',
-        '**Generated Professional Prompt:**',
-        '**Usage Tips:**'
+      // Define the sections we want to keep (in order) with multiple possible variations
+      const sectionPatterns = [
+        { 
+          name: 'Selected Technique',
+          patterns: ['**Selected Technique:**', '**Technique:**', 'Selected Technique:', 'Technique:']
+        },
+        { 
+          name: 'Why This Technique',
+          patterns: ['**Why This Technique:**', '**Why:**', 'Why This Technique:', 'Why:']
+        },
+        { 
+          name: 'Generated Professional Prompt',
+          patterns: ['**Generated Professional Prompt:**', '**Prompt:**', 'Generated Professional Prompt:', 'Prompt:']
+        },
+        { 
+          name: 'Usage Tips',
+          patterns: ['**Usage Tips:**', '**Tips:**', '**Useful Tips:**', 'Usage Tips:', 'Tips:', 'Useful Tips:']
+        }
       ];
       
       // Extract each section and rebuild the response cleanly
       let finalResponse = '';
       
-      sections.forEach((sectionHeader, index) => {
-        // Find the section content
-        const sectionPattern = new RegExp(
-          `${sectionHeader.replace(/\*/g, '\\*')}\\s*([\\s\\S]*?)(?=\\*\\*[^*]+\\*\\*:|$)`,
-          'i'
-        );
+      sectionPatterns.forEach((section) => {
+        // Find the section content using any of the possible patterns
+        let sectionContent = null;
+        let foundPattern = null;
         
-        const match = cleanedResponse.match(sectionPattern);
-        if (match && match[1]) {
-          let sectionContent = match[1].trim();
+        for (const pattern of section.patterns) {
+          const sectionPattern = new RegExp(
+            `${pattern.replace(/\*/g, '\\*')}\\s*([\\s\\S]*?)(?=\\*\\*[^*]+\\*\\*:|$)`,
+            'i'
+          );
           
+          const match = cleanedResponse.match(sectionPattern);
+          if (match && match[1]) {
+            sectionContent = match[1].trim();
+            foundPattern = pattern;
+            break;
+          }
+        }
+        
+        if (sectionContent) {
           // Special handling for the Generated Professional Prompt section
-          if (sectionHeader === '**Generated Professional Prompt:**' && outputFormat !== 'text') {
-            // Clean the content and format it properly
+          if (section.name === 'Generated Professional Prompt' && outputFormat !== 'text') {
             sectionContent = cleanAndFormatPromptSection(sectionContent, outputFormat);
           }
           
-          // Add the section to final response
-          finalResponse += `${sectionHeader}\n${sectionContent}\n\n`;
+          // Format the section with consistent markdown
+          const formattedHeader = `**${section.name}:**`;
+          finalResponse += `${formattedHeader}\n${sectionContent}\n\n`;
+          
+          // Remove this section from the cleaned response to prevent duplication
+          if (foundPattern) {
+            const removePattern = new RegExp(
+              `${foundPattern.replace(/\*/g, '\\*')}\\s*[\\s\\S]*?(?=\\*\\*[^*]+\\*\\*:|$)`,
+              'i'
+            );
+            cleanedResponse = cleanedResponse.replace(removePattern, '');
+          }
         }
       });
       
-      // Clean up any remaining issues
+      // Clean up any remaining issues and add markdown formatting
       finalResponse = finalResponse
         .replace(/\n\s*\n\s*\n/g, '\n\n') // Remove excessive blank lines
         .replace(/\*\*\s*\*\*/g, '**') // Clean up malformed bold markers
+        .replace(/\n\n+$/, '\n') // Remove trailing blank lines
         .trim();
       
       return finalResponse;
@@ -1170,12 +1172,60 @@ export default function ChatPage() {
                            <Bot className="w-4 h-4 text-white" />
                          )}
                        </div>
-                       <div className={`rounded-xl px-4 py-3 max-w-2xl shadow-lg ${
-                         message.isUser
-                           ? 'bg-gray-800 text-white'
-                           : 'bg-gray-800 text-white'
+                       <div className={`flex-1 p-4 rounded-xl ${
+                         message.isUser 
+                           ? 'bg-gradient-to-r from-blue-600/20 to-purple-600/20 border border-blue-500/30' 
+                           : 'bg-gradient-to-r from-gray-800/20 to-gray-700/20 border border-gray-600/30'
                        }`}>
-                         <div className="whitespace-pre-wrap text-sm leading-relaxed mb-3">{message.content}</div>
+                         {message.isUser ? (
+                           <div className="text-white">{message.content}</div>
+                         ) : (
+                           <div className="markdown-enhanced">
+                             {/* Add special styling for AI response sections */}
+                             <div className="ai-response-wrapper">
+                               <ReactMarkdown 
+                                 remarkPlugins={[remarkGfm]}
+                                 components={{
+                                   // Custom component for section headers
+                                   h1: ({children, ...props}) => (
+                                     <div className="ai-section">
+                                       <div className="ai-section-header">
+                                         <Sparkles className="w-5 h-5 mr-2 text-cyan-400" />
+                                         {children}
+                                       </div>
+                                     </div>
+                                   ),
+                                   h2: ({children, ...props}) => (
+                                     <div className="ai-section">
+                                       <div className="ai-section-header">
+                                         <Lightbulb className="w-4 h-4 mr-2 text-yellow-400" />
+                                         {children}
+                                       </div>
+                                     </div>
+                                   ),
+                                   h3: ({children, ...props}) => (
+                                     <div className="ai-section">
+                                       <div className="ai-section-header">
+                                         <Target className="w-4 h-4 mr-2 text-green-400" />
+                                         {children}
+                                       </div>
+                                     </div>
+                                   ),
+                                   h4: ({children, ...props}) => (
+                                     <div className="ai-section">
+                                       <div className="ai-section-header">
+                                         <Code className="w-4 h-4 mr-2 text-purple-400" />
+                                         {children}
+                                       </div>
+                                     </div>
+                                   ),
+                                 }}
+                               >
+                                 {message.content}
+                               </ReactMarkdown>
+                             </div>
+                           </div>
+                         )}
                          
                          {/* Action Icons for AI Messages */}
                          {!message.isUser && (

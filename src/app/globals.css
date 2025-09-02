@@ -760,3 +760,175 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Custom Markdown Styles for AI Responses */
+.markdown-enhanced {
+  @apply text-gray-200 leading-relaxed;
+}
+
+.markdown-enhanced h1 {
+  @apply text-3xl font-bold text-white mb-6 border-b border-cyan-400/30 pb-2;
+  background: linear-gradient(135deg, #ffffff 0%, #38bdf8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.markdown-enhanced h2 {
+  @apply text-2xl font-bold text-white mb-4 border-l-4 border-cyan-400 pl-4;
+}
+
+.markdown-enhanced h3 {
+  @apply text-xl font-bold text-white mb-3;
+}
+
+.markdown-enhanced h4 {
+  @apply text-lg font-semibold text-white mb-2;
+}
+
+.markdown-enhanced p {
+  @apply text-gray-200 mb-4 leading-relaxed;
+}
+
+.markdown-enhanced ul {
+  @apply list-disc list-inside text-gray-200 mb-4 space-y-2;
+}
+
+.markdown-enhanced ol {
+  @apply list-decimal list-inside text-gray-200 mb-4 space-y-2;
+}
+
+.markdown-enhanced li {
+  @apply text-gray-200;
+}
+
+.markdown-enhanced strong {
+  @apply font-bold text-white;
+}
+
+.markdown-enhanced em {
+  @apply italic text-cyan-300;
+}
+
+.markdown-enhanced code {
+  @apply bg-gray-800/80 text-cyan-400 px-2 py-1 rounded text-sm font-mono border border-gray-700;
+}
+
+.markdown-enhanced pre {
+  @apply bg-gray-800/90 text-cyan-400 p-4 rounded-lg text-sm font-mono overflow-x-auto mb-4 border border-gray-700 shadow-lg;
+}
+
+.markdown-enhanced pre code {
+  @apply bg-transparent border-none p-0;
+}
+
+.markdown-enhanced blockquote {
+  @apply border-l-4 border-cyan-400 pl-4 italic text-gray-300 mb-4 bg-gray-800/30 py-2 rounded-r-lg;
+}
+
+.markdown-enhanced hr {
+  @apply border-gray-600 my-6;
+}
+
+.markdown-enhanced table {
+  @apply w-full border-collapse border border-gray-600 mb-4 rounded-lg overflow-hidden;
+}
+
+.markdown-enhanced th {
+  @apply border border-gray-600 px-4 py-3 text-left bg-gray-800 text-white font-semibold;
+}
+
+.markdown-enhanced td {
+  @apply border border-gray-600 px-4 py-3 text-gray-200;
+}
+
+.markdown-enhanced tr:nth-child(even) {
+  @apply bg-gray-800/50;
+}
+
+.markdown-enhanced tr:hover {
+  @apply bg-gray-700/50;
+}
+
+/* Special styling for AI response sections */
+.ai-section {
+  @apply bg-gradient-to-r from-gray-800/30 to-gray-700/30 border border-gray-600/50 rounded-lg p-4 mb-4;
+}
+
+.ai-section-header {
+  @apply text-lg font-semibold text-cyan-400 mb-3 flex items-center;
+}
+
+.ai-section-content {
+  @apply text-gray-200 leading-relaxed;
+}
+
+/* Enhanced code block styling */
+.code-block {
+  @apply relative bg-gray-900 border border-gray-700 rounded-lg overflow-hidden;
+}
+
+.code-block-header {
+  @apply bg-gray-800 px-4 py-2 border-b border-gray-700 flex items-center justify-between;
+}
+
+.code-block-language {
+  @apply text-xs text-gray-400 font-mono;
+}
+
+.code-block-content {
+  @apply p-4 overflow-x-auto;
+}
+
+/* Syntax highlighting for common languages */
+.language-json .token.property {
+  @apply text-cyan-400;
+}
+
+.language-json .token.string {
+  @apply text-green-400;
+}
+
+.language-json .token.number {
+  @apply text-yellow-400;
+}
+
+.language-json .token.boolean {
+  @apply text-purple-400;
+}
+
+.language-xml .token.tag {
+  @apply text-cyan-400;
+}
+
+.language-xml .token.attr-name {
+  @apply text-yellow-400;
+}
+
+.language-xml .token.attr-value {
+  @apply text-green-400;
+}
+
+/* Responsive markdown */
+@media (max-width: 768px) {
+  .markdown-enhanced h1 {
+    @apply text-2xl mb-4;
+  }
+  
+  .markdown-enhanced h2 {
+    @apply text-xl mb-3;
+  }
+  
+  .markdown-enhanced pre {
+    @apply p-3 text-xs;
+  }
+  
+  .markdown-enhanced table {
+    @apply text-sm;
+  }
+  
+  .markdown-enhanced th,
+  .markdown-enhanced td {
+    @apply px-2 py-2;
+  }
+}
