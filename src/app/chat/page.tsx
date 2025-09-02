@@ -411,49 +411,33 @@ export default function ChatPage() {
 
   const formatAsJSON = (content: string) => {
     try {
-      // Check if content is already JSON to avoid double-formatting
-      if (content.trim().startsWith('{') || content.trim().startsWith('[')) {
+      // Clean the content first - remove any markdown formatting and extra text
+      let cleanContent = content.trim();
+      
+      // Remove markdown code blocks if present
+      cleanContent = cleanContent.replace(/```json\s*|\s*```/g, '');
+      
+      // Check if content is already valid JSON
+      if (cleanContent.trim().startsWith('{') || cleanContent.trim().startsWith('[')) {
         try {
-          // Try to parse and re-format with proper indentation
-          const parsed = JSON.parse(content);
+          const parsed = JSON.parse(cleanContent);
           return JSON.stringify(parsed, null, 2);
         } catch {
           // If parsing fails, treat as regular content
         }
       }
 
-      // Create a comprehensive JSON response with proper structure
-      const responseData = {
-        response: content,
-        metadata: {
-          timestamp: new Date().toISOString(),
-          format: "json",
-          version: "1.0",
-          encoding: "UTF-8",
-          generator: "Promptly AI Assistant",
-          contentType: "text/plain"
-        },
-        status: {
-          success: true,
-          message: "Response generated successfully",
-          code: 200
-        },
-        info: {
-          wordCount: content.split(/\s+/).length,
-          characterCount: content.length,
-          language: "en"
-        }
+      // If the content is not already JSON, create a simple JSON structure
+      // This should rarely happen now since the AI generates JSON content
+      const promptData = {
+        prompt: cleanContent,
+        format: "json"
       };
       
-      // Use 2-space indentation for better readability
-      return JSON.stringify(responseData, null, 2);
+      return JSON.stringify(promptData, null, 2);
     } catch (error) {
       // Fallback to simple format if complex formatting fails
-      return JSON.stringify({ 
-        response: content, 
-        error: "Formatting failed", 
-        fallback: true 
-      }, null, 2);
+      return JSON.stringify({ prompt: content }, null, 2);
     }
   };
 
@@ -464,7 +448,7 @@ export default function ChatPage() {
         return content; // Return as-is if already XML
       }
 
-      // Create a well-structured XML response with proper formatting
+      // Create a simple XML structure for the prompt content only
       const escapedContent = content.replace(/[<>&]/g, (match) => {
         switch (match) {
           case '<': return '&lt;';
@@ -474,39 +458,12 @@ export default function ChatPage() {
         }
       });
 
-      // Format with proper indentation and structure following XML best practices
       return `<?xml version="1.0" encoding="UTF-8"?>
-<response xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
-  <header>
-    <timestamp>${new Date().toISOString()}</timestamp>
-    <format>xml</format>
-    <version>1.0</version>
-    <encoding>UTF-8</encoding>
-    <generator>Promptly AI Assistant</generator>
-  </header>
-  <content>
-    <text>${escapedContent}</text>
-  </content>
-  <status>
-    <success>true</success>
-    <message>Response generated successfully</message>
-    <code>200</code>
-  </status>
-</response>`;
+<prompt>${escapedContent}</prompt>`;
     } catch (error) {
       // Fallback to simple XML if complex formatting fails
       return `<?xml version="1.0" encoding="UTF-8"?>
-<response>
-  <content>${content.replace(/[<>&]/g, (match) => {
-    switch (match) {
-      case '<': return '&lt;';
-      case '>': return '&gt;';
-      case '&': return '&amp;';
-      default: return match;
-    }
-  })}</content>
-  <timestamp>${new Date().toISOString()}</timestamp>
-</response>`;
+<prompt>${content}</prompt>`;
     }
   };
 
@@ -620,32 +577,54 @@ export default function ChatPage() {
     try {
       console.log('Parsing AI response for sections...');
       
-      // Extract different sections from the AI response
-      const sections = {
-        technique: extractSection(aiResponse, "Selected Technique"),
-        whyTechnique: extractSection(aiResponse, "Why This Technique"),
-        prompt: extractSection(aiResponse, "Generated Professional Prompt"),
-        tips: extractSection(aiResponse, "Useful Tips")
-      };
+      // Clean up the response first - remove any duplicate sections
+      let cleanedResponse = aiResponse;
       
-      console.log('Extracted sections:', sections);
+      // Remove duplicate sections by keeping only the first occurrence of each
+      const sectionsToClean = [
+        '**Selected Technique:**',
+        '**Why This Technique:**', 
+        '**Generated Professional Prompt:**',
+        '**Usage Tips:**'
+      ];
       
-      // If we found structured sections, format only the prompt
-      if (sections.prompt) {
+      sectionsToClean.forEach(sectionHeader => {
+        const regex = new RegExp(`(${sectionHeader.replace(/\*/g, '\\*')}[\\s\\S]*?)(?=\\*\\*[^*]+\\*\\*:|$)`, 'g');
+        const matches = cleanedResponse.match(regex);
+        if (matches && matches.length > 1) {
+          // Keep only the first occurrence, remove the rest
+          const firstMatch = matches[0];
+          const restMatches = matches.slice(1);
+          restMatches.forEach(match => {
+            cleanedResponse = cleanedResponse.replace(match, '');
+          });
+        }
+      });
+      
+      // Extract the prompt section for formatting
+      const promptSection = extractSection(cleanedResponse, "Generated Professional Prompt");
+      
+      if (promptSection && outputFormat !== 'text') {
         console.log('Found prompt section, formatting as:', outputFormat);
-        const formattedPrompt = formatSection(sections.prompt, outputFormat);
-        const reconstructed = reconstructResponse(sections, formattedPrompt);
-        console.log('Reconstructed response with formatted prompt');
-        return reconstructed;
+        const formattedPrompt = formatSection(promptSection, outputFormat);
+        
+        // Replace the original prompt section with the formatted one
+        const originalPromptPattern = /(\*\*Generated Professional Prompt:\*\*[\s\S]*?)(?=\*\*|$)/;
+        cleanedResponse = cleanedResponse.replace(originalPromptPattern, `**Generated Professional Prompt:**\n${formattedPrompt}`);
       }
       
-      // If no structured sections found, apply formatting to entire content
-      console.log('No structured sections found, applying full formatting');
-      return smartFormatContent(aiResponse, outputFormat);
+      // Clean up any extra whitespace and normalize line breaks
+      cleanedResponse = cleanedResponse
+        .replace(/\n\s*\n\s*\n/g, '\n\n') // Remove excessive blank lines
+        .replace(/\*\*\s*\*\*/g, '**') // Clean up malformed bold markers
+        .trim();
+      
+      return cleanedResponse;
+      
     } catch (error) {
       console.error('Error parsing response:', error);
-      // Fallback to original formatting
-      return smartFormatContent(aiResponse, outputFormat);
+      // Fallback to original response
+      return aiResponse;
     }
   };
 
