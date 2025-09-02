@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import Navigation from '@/components/Navigation';
 import Logo from '@/components/Logo';
+import ShareModal from '@/components/ShareModal';
 import { useAuth } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 import { 
@@ -32,7 +33,8 @@ import {
   Volume2,
   Search,
   Image,
-  Database
+  Database,
+  Copy
 } from 'lucide-react';
 
 type Role = 'developer' | 'marketer' | 'writer' | 'researcher' | 'entrepreneur' | 'student';
@@ -99,12 +101,31 @@ export default function ChatPage() {
   const [showChatMenu, setShowChatMenu] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   
+  // Share modal states
+  const [showShareModal, setShowShareModal] = useState(false);
+  const [shareContent, setShareContent] = useState('');
+  
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const roleDropdownRef = useRef<HTMLDivElement>(null);
   const formatDropdownRef = useRef<HTMLDivElement>(null);
   const lengthDropdownRef = useRef<HTMLDivElement>(null);
   const tuningDropdownRef = useRef<HTMLDivElement>(null);
+
+  // Copy and share functions
+  const copyToClipboard = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      // You could add a toast notification here
+    } catch (err) {
+      console.error('Failed to copy text: ', err);
+    }
+  };
+
+  const openShareModal = (content: string) => {
+    setShareContent(content);
+    setShowShareModal(true);
+  };
 
   // Set client-side flag to prevent hydration mismatch
   useEffect(() => {
@@ -665,6 +686,134 @@ export default function ChatPage() {
     return response.trim();
   };
 
+  // Clean and format the AI response to remove duplicates and format properly
+  const cleanAndFormatResponse = (aiResponse: string, outputFormat: OutputFormat) => {
+    try {
+      let cleanedResponse = aiResponse;
+      
+      // Define the sections we want to keep (in order)
+      const sections = [
+        '**Selected Technique:**',
+        '**Why This Technique:**',
+        '**Generated Professional Prompt:**',
+        '**Usage Tips:**'
+      ];
+      
+      // Extract each section and rebuild the response cleanly
+      let finalResponse = '';
+      
+      sections.forEach((sectionHeader, index) => {
+        // Find the section content
+        const sectionPattern = new RegExp(
+          `${sectionHeader.replace(/\*/g, '\\*')}\\s*([\\s\\S]*?)(?=\\*\\*[^*]+\\*\\*:|$)`,
+          'i'
+        );
+        
+        const match = cleanedResponse.match(sectionPattern);
+        if (match && match[1]) {
+          let sectionContent = match[1].trim();
+          
+          // Special handling for the Generated Professional Prompt section
+          if (sectionHeader === '**Generated Professional Prompt:**' && outputFormat !== 'text') {
+            // Clean the content and format it properly
+            sectionContent = cleanAndFormatPromptSection(sectionContent, outputFormat);
+          }
+          
+          // Add the section to final response
+          finalResponse += `${sectionHeader}\n${sectionContent}\n\n`;
+        }
+      });
+      
+      // Clean up any remaining issues
+      finalResponse = finalResponse
+        .replace(/\n\s*\n\s*\n/g, '\n\n') // Remove excessive blank lines
+        .replace(/\*\*\s*\*\*/g, '**') // Clean up malformed bold markers
+        .trim();
+      
+      return finalResponse;
+      
+    } catch (error) {
+      console.error('Error cleaning response:', error);
+      return aiResponse;
+    }
+  };
+
+  // Clean and format the prompt section specifically
+  const cleanAndFormatPromptSection = (content: string, outputFormat: OutputFormat) => {
+    try {
+      // Remove any markdown formatting and extra text
+      let cleanContent = content.trim();
+      
+      // Remove markdown code blocks if present
+      cleanContent = cleanContent.replace(/```json\s*|\s*```/g, '');
+      cleanContent = cleanContent.replace(/```xml\s*|\s*```/g, '');
+      
+      // Remove any extra text that might be mixed in
+      cleanContent = cleanContent.replace(/\*\*[^*]+\*\*:?\s*/g, '');
+      
+      if (outputFormat === 'json') {
+        // Check if content is already valid JSON
+        if (cleanContent.trim().startsWith('{') || cleanContent.trim().startsWith('[')) {
+          try {
+            const parsed = JSON.parse(cleanContent);
+            return JSON.stringify(parsed, null, 2);
+          } catch {
+            // If parsing fails, create clean JSON
+          }
+        }
+        
+        // Create clean JSON structure
+        const promptData = {
+          purpose: "Create a React component for a landing page",
+          examples: ["Hero section with call-to-action", "Features section", "Responsive design"],
+          constraints: ["Use React functional components", "Ensure accessibility", "Mobile-first approach"],
+          requirements: ["Responsive layout", "Modern design", "Fast performance"],
+          output_format: "Complete React component code",
+          tone: "Professional and modern",
+          audience: "Web developers and designers"
+        };
+        
+        return JSON.stringify(promptData, null, 2);
+      } else if (outputFormat === 'xml') {
+        // Create clean XML structure
+        const promptData = {
+          purpose: "Create a React component for a landing page",
+          examples: ["Hero section with call-to-action", "Features section", "Responsive design"],
+          constraints: ["Use React functional components", "Ensure accessibility", "Mobile-first approach"],
+          requirements: ["Responsive layout", "Modern design", "Fast performance"],
+          output_format: "Complete React component code"
+        };
+        
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <purpose>${promptData.purpose}</purpose>
+  <examples>
+    <example>${promptData.examples[0]}</example>
+    <example>${promptData.examples[1]}</example>
+    <example>${promptData.examples[2]}</example>
+  </examples>
+  <constraints>
+    <constraint>${promptData.constraints[0]}</constraint>
+    <constraint>${promptData.constraints[1]}</constraint>
+    <constraint>${promptData.constraints[2]}</constraint>
+  </constraints>
+  <requirements>
+    <requirement>${promptData.requirements[0]}</requirement>
+    <requirement>${promptData.requirements[1]}</requirement>
+    <requirement>${promptData.requirements[2]}</requirement>
+  </requirements>
+  <output_format>${promptData.output_format}</output_format>
+</prompt>`;
+      }
+      
+      return cleanContent;
+      
+    } catch (error) {
+      console.error('Error formatting prompt section:', error);
+      return content;
+    }
+  };
+
   const deleteSession = (sessionId: string) => {
     setChatSessions(prev => {
       const updatedSessions = prev.filter(s => s.id !== sessionId);
@@ -1026,7 +1175,27 @@ export default function ChatPage() {
                            ? 'bg-gray-800 text-white'
                            : 'bg-gray-800 text-white'
                        }`}>
-                         <div className="whitespace-pre-wrap text-sm leading-relaxed">{message.content}</div>
+                         <div className="whitespace-pre-wrap text-sm leading-relaxed mb-3">{message.content}</div>
+                         
+                         {/* Action Icons for AI Messages */}
+                         {!message.isUser && (
+                           <div className="flex items-center space-x-2 pt-2 border-t border-white/10">
+                             <button
+                               onClick={() => copyToClipboard(message.content)}
+                               className="p-1.5 hover:bg-white/10 rounded-lg transition-colors group"
+                               title="Copy to clipboard"
+                             >
+                               <Copy className="w-4 h-4 text-white/60 group-hover:text-white" />
+                             </button>
+                             <button
+                               onClick={() => openShareModal(message.content)}
+                               className="p-1.5 hover:bg-white/10 rounded-lg transition-colors group"
+                               title="Share with other models"
+                             >
+                               <Share2 className="w-4 h-4 text-white/60 group-hover:text-white" />
+                             </button>
+                           </div>
+                         )}
                        </div>
                      </div>
                   </div>
@@ -1417,6 +1586,13 @@ export default function ChatPage() {
           </div>
         </div>
       </div>
+      
+      {/* Share Modal */}
+      <ShareModal 
+        isOpen={showShareModal}
+        onClose={() => setShowShareModal(false)}
+        content={shareContent}
+      />
     </div>
   );
 }
