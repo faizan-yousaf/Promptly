@@ -25,6 +25,7 @@ export interface PromptRequest {
   role: RoleType
   agentMode: boolean
   language: string
+  format?: 'text' | 'json' | 'xml'
 }
 
 export interface PromptResponse {
@@ -151,7 +152,7 @@ function selectPromptEngineeringTechnique(userPrompt: string): string {
 
 // Build enhanced prompt with prompt engineering techniques
 function buildEnhancedPrompt(request: PromptRequest): string {
-  const { prompt, style, role, language } = request
+  const { prompt, style, role, language, format } = request
   
   const roleContext = roleContexts[role]
   const langInstruction = languageInstructions[language as keyof typeof languageInstructions] || languageInstructions.en
@@ -165,6 +166,47 @@ function buildEnhancedPrompt(request: PromptRequest): string {
     creative: 'Emphasize innovative approaches and creative thinking in your prompt design.',
     analytical: 'Prioritize detailed analysis, data-driven approaches, and thorough investigation in your prompts.',
     concise: 'Create clear, direct prompts that get to the point efficiently without unnecessary complexity.'
+  }
+
+  // Format-specific instructions
+  let formatInstructions = ''
+  if (format === 'json') {
+    formatInstructions = `
+
+## IMPORTANT: Response Format Requirement
+You MUST format ONLY the "Generated Professional Prompt" section as valid JSON. The JSON should contain the prompt structure that can be directly used with AI models. Other sections should remain in plain text.
+
+Example JSON structure for the prompt section:
+{
+  "role": "AI Assistant",
+  "task": "Specific task description",
+  "context": "Background information",
+  "requirements": ["requirement1", "requirement2"],
+  "output_format": "Expected output format",
+  "examples": ["example1", "example2"]
+}`
+  } else if (format === 'xml') {
+    formatInstructions = `
+
+## IMPORTANT: Response Format Requirement
+You MUST format ONLY the "Generated Professional Prompt" section as valid XML. The XML should contain the prompt structure that can be directly used with AI models. Other sections should remain in plain text.
+
+Example XML structure for the prompt section:
+<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <role>AI Assistant</role>
+  <task>Specific task description</task>
+  <context>Background information</context>
+  <requirements>
+    <requirement>requirement1</requirement>
+    <requirement>requirement2</requirement>
+  </requirements>
+  <output_format>Expected output format</output_format>
+  <examples>
+    <example>example1</example>
+    <example>example2</example>
+  </examples>
+</prompt>`
   }
   
   return `You are an expert prompt engineer with deep knowledge of advanced prompt engineering techniques. Your mission is to transform user requests into professional, highly effective prompts that can be used with any AI model.
@@ -189,7 +231,7 @@ ${Object.entries(promptEngineeringTechniques).map(([key, tech]) =>
 3. Create a professional, well-structured prompt using the selected technique
 4. Provide the prompt in a clear, copy-paste ready format
 5. Include a brief explanation of why you chose that technique
-6. Suggest any additional tips for using the generated prompt effectively
+6. Suggest any additional tips for using the generated prompt effectively${formatInstructions}
 
 ## User Request: ${prompt}
 
@@ -199,7 +241,7 @@ ${Object.entries(promptEngineeringTechniques).map(([key, tech]) =>
 **Why This Technique:** [Brief explanation]
 
 **Generated Professional Prompt:**
-[Your professionally crafted prompt here]
+[Your professionally crafted prompt here - ${format === 'json' ? 'FORMAT AS JSON' : format === 'xml' ? 'FORMAT AS XML' : 'Plain text'}]
 
 **Usage Tips:** [Additional advice for effective use]`
 }
@@ -228,7 +270,7 @@ ${basePrompt}
 [Explanation of why you chose the specific technique]
 
 **Step 3: Professional Prompt**
-[Your expertly crafted prompt]
+[Your expertly crafted prompt${request.format === 'json' ? ' - FORMAT AS JSON' : request.format === 'xml' ? ' - FORMAT AS XML' : ''}]
 
 **Step 4: Usage Guidance**
 [Tips and best practices for using the generated prompt]
