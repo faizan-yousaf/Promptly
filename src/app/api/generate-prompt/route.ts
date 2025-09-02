@@ -66,7 +66,8 @@ export async function POST(request: NextRequest) {
       role, 
       language, 
       agentMode,
-      optimizationStrategy
+      optimizationStrategy,
+      format
     } = body;
 
     // Validate required fields
@@ -98,10 +99,19 @@ export async function POST(request: NextRequest) {
     const allowedModels = ['gemini', 'groq', 'chatgpt', 'claude', 'perplexity', 'dalle', 'midjourney', 'stable-diffusion', 'bolt.new', 'v0.dev', 'lovable', 'trae', 'minimax', 'cursor', 'github-copilot', 'replit', 'codespaces'];
     const allowedStyles = ['structured', 'creative', 'analytical', 'concise'];
     const allowedRoles = ['developer', 'marketer', 'writer', 'researcher', 'entrepreneur', 'student'];
+    const allowedFormats = ['text', 'json', 'xml'];
     
     if (!allowedModels.includes(model) || !allowedStyles.includes(style) || !allowedRoles.includes(role)) {
       return NextResponse.json(
         { error: 'Invalid parameter values' },
+        { status: 400 }
+      );
+    }
+
+    // Validate format if provided
+    if (format && !allowedFormats.includes(format)) {
+      return NextResponse.json(
+        { error: 'Invalid format value. Allowed values: text, json, xml' },
         { status: 400 }
       );
     }
@@ -128,7 +138,8 @@ export async function POST(request: NextRequest) {
       style,
       role,
       language,
-      agentMode: agentMode || false
+      agentMode: agentMode || false,
+      format: format || 'text' // Default to 'text' if not provided
     };
     
     console.log('API Key check:', {
