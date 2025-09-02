@@ -34,7 +34,7 @@ import {
 } from 'lucide-react';
 
 type Role = 'developer' | 'marketer' | 'writer' | 'researcher' | 'entrepreneur' | 'student';
-type OutputFormat = 'text' | 'json';
+type OutputFormat = 'text' | 'json' | 'xml';
 type ResponseLength = 'short' | 'medium' | 'long';
 type TuningOption = 'creative' | 'balanced' | 'precise';
 type AIModel = 'gemini' | 'groq' | 'chatgpt' | 'claude' | 'perplexity' | 'dalle' | 'midjourney' | 'stable-diffusion' | 'bolt.new' | 'v0.dev' | 'lovable' | 'trae' | 'minimax' | 'cursor' | 'github-copilot' | 'replit' | 'codespaces';
@@ -300,7 +300,7 @@ export default function Dashboard() {
           role: selectedRole,
           language: 'en',
           agentMode: false,
-
+          format: outputFormat
         }),
       });
 
@@ -318,7 +318,7 @@ export default function Dashboard() {
       
       const aiMessage: ChatMessage = {
         id: (Date.now() + 1).toString(),
-        content: outputFormat === 'json' ? formatAsJSON(data.prompt) : data.prompt,
+        content: outputFormat === 'json' ? formatAsJSON(data.prompt) : outputFormat === 'xml' ? formatAsXML(data.prompt) : data.prompt,
         isUser: false,
         timestamp: new Date(),
       };
@@ -359,6 +359,45 @@ export default function Dashboard() {
     try {
       return JSON.stringify({ response: content }, null, 2);
     } catch {
+      return content;
+    }
+  };
+
+  const formatAsXML = (content: string) => {
+    try {
+      // Create a comprehensive XML response with proper structure
+      const xmlResponse = `<?xml version="1.0" encoding="UTF-8"?>
+<response>
+  <content>${content.replace(/[<>&]/g, (match) => {
+    switch (match) {
+      case '<': return '&lt;';
+      case '>': return '&gt;';
+      case '&': return '&amp;';
+      default: return match;
+    }
+  })}</content>
+  <metadata>
+    <timestamp>${new Date().toISOString()}</timestamp>
+    <format>xml</format>
+    <version>1.0</version>
+    <encoding>UTF-8</encoding>
+    <generator>Promptly AI Assistant</generator>
+    <contentType>text/plain</contentType>
+  </metadata>
+  <status>
+    <success>true</success>
+    <message>Response generated successfully</message>
+    <code>200</code>
+  </status>
+  <info>
+    <wordCount>${content.split(/\s+/).length}</wordCount>
+    <characterCount>${content.length}</characterCount>
+    <language>en</language>
+  </info>
+</response>`;
+      
+      return xmlResponse;
+    } catch (error) {
       return content;
     }
   };
@@ -427,6 +466,7 @@ export default function Dashboard() {
   const formatOptions = [
     { value: 'text', label: 'Text', icon: FileText, desc: 'Plain text response' },
     { value: 'json', label: 'JSON', icon: Code, desc: 'Structured JSON format' },
+    { value: 'xml', label: 'XML', icon: Code, desc: 'XML format with tags' },
   ];
 
   const lengthOptions = [
