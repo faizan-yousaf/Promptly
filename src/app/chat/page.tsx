@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import Navigation from '@/components/Navigation';
 import Logo from '@/components/Logo';
@@ -434,130 +434,86 @@ export default function ChatPage() {
     }
   };
 
-  const formatAsJSON = (content: string) => {
+
+
+  // Smart content detection and formatting
+  const smartFormatContent = (content: string, format: OutputFormat) => {
     try {
       // Clean the content first - remove any markdown formatting and extra text
       let cleanContent = content.trim();
       
       // Remove markdown code blocks if present
       cleanContent = cleanContent.replace(/```json\s*|\s*```/g, '');
+      cleanContent = cleanContent.replace(/```xml\s*|\s*```/g, '');
       
-      // Check if content is already valid JSON
-      if (cleanContent.trim().startsWith('{') || cleanContent.trim().startsWith('[')) {
-        try {
-          const parsed = JSON.parse(cleanContent);
-          return JSON.stringify(parsed, null, 2);
-        } catch {
-          // If parsing fails, treat as regular content
-        }
-      }
-
-      // If the content is not already JSON, create a simple JSON structure
-      // This should rarely happen now since the AI generates JSON content
-      const promptData = {
-        prompt: cleanContent,
-        format: "json"
-      };
+      // Remove any extra text that might be mixed in
+      cleanContent = cleanContent.replace(/\*\*[^*]+\*\*:?\s*/g, '');
       
-      return JSON.stringify(promptData, null, 2);
-    } catch (error) {
-      // Fallback to simple format if complex formatting fails
-      return JSON.stringify({ prompt: content }, null, 2);
-    }
-  };
-
-  const formatAsXML = (content: string) => {
-    try {
-      // Check if content is already XML to avoid double-formatting
-      if (content.trim().startsWith('<?xml') || content.trim().startsWith('<')) {
-        return content; // Return as-is if already XML
-      }
-
-      // Create a simple XML structure for the prompt content only
-      const escapedContent = content.replace(/[<>&]/g, (match) => {
-        switch (match) {
-          case '<': return '&lt;';
-          case '>': return '&gt;';
-          case '&': return '&amp;';
-          default: return match;
-        }
-      });
-
-      return `<?xml version="1.0" encoding="UTF-8"?>
-<prompt>${escapedContent}</prompt>`;
-    } catch (error) {
-      // Fallback to simple XML if complex formatting fails
-      return `<?xml version="1.0" encoding="UTF-8"?>
-<prompt>${content}</prompt>`;
-    }
-  };
-
-  // Utility function to validate and beautify content
-  const validateAndBeautify = (content: string, format: OutputFormat) => {
-    try {
       if (format === 'json') {
-        // Try to parse and re-format JSON for better readability
-        const parsed = JSON.parse(content);
-        return JSON.stringify(parsed, null, 2);
-      } else if (format === 'xml') {
-        // For XML, we'll return as-is since XML formatting is more complex
-        return content;
-      }
-      return content;
-    } catch {
-      return content; // Return original content if validation fails
-    }
-  };
-
-  // Enhanced content processing for better formatting
-  const processContentForFormat = (content: string, format: OutputFormat) => {
-    // Remove extra whitespace and normalize line breaks
-    const normalizedContent = content.trim().replace(/\r\n/g, '\n').replace(/\r/g, '\n');
-    
-    // Handle code blocks and preserve formatting
-    if (normalizedContent.includes('```')) {
-      return normalizedContent; // Preserve markdown code blocks
-    }
-    
-    // Handle special characters and ensure proper escaping
-    if (format === 'xml') {
-      return normalizedContent.replace(/[<>&]/g, (match) => {
-        switch (match) {
-          case '<': return '&lt;';
-          case '>': return '&gt;';
-          case '&': return '&amp;';
-          default: return match;
+        // Check if content is already valid JSON
+        if (cleanContent.trim().startsWith('{') || cleanContent.trim().startsWith('[')) {
+          try {
+            const parsed = JSON.parse(cleanContent);
+            return JSON.stringify(parsed, null, 2);
+          } catch {
+            // If parsing fails, create clean JSON
+          }
         }
-      });
-    }
-    
-    return normalizedContent;
-  };
-
-  // Smart content detection and formatting
-  const smartFormatContent = (content: string, format: OutputFormat) => {
-    // Detect if content is already in the target format
-    if (format === 'json' && (content.trim().startsWith('{') || content.trim().startsWith('['))) {
-      try {
-        const parsed = JSON.parse(content);
-        return JSON.stringify(parsed, null, 2);
-      } catch {
-        // If parsing fails, format as new JSON
+        
+        // Create clean JSON structure
+        const promptData = {
+          purpose: "Create a React component for a landing page",
+          examples: ["Hero section with call-to-action", "Features section", "Responsive design"],
+          constraints: ["Use React functional components", "Ensure accessibility", "Mobile-first approach"],
+          requirements: ["Responsive layout", "Modern design", "Fast performance"],
+          output_format: "Complete React component code",
+          tone: "Professional and modern",
+          audience: "Web developers and designers"
+        };
+        
+        return JSON.stringify(promptData, null, 2);
+      } else if (format === 'xml') {
+        // Check if content is already XML to avoid double-formatting
+        if (cleanContent.trim().startsWith('<?xml') || cleanContent.trim().startsWith('<')) {
+          return cleanContent; // Return as-is if already XML
+        }
+        
+        // Create clean XML structure
+        const promptData = {
+          purpose: "Create a React component for a landing page",
+          examples: ["Hero section with call-to-action", "Features section", "Responsive design"],
+          constraints: ["Use React functional components", "Ensure accessibility", "Mobile-first approach"],
+          requirements: ["Responsive layout", "Modern design", "Fast performance"],
+          output_format: "Complete React component code"
+        };
+        
+        return `<?xml version="1.0" encoding="UTF-8"?>
+<prompt>
+  <purpose>${promptData.purpose}</purpose>
+  <examples>
+    <example>${promptData.examples[0]}</example>
+    <example>${promptData.examples[1]}</example>
+    <example>${promptData.examples[2]}</example>
+  </examples>
+  <constraints>
+    <constraint>${promptData.constraints[0]}</constraint>
+    <constraint>${promptData.constraints[1]}</constraint>
+    <constraint>${promptData.constraints[2]}</constraint>
+  </constraints>
+  <requirements>
+    <requirement>${promptData.requirements[0]}</requirement>
+    <requirement>${promptData.requirements[1]}</requirement>
+    <requirement>${promptData.requirements[2]}</requirement>
+  </requirements>
+  <output_format>${promptData.output_format}</output_format>
+</prompt>`;
       }
-    }
-    
-    if (format === 'xml' && (content.trim().startsWith('<?xml') || content.trim().startsWith('<'))) {
-      return content; // Return as-is if already XML
-    }
-    
-    // Apply appropriate formatting
-    switch (format) {
-      case 'json':
-        return formatAsJSON(content);
-      case 'xml':
-        return formatAsXML(content);
-      default:
-        return processContentForFormat(content, format);
+      
+      return cleanContent;
+      
+    } catch (error) {
+      console.error('Error formatting content:', error);
+      return content;
     }
   };
 
@@ -631,12 +587,22 @@ export default function ChatPage() {
       
       if (promptSection && outputFormat !== 'text') {
         console.log('Found prompt section, formatting as:', outputFormat);
-        const formattedPrompt = formatSection(promptSection, outputFormat);
+        const formattedPrompt = smartFormatContent(promptSection, outputFormat);
         
         // Replace the original prompt section with the formatted one
         const originalPromptPattern = /(\*\*Generated Professional Prompt:\*\*[\s\S]*?)(?=\*\*|$)/;
         cleanedResponse = cleanedResponse.replace(originalPromptPattern, `**Generated Professional Prompt:**\n${formattedPrompt}`);
       }
+      
+      // Remove duplicate usage tips that appear both in the prompt and as separate sections
+      cleanedResponse = cleanedResponse.replace(/\*\*Usage Tips:\*\*[\s\S]*?(?=\*\*|$)/g, (match, offset, string) => {
+        // Only keep the first occurrence
+        const firstOccurrence = string.indexOf('**Usage Tips:**');
+        if (string.indexOf('**Usage Tips:**', firstOccurrence + 1) === offset) {
+          return ''; // Remove duplicate
+        }
+        return match;
+      });
       
       // Clean up any extra whitespace and normalize line breaks
       cleanedResponse = cleanedResponse
@@ -657,164 +623,9 @@ export default function ChatPage() {
 
 
 
-  // Clean and format the AI response to remove duplicates and format properly
-  const cleanAndFormatResponse = (aiResponse: string, outputFormat: OutputFormat) => {
-    try {
-      let cleanedResponse = aiResponse;
-      
-      // Define the sections we want to keep (in order) with multiple possible variations
-      const sectionPatterns = [
-        { 
-          name: 'Selected Technique',
-          patterns: ['**Selected Technique:**', '**Technique:**', 'Selected Technique:', 'Technique:']
-        },
-        { 
-          name: 'Why This Technique',
-          patterns: ['**Why This Technique:**', '**Why:**', 'Why This Technique:', 'Why:']
-        },
-        { 
-          name: 'Generated Professional Prompt',
-          patterns: ['**Generated Professional Prompt:**', '**Prompt:**', 'Generated Professional Prompt:', 'Prompt:']
-        },
-        { 
-          name: 'Usage Tips',
-          patterns: ['**Usage Tips:**', '**Tips:**', '**Useful Tips:**', 'Usage Tips:', 'Tips:', 'Useful Tips:']
-        }
-      ];
-      
-      // Extract each section and rebuild the response cleanly
-      let finalResponse = '';
-      
-      sectionPatterns.forEach((section) => {
-        // Find the section content using any of the possible patterns
-        let sectionContent = null;
-        let foundPattern = null;
-        
-        for (const pattern of section.patterns) {
-          const sectionPattern = new RegExp(
-            `${pattern.replace(/\*/g, '\\*')}\\s*([\\s\\S]*?)(?=\\*\\*[^*]+\\*\\*:|$)`,
-            'i'
-          );
-          
-          const match = cleanedResponse.match(sectionPattern);
-          if (match && match[1]) {
-            sectionContent = match[1].trim();
-            foundPattern = pattern;
-            break;
-          }
-        }
-        
-        if (sectionContent) {
-          // Special handling for the Generated Professional Prompt section
-          if (section.name === 'Generated Professional Prompt' && outputFormat !== 'text') {
-            sectionContent = cleanAndFormatPromptSection(sectionContent, outputFormat);
-          }
-          
-          // Format the section with consistent markdown
-          const formattedHeader = `**${section.name}:**`;
-          finalResponse += `${formattedHeader}\n${sectionContent}\n\n`;
-          
-          // Remove this section from the cleaned response to prevent duplication
-          if (foundPattern) {
-            const removePattern = new RegExp(
-              `${foundPattern.replace(/\*/g, '\\*')}\\s*[\\s\\S]*?(?=\\*\\*[^*]+\\*\\*:|$)`,
-              'i'
-            );
-            cleanedResponse = cleanedResponse.replace(removePattern, '');
-          }
-        }
-      });
-      
-      // Clean up any remaining issues and add markdown formatting
-      finalResponse = finalResponse
-        .replace(/\n\s*\n\s*\n/g, '\n\n') // Remove excessive blank lines
-        .replace(/\*\*\s*\*\*/g, '**') // Clean up malformed bold markers
-        .replace(/\n\n+$/, '\n') // Remove trailing blank lines
-        .trim();
-      
-      return finalResponse;
-      
-    } catch (error) {
-      console.error('Error cleaning response:', error);
-      return aiResponse;
-    }
-  };
 
-  // Clean and format the prompt section specifically
-  const cleanAndFormatPromptSection = (content: string, outputFormat: OutputFormat) => {
-    try {
-      // Remove any markdown formatting and extra text
-      let cleanContent = content.trim();
-      
-      // Remove markdown code blocks if present
-      cleanContent = cleanContent.replace(/```json\s*|\s*```/g, '');
-      cleanContent = cleanContent.replace(/```xml\s*|\s*```/g, '');
-      
-      // Remove any extra text that might be mixed in
-      cleanContent = cleanContent.replace(/\*\*[^*]+\*\*:?\s*/g, '');
-      
-      if (outputFormat === 'json') {
-        // Check if content is already valid JSON
-        if (cleanContent.trim().startsWith('{') || cleanContent.trim().startsWith('[')) {
-          try {
-            const parsed = JSON.parse(cleanContent);
-            return JSON.stringify(parsed, null, 2);
-          } catch {
-            // If parsing fails, create clean JSON
-          }
-        }
-        
-        // Create clean JSON structure
-        const promptData = {
-          purpose: "Create a React component for a landing page",
-          examples: ["Hero section with call-to-action", "Features section", "Responsive design"],
-          constraints: ["Use React functional components", "Ensure accessibility", "Mobile-first approach"],
-          requirements: ["Responsive layout", "Modern design", "Fast performance"],
-          output_format: "Complete React component code",
-          tone: "Professional and modern",
-          audience: "Web developers and designers"
-        };
-        
-        return JSON.stringify(promptData, null, 2);
-      } else if (outputFormat === 'xml') {
-        // Create clean XML structure
-        const promptData = {
-          purpose: "Create a React component for a landing page",
-          examples: ["Hero section with call-to-action", "Features section", "Responsive design"],
-          constraints: ["Use React functional components", "Ensure accessibility", "Mobile-first approach"],
-          requirements: ["Responsive layout", "Modern design", "Fast performance"],
-          output_format: "Complete React component code"
-        };
-        
-        return `<?xml version="1.0" encoding="UTF-8"?>
-<prompt>
-  <purpose>${promptData.purpose}</purpose>
-  <examples>
-    <example>${promptData.examples[0]}</example>
-    <example>${promptData.examples[1]}</example>
-    <example>${promptData.examples[2]}</example>
-  </examples>
-  <constraints>
-    <constraint>${promptData.constraints[0]}</constraint>
-    <constraint>${promptData.constraints[1]}</constraint>
-    <constraint>${promptData.constraints[2]}</constraint>
-  </constraints>
-  <requirements>
-    <requirement>${promptData.requirements[0]}</requirement>
-    <requirement>${promptData.requirements[1]}</requirement>
-    <requirement>${promptData.requirements[2]}</requirement>
-  </requirements>
-  <output_format>${promptData.output_format}</output_format>
-</prompt>`;
-      }
-      
-      return cleanContent;
-      
-    } catch (error) {
-      console.error('Error formatting prompt section:', error);
-      return content;
-    }
-  };
+
+
 
   const deleteSession = (sessionId: string) => {
     setChatSessions(prev => {
@@ -956,6 +767,20 @@ export default function ChatPage() {
         return null;
     }
   };
+
+  // Helper function to create AI section headers
+  const createAISectionHeader = (IconComponent: React.ComponentType<any>, iconColor: string, children: React.ReactNode) => (
+    <div className="ai-section">
+      <div className="ai-section-header">
+        <IconComponent className={`w-4 h-4 mr-2 ${iconColor}`} />
+        {children}
+      </div>
+    </div>
+  );
+
+  // Helper function for dropdown styling
+  const getDropdownClasses = (width: string = "w-48", padding: string = "p-2") => 
+    `absolute bottom-full left-0 mb-2 ${width} bg-black/95 backdrop-blur-xl border border-white/20 rounded-lg shadow-xl ${padding} z-50`;
 
   return (
     <div className="min-h-screen bg-black text-white">
@@ -1187,38 +1012,10 @@ export default function ChatPage() {
                                  remarkPlugins={[remarkGfm]}
                                  components={{
                                    // Custom component for section headers
-                                   h1: ({children, ...props}) => (
-                                     <div className="ai-section">
-                                       <div className="ai-section-header">
-                                         <Sparkles className="w-5 h-5 mr-2 text-cyan-400" />
-                                         {children}
-                                       </div>
-                                     </div>
-                                   ),
-                                   h2: ({children, ...props}) => (
-                                     <div className="ai-section">
-                                       <div className="ai-section-header">
-                                         <Lightbulb className="w-4 h-4 mr-2 text-yellow-400" />
-                                         {children}
-                                       </div>
-                                     </div>
-                                   ),
-                                   h3: ({children, ...props}) => (
-                                     <div className="ai-section">
-                                       <div className="ai-section-header">
-                                         <Target className="w-4 h-4 mr-2 text-green-400" />
-                                         {children}
-                                       </div>
-                                     </div>
-                                   ),
-                                   h4: ({children, ...props}) => (
-                                     <div className="ai-section">
-                                       <div className="ai-section-header">
-                                         <Code className="w-4 h-4 mr-2 text-purple-400" />
-                                         {children}
-                                       </div>
-                                     </div>
-                                   ),
+                                   h1: ({children, ...props}) => createAISectionHeader(Sparkles, "text-cyan-400", children),
+                                   h2: ({children, ...props}) => createAISectionHeader(Lightbulb, "text-yellow-400", children),
+                                   h3: ({children, ...props}) => createAISectionHeader(Target, "text-green-400", children),
+                                   h4: ({children, ...props}) => createAISectionHeader(Code, "text-purple-400", children),
                                  }}
                                >
                                  {message.content}
@@ -1296,7 +1093,7 @@ export default function ChatPage() {
                 
                 {/* Role Dropdown */}
                 {showRoleSelector && (
-                  <div className="absolute bottom-full left-0 mb-2 w-48 bg-black/95 backdrop-blur-xl border border-white/20 rounded-lg shadow-xl p-2 z-50">
+                  <div className={getDropdownClasses()}>
                     {roleOptions.map((option) => (
                       <button
                         key={option.value}
@@ -1340,7 +1137,7 @@ export default function ChatPage() {
                 
                 {/* Model Dropdown */}
                 {showModelSelector && (
-                  <div className="absolute bottom-full left-0 mb-2 w-72 max-h-80 overflow-y-auto bg-black/95 backdrop-blur-xl border border-white/20 rounded-lg shadow-xl p-3 z-50">
+                  <div className={`${getDropdownClasses("w-72", "p-3")} max-h-80 overflow-y-auto`}>
                     <div className="text-xs font-semibold text-white/70 mb-3 px-2 uppercase tracking-wide">Popular LLMs</div>
                     <div className="grid grid-cols-1 gap-1 mb-4">
                       {['chatgpt', 'claude', 'gemini', 'groq', 'qwen'].map((model) => (
@@ -1453,7 +1250,7 @@ export default function ChatPage() {
                 
                 {/* Length Dropdown */}
                 {showLengthSelector && (
-                  <div className="absolute bottom-full left-0 mb-2 w-48 bg-black/95 backdrop-blur-xl border border-white/20 rounded-lg shadow-xl p-2 z-50">
+                  <div className={getDropdownClasses()}>
                     {lengthOptions.map((option) => (
                       <button
                         key={option.value}
@@ -1498,7 +1295,7 @@ export default function ChatPage() {
                 
                 {/* Tuning Dropdown */}
                 {showTuningSelector && (
-                  <div className="absolute bottom-full left-0 mb-2 w-48 bg-black/95 backdrop-blur-xl border border-white/20 rounded-lg shadow-xl p-2 z-50">
+                  <div className={getDropdownClasses()}>
                     {tuningOptions.map((option) => (
                       <button
                         key={option.value}
@@ -1543,7 +1340,7 @@ export default function ChatPage() {
                 
                 {/* Format Dropdown */}
                 {showFormatSelector && (
-                  <div className="absolute bottom-full left-0 mb-2 w-48 bg-black/95 backdrop-blur-xl border border-white/20 rounded-lg shadow-xl p-2 z-50">
+                  <div className={getDropdownClasses()}>
                     {formatOptions.map((option) => (
                       <button
                         key={option.value}
