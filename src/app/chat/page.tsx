@@ -949,7 +949,7 @@ export default function ChatPage() {
           </div>
 
                      {/* Messages */}
-           <div className={`flex-1 overflow-y-auto px-6 py-12 space-y-6 ${currentSession?.messages.length === 0 ? 'flex items-center justify-center' : ''}`}>
+           <div className={`flex-1 overflow-y-auto px-6 py-12 ${currentSession?.messages.length === 0 ? 'flex items-center justify-center' : ''}`}>
              {currentSession?.messages.length === 0 ? (
                <div className="text-center max-w-md">
                  <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-cyan-400/20 to-blue-500/20 rounded-full flex items-center justify-center">
@@ -980,89 +980,90 @@ export default function ChatPage() {
               </div>
             ) : (
               <>
-                {currentSession?.messages.map((message) => (
-                  <div
-                    key={message.id}
-                    className={`flex ${message.isUser ? 'justify-end' : 'justify-start'}`}
-                  >
-                                         <div className={`flex items-start space-x-3 max-w-3xl ${message.isUser ? 'flex-row-reverse space-x-reverse' : ''}`}>
-                       <div className={`w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${
-                         message.isUser 
-                           ? 'bg-blue-600 shadow-lg' 
-                           : 'bg-gray-600 shadow-lg'
-                       }`}>
-                         {message.isUser ? (
-                           <User className="w-4 h-4 text-white" />
-                         ) : (
-                           <Bot className="w-4 h-4 text-white" />
-                         )}
-                       </div>
-                       <div className={`flex-1 p-4 rounded-xl ${
-                         message.isUser 
-                           ? 'bg-gradient-to-r from-blue-600/20 to-purple-600/20 border border-blue-500/30' 
-                           : 'bg-gradient-to-r from-gray-800/20 to-gray-700/20 border border-gray-600/30'
-                       }`}>
-                         {message.isUser ? (
-                           <div className="text-white">{message.content}</div>
-                         ) : (
-                           <div className="markdown-enhanced">
-                             {/* Add special styling for AI response sections */}
-                             <div className="ai-response-wrapper">
-                               <ReactMarkdown 
-                                 remarkPlugins={[remarkGfm]}
-                                 components={{
-                                   // Custom component for section headers
-                                   h1: ({children, ...props}) => createAISectionHeader(Sparkles, "text-cyan-400", children),
-                                   h2: ({children, ...props}) => createAISectionHeader(Lightbulb, "text-yellow-400", children),
-                                   h3: ({children, ...props}) => createAISectionHeader(Target, "text-green-400", children),
-                                   h4: ({children, ...props}) => createAISectionHeader(Code, "text-purple-400", children),
-                                 }}
-                               >
-                                 {message.content}
-                               </ReactMarkdown>
-                             </div>
-                           </div>
-                         )}
-                         
-                         {/* Action Icons for AI Messages */}
-                         {!message.isUser && (
-                           <div className="flex items-center space-x-2 pt-2 border-t border-white/10">
-                             <button
-                               onClick={() => copyToClipboard(message.content)}
-                               className="p-1.5 hover:bg-white/10 rounded-lg transition-colors group"
-                               title="Copy to clipboard"
-                             >
-                               <Copy className="w-4 h-4 text-white/60 group-hover:text-white" />
-                             </button>
-                             <button
-                               onClick={() => openShareModal(message.content)}
-                               className="p-1.5 hover:bg-white/10 rounded-lg transition-colors group"
-                               title="Share with other models"
-                             >
-                               <Share2 className="w-4 h-4 text-white/60 group-hover:text-white" />
-                             </button>
-                           </div>
-                         )}
-                       </div>
-                     </div>
+                <div className="w-full px-8 space-y-6">
+                  {currentSession?.messages.map((message) => (
+                    <div key={message.id} className="flex flex-col">
+                      {message.isUser ? (
+                        // User message - positioned on right side with margin from edge
+                        <div className="flex justify-end mb-4">
+                          <div className="flex items-end space-x-2 max-w-[60%] mr-16">
+                            <div className="bg-blue-600 text-white px-4 py-3 rounded-2xl rounded-br-md shadow-lg">
+                              <div className="text-sm leading-relaxed">{message.content}</div>
+                            </div>
+                            <div className="w-8 h-8 rounded-full bg-blue-600 shadow-lg flex items-center justify-center flex-shrink-0">
+                              <User className="w-4 h-4 text-white" />
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        // AI message - positioned on left side with margin from edge
+                        <div className="flex justify-start mb-4">
+                          <div className="flex items-start space-x-3 max-w-[75%] ml-16">
+                            <div className="w-8 h-8 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 shadow-lg flex items-center justify-center flex-shrink-0">
+                              <img 
+                                src="/logo.png" 
+                                alt="Promptly Logo" 
+                                className="w-5 h-5 filter brightness-0 invert"
+                              />
+                            </div>
+                            <div className="flex-1">
+                              <div className="markdown-enhanced text-white text-sm leading-relaxed">
+                                <ReactMarkdown 
+                                  remarkPlugins={[remarkGfm]}
+                                  components={{
+                                    // Custom component for section headers
+                                    h1: ({children, ...props}) => createAISectionHeader(Sparkles, "text-cyan-400", children),
+                                    h2: ({children, ...props}) => createAISectionHeader(Lightbulb, "text-yellow-400", children),
+                                    h3: ({children, ...props}) => createAISectionHeader(Target, "text-green-400", children),
+                                    h4: ({children, ...props}) => createAISectionHeader(Code, "text-purple-400", children),
+                                  }}
+                                >
+                                  {message.content}
+                                </ReactMarkdown>
+                              </div>
+                              
+                              {/* Action Icons for AI Messages - positioned below text */}
+                              <div className="flex items-center space-x-2 mt-3">
+                                <button
+                                  onClick={() => copyToClipboard(message.content)}
+                                  className="p-1.5 hover:bg-white/10 rounded-lg transition-colors group"
+                                  title="Copy to clipboard"
+                                >
+                                  <Copy className="w-3.5 h-3.5 text-white/60 group-hover:text-white" />
+                                </button>
+                                <button
+                                  onClick={() => openShareModal(message.content)}
+                                  className="p-1.5 hover:bg-white/10 rounded-lg transition-colors group"
+                                  title="Share with other models"
+                                >
+                                  <Share2 className="w-3.5 h-3.5 text-white/60 group-hover:text-white" />
+                                </button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+                {isTyping && (
+                  <div className="flex justify-start mb-4">
+                    <div className="flex items-start space-x-3 max-w-[75%] ml-16">
+                      <div className="w-8 h-8 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 shadow-lg flex items-center justify-center flex-shrink-0">
+                        <img 
+                          src="/logo.png" 
+                          alt="Promptly Logo" 
+                          className="w-5 h-5 filter brightness-0 invert"
+                        />
+                      </div>
+                      <div className="flex space-x-1">
+                        <div className="w-1.5 h-1.5 bg-white/60 rounded-full animate-bounce"></div>
+                        <div className="w-1.5 h-1.5 bg-white/60 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
+                        <div className="w-1.5 h-1.5 bg-white/60 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
+                      </div>
+                    </div>
                   </div>
-                ))}
-                                 {isTyping && (
-                   <div className="flex justify-start">
-                     <div className="flex items-start space-x-3 max-w-3xl">
-                       <div className="w-8 h-8 rounded-full bg-gray-600 flex items-center justify-center">
-                         <Bot className="w-4 h-4 text-white" />
-                       </div>
-                       <div className="bg-white/10 backdrop-blur-sm border border-white/10 rounded-xl px-3 py-2">
-                         <div className="flex space-x-1">
-                           <div className="w-1.5 h-1.5 bg-white/60 rounded-full animate-bounce"></div>
-                           <div className="w-1.5 h-1.5 bg-white/60 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
-                           <div className="w-1.5 h-1.5 bg-white/60 rounded-full animate-bounce" style={{ animationDelay: '0.2s' }}></div>
-                         </div>
-                       </div>
-                     </div>
-                   </div>
-                 )}
+                )}
                 <div ref={messagesEndRef} />
               </>
             )}
