@@ -254,7 +254,7 @@ Please structure your response with the following sections:
 2. **Step 2: Why This Technique**
 [Brief explanation of why this technique was chosen]
 
-3. **Step 3: Generated Professional Prompt**
+3. **Step 3: Enhanced Prompt**
 [Your professionally crafted prompt here - ${format === 'json' ? 'FORMAT AS JSON' : format === 'xml' ? 'FORMAT AS XML' : 'Plain text'}]
 
 4. **Step 4: Usage Tips**
@@ -288,7 +288,7 @@ Please structure your response with the following sections:
 2. **Step 2: Why This Technique**
 [Brief explanation of why this technique was chosen]
 
-3. **Step 3: Generated Professional Prompt**
+3. **Step 3: Enhanced Prompt**
 [Your professionally crafted prompt${request.format === 'json' ? ' - GENERATE AS COMPLETE JSON STRUCTURE' : request.format === 'xml' ? ' - FORMAT AS XML' : ''}]
 
 4. **Step 4: Usage Tips**
