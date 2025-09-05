@@ -768,13 +768,10 @@ export default function ChatPage() {
     }
   };
 
-  // Helper function to create AI section headers
+  // Helper function to create AI section headers - plain white text
   const createAISectionHeader = (IconComponent: React.ComponentType<any>, iconColor: string, children: React.ReactNode) => (
-    <div className="ai-section">
-      <div className="ai-section-header">
-        <IconComponent className={`w-4 h-4 mr-2 ${iconColor}`} />
-        {children}
-      </div>
+    <div className="text-white font-semibold text-lg mb-2">
+      {children}
     </div>
   );
 
