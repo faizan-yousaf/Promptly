@@ -248,12 +248,19 @@ ${Object.entries(promptEngineeringTechniques).map(([key, tech]) =>
 ## Your Response Format:
 Please structure your response with the following sections:
 
-1. **Selected Technique:** [Technique Name]
-2. **Why This Technique:** [Brief explanation]  
-3. **Generated Professional Prompt:** [Your professionally crafted prompt here - ${format === 'json' ? 'FORMAT AS JSON' : format === 'xml' ? 'FORMAT AS XML' : 'Plain text'}]
-4. **Usage Tips:** [Additional advice for effective use]
+1. **Step 1: Selected Technique**
+[Technique Name]
 
-Make sure each section is clearly separated and well-formatted.`
+2. **Step 2: Why This Technique**
+[Brief explanation of why this technique was chosen]
+
+3. **Step 3: Generated Professional Prompt**
+[Your professionally crafted prompt here - ${format === 'json' ? 'FORMAT AS JSON' : format === 'xml' ? 'FORMAT AS XML' : 'Plain text'}]
+
+4. **Step 4: Usage Tips**
+[Additional advice for effective use]
+
+Make sure each section is clearly separated and well-formatted. Do not include any analysis steps or lengthy explanations - keep it concise and focused.`
 }
 
 // Agent mode prompt refinement for prompt engineering
@@ -275,14 +282,19 @@ ${basePrompt}
 ## Response Structure:
 Please structure your response with the following sections:
 
-1. **Step 1: Analysis** - [Your detailed analysis of the user's request]
-2. **Step 2: Technique Selection** - [Explanation of why you chose the specific technique]  
-3. **Step 3: Professional Prompt** - [Your expertly crafted prompt${request.format === 'json' ? ' - GENERATE AS COMPLETE JSON STRUCTURE' : request.format === 'xml' ? ' - FORMAT AS XML' : ''}]
-4. **Step 4: Usage Guidance** - [Tips and best practices for using the generated prompt]
+1. **Step 1: Selected Technique**
+[Technique Name]
 
-Make sure each section is clearly separated and well-formatted.
+2. **Step 2: Why This Technique**
+[Brief explanation of why this technique was chosen]
 
-Provide your step-by-step reasoning and final response.`
+3. **Step 3: Generated Professional Prompt**
+[Your professionally crafted prompt${request.format === 'json' ? ' - GENERATE AS COMPLETE JSON STRUCTURE' : request.format === 'xml' ? ' - FORMAT AS XML' : ''}]
+
+4. **Step 4: Usage Tips**
+[Additional advice for effective use]
+
+Make sure each section is clearly separated and well-formatted. Do not include any analysis steps or lengthy explanations - keep it concise and focused.`
 }
 
 // Gemini API call
