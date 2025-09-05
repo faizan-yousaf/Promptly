@@ -1005,18 +1005,103 @@ export default function ChatPage() {
                             </div>
                             <div className="flex-1">
                               <div className="markdown-enhanced text-white text-sm leading-relaxed">
-                                <ReactMarkdown 
-                                  remarkPlugins={[remarkGfm]}
-                                  components={{
-                                    // Custom component for section headers
-                                    h1: ({children, ...props}) => createAISectionHeader(Sparkles, "text-cyan-400", children),
-                                    h2: ({children, ...props}) => createAISectionHeader(Lightbulb, "text-yellow-400", children),
-                                    h3: ({children, ...props}) => createAISectionHeader(Target, "text-green-400", children),
-                                    h4: ({children, ...props}) => createAISectionHeader(Code, "text-purple-400", children),
-                                  }}
-                                >
-                                  {message.content}
-                                </ReactMarkdown>
+                                {(() => {
+                                  // Parse the content to find and extract Enhanced Prompt section
+                                  const content = message.content;
+                                  
+                                  // Find the Enhanced Prompt section using various patterns
+                                  const enhancedPromptRegex = /(?:Step 3: Enhanced Prompt|Enhanced Prompt)[\s\S]*?(?=Step 4:|Usage Tips|$)/i;
+                                  const match = content.match(enhancedPromptRegex);
+                                  
+                                  if (match) {
+                                    let enhancedPromptContent = match[0];
+                                    
+                                    // Clean up the heading
+                                    enhancedPromptContent = enhancedPromptContent
+                                      .replace(/^(?:Step 3: Enhanced Prompt|Enhanced Prompt)\s*/i, '')
+                                      .replace(/^\*\*|\*\*$/g, '')
+                                      .trim();
+                                    
+                                    // Split content into parts before and after Enhanced Prompt
+                                    const beforeEnhancedPrompt = content.substring(0, content.indexOf(match[0]));
+                                    const afterEnhancedPrompt = content.substring(content.indexOf(match[0]) + match[0].length);
+                                    
+                                    return (
+                                      <>
+                                        <ReactMarkdown 
+                                          remarkPlugins={[remarkGfm]}
+                                          components={{
+                                            h1: ({children, ...props}) => createAISectionHeader(Sparkles, "text-cyan-400", children),
+                                            h2: ({children, ...props}) => createAISectionHeader(Lightbulb, "text-yellow-400", children),
+                                            h3: ({children, ...props}) => createAISectionHeader(Target, "text-green-400", children),
+                                            h4: ({children, ...props}) => createAISectionHeader(Code, "text-purple-400", children),
+                                            p: ({children, ...props}) => <p className="text-white text-sm leading-relaxed mb-2">{children}</p>,
+                                            code: ({children, className, ...props}) => <code className={`${className} text-white text-sm`} {...props}>{children}</code>
+                                          }}
+                                        >
+                                          {beforeEnhancedPrompt}
+                                        </ReactMarkdown>
+                                        
+                                        {/* Enhanced Prompt Section with Box */}
+                                        <div className="my-4">
+                                          <div className="text-white font-semibold text-lg mb-2">Step 3: Enhanced Prompt</div>
+                                          <div className="bg-gray-800/80 border border-gray-700/50 rounded-lg p-4 relative group">
+                                            <div className="text-white text-sm leading-relaxed whitespace-pre-wrap font-mono">
+                                              {enhancedPromptContent}
+                                            </div>
+                                            <div className="flex items-center space-x-2 mt-3 pt-2 border-t border-gray-600/30">
+                                              <button
+                                                onClick={() => copyToClipboard(enhancedPromptContent)}
+                                                className="p-1.5 hover:bg-white/10 rounded-lg transition-colors group"
+                                                title="Copy prompt to clipboard"
+                                              >
+                                                <Copy className="w-3.5 h-3.5 text-white/60 group-hover:text-white" />
+                                              </button>
+                                              <button
+                                                onClick={() => openShareModal(enhancedPromptContent)}
+                                                className="p-1.5 hover:bg-white/10 rounded-lg transition-colors group"
+                                                title="Share prompt with other models"
+                                              >
+                                                <Share2 className="w-3.5 h-3.5 text-white/60 group-hover:text-white" />
+                                              </button>
+                                            </div>
+                                          </div>
+                                        </div>
+                                        
+                                        <ReactMarkdown 
+                                          remarkPlugins={[remarkGfm]}
+                                          components={{
+                                            h1: ({children, ...props}) => createAISectionHeader(Sparkles, "text-cyan-400", children),
+                                            h2: ({children, ...props}) => createAISectionHeader(Lightbulb, "text-yellow-400", children),
+                                            h3: ({children, ...props}) => createAISectionHeader(Target, "text-green-400", children),
+                                            h4: ({children, ...props}) => createAISectionHeader(Code, "text-purple-400", children),
+                                            p: ({children, ...props}) => <p className="text-white text-sm leading-relaxed mb-2">{children}</p>,
+                                            code: ({children, className, ...props}) => <code className={`${className} text-white text-sm`} {...props}>{children}</code>
+                                          }}
+                                        >
+                                          {afterEnhancedPrompt}
+                                        </ReactMarkdown>
+                                      </>
+                                    );
+                                  }
+                                  
+                                  // If no Enhanced Prompt found, render normally
+                                  return (
+                                    <ReactMarkdown 
+                                      remarkPlugins={[remarkGfm]}
+                                      components={{
+                                        h1: ({children, ...props}) => createAISectionHeader(Sparkles, "text-cyan-400", children),
+                                        h2: ({children, ...props}) => createAISectionHeader(Lightbulb, "text-yellow-400", children),
+                                        h3: ({children, ...props}) => createAISectionHeader(Target, "text-green-400", children),
+                                        h4: ({children, ...props}) => createAISectionHeader(Code, "text-purple-400", children),
+                                        p: ({children, ...props}) => <p className="text-white text-sm leading-relaxed mb-2">{children}</p>,
+                                        code: ({children, className, ...props}) => <code className={`${className} text-white text-sm`} {...props}>{children}</code>
+                                      }}
+                                    >
+                                      {content}
+                                    </ReactMarkdown>
+                                  );
+                                })()}
                               </div>
                               
                               {/* Action Icons for AI Messages - positioned below text */}
