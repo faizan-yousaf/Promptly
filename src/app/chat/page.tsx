@@ -2,9 +2,9 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import Navigation from '@/components/Navigation';
 import Logo from '@/components/Logo';
 import ShareModal from '@/components/ShareModal';
+import UserProfile from '@/components/UserProfile';
 import { useAuth } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 import ReactMarkdown from 'react-markdown';
@@ -781,9 +781,7 @@ export default function ChatPage() {
 
   return (
     <div className="min-h-screen bg-black text-white">
-      <Navigation currentPage="chat" />
-      
-      <div className="flex h-screen pt-16">
+      <div className="flex h-screen">
         {/* Mobile Sidebar Overlay */}
         {sidebarOpen && (
           <div 
@@ -893,8 +891,8 @@ export default function ChatPage() {
                   {currentSession?.title || 'New Chat'}
                 </h2>
               </div>
-              {currentSession && (
-                <div className="flex items-center space-x-2">
+              <div className="flex items-center space-x-2">
+                {currentSession && (
                   <div className="relative" data-chat-menu>
                     <button
                       onClick={() => setShowChatMenu(!showChatMenu)}
@@ -940,8 +938,9 @@ export default function ChatPage() {
                       </div>
                     )}
                   </div>
-                </div>
-              )}
+                )}
+                <UserProfile />
+              </div>
             </div>
           </div>
 
