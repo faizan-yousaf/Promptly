@@ -613,7 +613,7 @@ export default function ChatPage() {
       // Fix ## symbols issue - remove trailing ## from Step 3 and ensure proper Step 4 formatting
       cleanedResponse = cleanedResponse
         .replace(/(Step 3: Enhanced Prompt[\s\S]*?)\s*##\s*$/im, '$1') // Remove trailing ## from Step 3
-        .replace(/^(\s*)(Step 4: Usage Tips)/im, '$1## $2'); // Ensure Step 4 has proper ## formatting
+        .replace(/^(\s*)(Step 4: Usage Tips)/im, '$1\n## $2'); // Ensure Step 4 has proper ## formatting with empty line before
       
       return cleanedResponse;
       
@@ -1033,10 +1033,10 @@ export default function ChatPage() {
                                     const beforeEnhancedPrompt = content.substring(0, content.indexOf(match[0]));
                                     let afterEnhancedPrompt = content.substring(content.indexOf(match[0]) + match[0].length);
                                     
-                                    // Ensure Step 4 heading has proper ## markdown formatting
+                                    // Ensure Step 4 heading has proper ## markdown formatting with empty line before
                                     afterEnhancedPrompt = afterEnhancedPrompt.replace(
                                       /^(\s*)(Step 4: Usage Tips)/i, 
-                                      '$1## $2'
+                                      '$1\n## $2'
                                     );
                                     
                                     return (
