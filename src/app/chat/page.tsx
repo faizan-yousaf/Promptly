@@ -610,6 +610,11 @@ export default function ChatPage() {
         .replace(/\*\*\s*\*\*/g, '**') // Clean up malformed bold markers
         .trim();
       
+      // Fix ## symbols issue - remove trailing ## from Step 3 and ensure proper Step 4 formatting
+      cleanedResponse = cleanedResponse
+        .replace(/(Step 3: Enhanced Prompt[\s\S]*?)\s*##\s*$/im, '$1') // Remove trailing ## from Step 3
+        .replace(/^(\s*)(Step 4: Usage Tips)/im, '$1## $2'); // Ensure Step 4 has proper ## formatting
+      
       return cleanedResponse;
       
     } catch (error) {
@@ -1021,9 +1026,18 @@ export default function ChatPage() {
                                       .replace(/^\*\*|\*\*$/g, '')
                                       .trim();
                                     
+                                    // Remove any trailing ## symbols from the end of Step 3 content
+                                    enhancedPromptContent = enhancedPromptContent.replace(/\s*##\s*$/, '').trim();
+                                    
                                     // Split content into parts before and after Enhanced Prompt
                                     const beforeEnhancedPrompt = content.substring(0, content.indexOf(match[0]));
-                                    const afterEnhancedPrompt = content.substring(content.indexOf(match[0]) + match[0].length);
+                                    let afterEnhancedPrompt = content.substring(content.indexOf(match[0]) + match[0].length);
+                                    
+                                    // Ensure Step 4 heading has proper ## markdown formatting
+                                    afterEnhancedPrompt = afterEnhancedPrompt.replace(
+                                      /^(\s*)(Step 4: Usage Tips)/i, 
+                                      '$1## $2'
+                                    );
                                     
                                     return (
                                       <>
