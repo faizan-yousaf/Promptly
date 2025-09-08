@@ -42,7 +42,7 @@ export default function HeroSection({ mousePosition }: HeroSectionProps) {
             </span>
           </h1>
           <h2 className="text-lg sm:text-xl lg:text-2xl font-medium text-gray-200 mb-6 tracking-wide">
-            AI-Powered Prompt Generation
+            AI-Powered Prompt Generator
           </h2>
           <p className="text-base text-gray-300 max-w-2xl mx-auto leading-relaxed">
             Transform your ideas into professional prompts with advanced AI technology
