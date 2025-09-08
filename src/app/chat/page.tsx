@@ -610,10 +610,14 @@ export default function ChatPage() {
         .replace(/\*\*\s*\*\*/g, '**') // Clean up malformed bold markers
         .trim();
       
-      // Fix ## symbols issue - remove trailing ## from Step 3 and ensure proper Step 4 formatting
+      // Ensure all headings are proper Markdown headings with consistent formatting
       cleanedResponse = cleanedResponse
-        .replace(/(Step 3: Enhanced Prompt[\s\S]*?)\s*##\s*$/im, '$1') // Remove trailing ## from Step 3
-        .replace(/^(\s*)(Step 4: Usage Tips)/im, '$1\n## $2'); // Ensure Step 4 has proper ## formatting with empty line before
+        .replace(/^(\s*)(Selected Technique)/im, '$1\n## $2')
+        .replace(/^(\s*)(Why This Technique)/im, '$1\n## $2')
+        .replace(/^(\s*)(Enhanced Prompt)/im, '$1\n## $2')
+        .replace(/^(\s*)(Usage Tips)/im, '$1\n## $2')
+        .replace(/\*\*(Selected Technique|Why This Technique|Enhanced Prompt|Usage Tips):?\*\*/g, '## $1')
+        .replace(/\*\*(Selected Technique|Why This Technique|Enhanced Prompt|Usage Tips):?\*\*/g, '## $1');
       
       return cleanedResponse;
       
@@ -1014,7 +1018,7 @@ export default function ChatPage() {
                                   const content = message.content;
                                   
                                   // Find the Enhanced Prompt section using various patterns
-                                  const enhancedPromptRegex = /(?:Step 3: Enhanced Prompt|Enhanced Prompt)[\s\S]*?(?=Step 4:|Usage Tips|$)/i;
+                                  const enhancedPromptRegex = /(?:##\s*)?Enhanced Prompt[\s\S]*?(?=##\s*(?:Usage Tips)|$)/i;
                                   const match = content.match(enhancedPromptRegex);
                                   
                                   if (match) {
@@ -1022,20 +1026,20 @@ export default function ChatPage() {
                                     
                                     // Clean up the heading
                                     enhancedPromptContent = enhancedPromptContent
-                                      .replace(/^(?:Step 3: Enhanced Prompt|Enhanced Prompt)\s*/i, '')
+                                      .replace(/^(?:##\s*)?Enhanced Prompt\s*/i, '')
                                       .replace(/^\*\*|\*\*$/g, '')
                                       .trim();
                                     
-                                    // Remove any trailing ## symbols from the end of Step 3 content
+                                    // Remove any trailing ## symbols from the end of Enhanced Prompt content
                                     enhancedPromptContent = enhancedPromptContent.replace(/\s*##\s*$/, '').trim();
                                     
                                     // Split content into parts before and after Enhanced Prompt
                                     const beforeEnhancedPrompt = content.substring(0, content.indexOf(match[0]));
                                     let afterEnhancedPrompt = content.substring(content.indexOf(match[0]) + match[0].length);
                                     
-                                    // Ensure Step 4 heading has proper ## markdown formatting with empty line before
+                                    // Ensure Usage Tips heading has proper ## markdown formatting with empty line before
                                     afterEnhancedPrompt = afterEnhancedPrompt.replace(
-                                      /^(\s*)(Step 4: Usage Tips)/i, 
+                                      /^(\s*)(Usage Tips)/i, 
                                       '$1\n## $2'
                                     );
                                     
@@ -1057,7 +1061,7 @@ export default function ChatPage() {
                                         
                                         {/* Enhanced Prompt Section with Box */}
                                         <div className="my-4">
-                                          <div className="text-white font-semibold text-lg mb-2">Step 3: Enhanced Prompt</div>
+                                          <div className="text-white font-semibold text-lg mb-2">Enhanced Prompt</div>
                                           <div className="bg-gray-800/80 border border-gray-700/50 rounded-lg p-4 relative group">
                                             <div className="text-white text-sm leading-relaxed whitespace-pre-wrap font-mono">
                                               {enhancedPromptContent}
