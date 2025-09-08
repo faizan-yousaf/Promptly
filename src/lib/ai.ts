@@ -248,16 +248,16 @@ ${Object.entries(promptEngineeringTechniques).map(([key, tech]) =>
 ## Your Response Format:
 Please structure your response with the following sections:
 
-## Step 1: Selected Technique
+## Selected Technique
 [Technique Name]
 
-## Step 2: Why This Technique
+## Why This Technique
 [Brief explanation of why this technique was chosen]
 
-## Step 3: Enhanced Prompt
+## Enhanced Prompt
 [Your professionally crafted prompt here - ${format === 'json' ? 'FORMAT AS JSON' : format === 'xml' ? 'FORMAT AS XML' : 'Plain text'}]
 
-## Step 4: Usage Tips
+## Usage Tips
 [Additional advice for effective use]
 
 Make sure each section is clearly separated and well-formatted. Do not include any analysis steps or lengthy explanations - keep it concise and focused.`
@@ -282,16 +282,16 @@ ${basePrompt}
 ## Response Structure:
 Please structure your response with the following sections:
 
-## Step 1: Selected Technique
+## Selected Technique
 [Technique Name]
 
-## Step 2: Why This Technique
+## Why This Technique
 [Brief explanation of why this technique was chosen]
 
-## Step 3: Enhanced Prompt
+## Enhanced Prompt
 [Your professionally crafted prompt${request.format === 'json' ? ' - GENERATE AS COMPLETE JSON STRUCTURE' : request.format === 'xml' ? ' - FORMAT AS XML' : ''}]
 
-## Step 4: Usage Tips
+## Usage Tips
 [Additional advice for effective use]
 
 Make sure each section is clearly separated and well-formatted. Do not include any analysis steps or lengthy explanations - keep it concise and focused.`
