@@ -144,11 +144,12 @@ export const SkeletonThree = () => {
 
 export const SkeletonTwo = () => {
   const languages = [
-    { name: "English", flag: "🇺🇸" },
-    { name: "Spanish", flag: "🇪🇸" },
-    { name: "French", flag: "🇫🇷" },
-    { name: "German", flag: "🇩🇪" },
-    { name: "Japanese", flag: "🇯🇵" },
+    { code: "EN", name: "English", flag: "https://flagcdn.com/w20/us.png" },
+    { code: "DE", name: "Deutsch", flag: "https://flagcdn.com/w20/de.png" },
+    { code: "FR", name: "Français", flag: "https://flagcdn.com/w20/fr.png" },
+    { code: "ES", name: "Español", flag: "https://flagcdn.com/w20/es.png" },
+    { code: "AR", name: "العربية", flag: "https://flagcdn.com/w20/sa.png" },
+    { code: "ZH", name: "中文", flag: "https://flagcdn.com/w20/cn.png" },
   ];
 
   const imageVariants = {
@@ -164,46 +165,33 @@ export const SkeletonTwo = () => {
     },
   };
   return (
-    <div className="relative flex flex-col items-start p-8 gap-10 h-full overflow-hidden">
-      <div className="flex flex-row -ml-20">
+    <div className="relative flex flex-col items-center justify-center p-8 gap-6 h-full overflow-hidden">
+      <div className="flex flex-wrap gap-3 justify-center">
         {languages.map((lang, idx) => (
           <motion.div
             variants={imageVariants}
-            key={"languages-first" + idx}
+            key={"languages-" + idx}
             style={{
-              rotate: Math.random() * 20 - 10,
+              rotate: Math.random() * 10 - 5,
             }}
             whileHover="whileHover"
             whileTap="whileTap"
-            className="rounded-xl -mr-4 mt-4 p-1 bg-white/10 backdrop-blur-sm dark:border-neutral-700 border border-white/20 shrink-0 overflow-hidden"
+            className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 shadow-md hover:bg-white/20 transition-all duration-300 cursor-pointer"
           >
-            <div className="rounded-lg h-20 w-20 md:h-40 md:w-40 object-cover shrink-0 flex items-center justify-center text-2xl bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
-              {lang.flag}
-            </div>
+            <img
+              src={lang.flag}
+              alt={`${lang.name} flag`}
+              className="rounded w-5 h-3 object-cover"
+            />
+            <span className="font-semibold text-white text-sm">{lang.code}</span>
           </motion.div>
         ))}
       </div>
-      <div className="flex flex-row">
-        {languages.map((lang, idx) => (
-          <motion.div
-            key={"languages-second" + idx}
-            style={{
-              rotate: Math.random() * 20 - 10,
-            }}
-            variants={imageVariants}
-            whileHover="whileHover"
-            whileTap="whileTap"
-            className="rounded-xl -mr-4 mt-4 p-1 bg-white/10 backdrop-blur-sm dark:border-neutral-700 border border-white/20 shrink-0 overflow-hidden"
-          >
-            <div className="rounded-lg h-20 w-20 md:h-40 md:w-40 object-cover shrink-0 flex items-center justify-center text-2xl bg-gradient-to-br from-cyan-500/20 to-blue-500/20">
-              {lang.flag}
-            </div>
-          </motion.div>
-        ))}
+      
+      <div className="text-center">
+        <div className="text-2xl font-bold text-cyan-400 mb-2">6+ Languages</div>
+        <div className="text-sm text-neutral-400">Supported Worldwide</div>
       </div>
-
-      <div className="absolute left-0 z-[100] inset-y-0 w-20 bg-gradient-to-r from-black to-transparent  h-full pointer-events-none" />
-      <div className="absolute right-0 z-[100] inset-y-0 w-20 bg-gradient-to-l from-black  to-transparent h-full pointer-events-none" />
     </div>
   );
 };
