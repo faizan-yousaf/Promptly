@@ -33,9 +33,9 @@ export function FeaturesSection() {
         "col-span-1 lg:col-span-3 lg:border-r  dark:border-neutral-800",
     },
     {
-      title: "Deploy in Seconds",
+      title: "Accessibility around the world",
       description:
-        "Get started instantly with our streamlined onboarding process. No complex setup required.",
+        "Use Promptly in from any device, any location.",
       skeleton: <SkeletonFour />,
       className: "col-span-1 lg:col-span-3 border-b lg:border-none",
     },
