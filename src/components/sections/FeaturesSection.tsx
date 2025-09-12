@@ -144,16 +144,16 @@ export const SkeletonThree = () => {
 
 export const SkeletonTwo = () => {
   const languages = [
-    { code: "EN", name: "English", flag: "https://flagcdn.com/w60/us.png" },
-    { code: "DE", name: "Deutsch", flag: "https://flagcdn.com/w60/de.png" },
-    { code: "FR", name: "Français", flag: "https://flagcdn.com/w60/fr.png" },
-    { code: "ES", name: "Español", flag: "https://flagcdn.com/w60/es.png" },
-    { code: "AR", name: "العربية", flag: "https://flagcdn.com/w60/sa.png" },
-    { code: "ZH", name: "中文", flag: "https://flagcdn.com/w60/cn.png" },
-    { code: "JA", name: "日本語", flag: "https://flagcdn.com/w60/jp.png" },
-    { code: "KO", name: "한국어", flag: "https://flagcdn.com/w60/kr.png" },
-    { code: "IT", name: "Italiano", flag: "https://flagcdn.com/w60/it.png" },
-    { code: "PT", name: "Português", flag: "https://flagcdn.com/w60/pt.png" },
+    { code: "EN", name: "English", flag: "https://flagcdn.com/40x30/us.png" },
+    { code: "DE", name: "Deutsch", flag: "https://flagcdn.com/40x30/de.png" },
+    { code: "FR", name: "Français", flag: "https://flagcdn.com/40x30/fr.png" },
+    { code: "ES", name: "Español", flag: "https://flagcdn.com/40x30/es.png" },
+    { code: "AR", name: "العربية", flag: "https://flagcdn.com/40x30/sa.png" },
+    { code: "ZH", name: "中文", flag: "https://flagcdn.com/40x30/cn.png" },
+    { code: "JA", name: "日本語", flag: "https://flagcdn.com/40x30/jp.png" },
+    { code: "KO", name: "한국어", flag: "https://flagcdn.com/40x30/kr.png" },
+    { code: "IT", name: "Italiano", flag: "https://flagcdn.com/40x30/it.png" },
+    { code: "PT", name: "Português", flag: "https://flagcdn.com/40x30/pt.png" },
   ];
 
   // Duplicate the array multiple times to create seamless infinite scroll
@@ -190,7 +190,32 @@ export const SkeletonTwo = () => {
                 src={lang.flag}
                 alt={`${lang.name} flag`}
                 className="rounded-lg w-10 h-6 object-cover shadow-sm"
+                onError={(e) => {
+                  // Fallback to emoji if image fails to load
+                  const target = e.target as HTMLImageElement;
+                  target.style.display = 'none';
+                  const parent = target.parentElement;
+                  if (parent) {
+                    const emoji = parent.querySelector('.flag-emoji') as HTMLElement;
+                    if (emoji) emoji.style.display = 'block';
+                  }
+                }}
               />
+              <div 
+                className="flag-emoji hidden text-lg"
+                style={{ display: 'none' }}
+              >
+                {lang.code === 'EN' && '🇺🇸'}
+                {lang.code === 'DE' && '🇩🇪'}
+                {lang.code === 'FR' && '🇫🇷'}
+                {lang.code === 'ES' && '🇪🇸'}
+                {lang.code === 'AR' && '🇸🇦'}
+                {lang.code === 'ZH' && '🇨🇳'}
+                {lang.code === 'JA' && '🇯🇵'}
+                {lang.code === 'KO' && '🇰🇷'}
+                {lang.code === 'IT' && '🇮🇹'}
+                {lang.code === 'PT' && '🇵🇹'}
+              </div>
               <span className="font-bold text-white text-sm">{lang.code}</span>
             </motion.div>
           ))}
