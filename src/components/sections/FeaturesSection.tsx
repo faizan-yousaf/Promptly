@@ -22,7 +22,7 @@ export function FeaturesSection() {
       description:
         "Create prompts in multiple languages with our intelligent translation and localization features.",
       skeleton: <SkeletonTwo />,
-      className: "border-b col-span-1 lg:col-span-2 dark:border-neutral-800",
+      className: "col-span-1 lg:col-span-2",
     },
     {
       title: "Watch Our Demo",
@@ -144,52 +144,61 @@ export const SkeletonThree = () => {
 
 export const SkeletonTwo = () => {
   const languages = [
-    { code: "EN", name: "English", flag: "https://flagcdn.com/w20/us.png" },
-    { code: "DE", name: "Deutsch", flag: "https://flagcdn.com/w20/de.png" },
-    { code: "FR", name: "Français", flag: "https://flagcdn.com/w20/fr.png" },
-    { code: "ES", name: "Español", flag: "https://flagcdn.com/w20/es.png" },
-    { code: "AR", name: "العربية", flag: "https://flagcdn.com/w20/sa.png" },
-    { code: "ZH", name: "中文", flag: "https://flagcdn.com/w20/cn.png" },
+    { code: "EN", name: "English", flag: "https://flagcdn.com/w60/us.png" },
+    { code: "DE", name: "Deutsch", flag: "https://flagcdn.com/w60/de.png" },
+    { code: "FR", name: "Français", flag: "https://flagcdn.com/w60/fr.png" },
+    { code: "ES", name: "Español", flag: "https://flagcdn.com/w60/es.png" },
+    { code: "AR", name: "العربية", flag: "https://flagcdn.com/w60/sa.png" },
+    { code: "ZH", name: "中文", flag: "https://flagcdn.com/w60/cn.png" },
+    { code: "JA", name: "日本語", flag: "https://flagcdn.com/w60/jp.png" },
+    { code: "KO", name: "한국어", flag: "https://flagcdn.com/w60/kr.png" },
+    { code: "IT", name: "Italiano", flag: "https://flagcdn.com/w60/it.png" },
+    { code: "PT", name: "Português", flag: "https://flagcdn.com/w60/pt.png" },
   ];
 
-  const imageVariants = {
-    whileHover: {
-      scale: 1.1,
-      rotate: 0,
-      zIndex: 100,
-    },
-    whileTap: {
-      scale: 1.1,
-      rotate: 0,
-      zIndex: 100,
-    },
-  };
+  // Duplicate the array multiple times to create seamless infinite scroll
+  const duplicatedLanguages = [...languages, ...languages, ...languages];
+
   return (
-    <div className="relative flex flex-col items-center justify-center p-8 gap-6 h-full overflow-hidden">
-      <div className="flex flex-wrap gap-3 justify-center">
-        {languages.map((lang, idx) => (
-          <motion.div
-            variants={imageVariants}
-            key={"languages-" + idx}
-            style={{
-              rotate: Math.random() * 10 - 5,
-            }}
-            whileHover="whileHover"
-            whileTap="whileTap"
-            className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 shadow-md hover:bg-white/20 transition-all duration-300 cursor-pointer"
-          >
-            <img
-              src={lang.flag}
-              alt={`${lang.name} flag`}
-              className="rounded w-5 h-3 object-cover"
-            />
-            <span className="font-semibold text-white text-sm">{lang.code}</span>
-          </motion.div>
-        ))}
+    <div className="relative flex flex-col items-center justify-center h-full overflow-visible">
+      {/* Infinite scrolling flags - full width */}
+      <div className="relative w-full overflow-hidden py-8">
+        <motion.div
+          className="flex gap-4 whitespace-nowrap"
+          animate={{
+            x: [0, -140 * languages.length],
+          }}
+          transition={{
+            x: {
+              repeat: Infinity,
+              repeatType: "loop",
+              duration: 30,
+              ease: "linear",
+            },
+          }}
+        >
+          {duplicatedLanguages.map((lang, idx) => (
+            <motion.div
+              key={`${lang.code}-${idx}`}
+              className="flex items-center gap-3 px-4 py-3 rounded-xl bg-white/10 backdrop-blur-sm border border-white/20 shadow-lg hover:bg-white/20 transition-all duration-300 cursor-pointer flex-shrink-0"
+              whileHover={{
+                scale: 1.05,
+                y: -2,
+              }}
+            >
+              <img
+                src={lang.flag}
+                alt={`${lang.name} flag`}
+                className="rounded-lg w-10 h-6 object-cover shadow-sm"
+              />
+              <span className="font-bold text-white text-sm">{lang.code}</span>
+            </motion.div>
+          ))}
+        </motion.div>
       </div>
       
-      <div className="text-center">
-        <div className="text-2xl font-bold text-cyan-400 mb-2">6+ Languages</div>
+      <div className="text-center mt-4">
+        <div className="text-2xl font-bold text-cyan-400 mb-1">10+ Languages</div>
         <div className="text-sm text-neutral-400">Supported Worldwide</div>
       </div>
     </div>
