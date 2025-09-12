@@ -19,11 +19,6 @@ const HeroSection = dynamic(() => import('@/components/sections/HeroSection'), {
   ssr: true
 });
 
-const FeaturesSection = dynamic(() => import('@/components/StickyScrollRevealDemo').then(mod => ({ default: mod.StickyScrollRevealDemo })), {
-  loading: () => <SectionSkeleton />,
-  ssr: false
-});
-
 const HowItWorksSection = dynamic(() => import('@/components/sections/HowItWorksSection'), {
   loading: () => <SectionSkeleton />,
   ssr: false
@@ -39,12 +34,8 @@ const AgentModeSection = dynamic(() => import('@/components/sections/AgentModeSe
   ssr: false
 });
 
-const MultilingualSection = dynamic(() => import('@/components/sections/MultilingualSection'), {
-  loading: () => <SectionSkeleton />,
-  ssr: false
-});
 
-const ScrollStackSection = dynamic(() => import('@/components/sections/ScrollStackSection'), {
+const FeaturesSection = dynamic(() => import('@/components/sections/FeaturesSection').then(mod => ({ default: mod.FeaturesSection })), {
   loading: () => <SectionSkeleton />,
   ssr: false
 });
@@ -151,17 +142,11 @@ export default function Home() {
           </Suspense>
         </ScrollReveal>
 
-        {/* Multilingual Section */}
-        <ScrollReveal delay={0.4} y={100}>
-          <Suspense fallback={<SectionSkeleton />}>
-            <MultilingualSection visibleElements={visibleElements} />
-          </Suspense>
-        </ScrollReveal>
 
-        {/* ScrollStack Section */}
+        {/* Features Section */}
         <ScrollReveal delay={0.5} y={120}>
           <Suspense fallback={<SectionSkeleton />}>
-            <ScrollStackSection />
+            <FeaturesSection />
           </Suspense>
         </ScrollReveal>
 
