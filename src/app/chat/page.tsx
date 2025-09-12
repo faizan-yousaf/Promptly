@@ -90,8 +90,8 @@ export default function ChatPage() {
   const [tuningOption, setTuningOption] = useState<TuningOption>('balanced');
   const [selectedModel, setSelectedModel] = useState<AIModel>('groq');
   
-  // RAG functionality
-  const [useRAG, setUseRAG] = useState(false);
+  // RAG functionality - always enabled
+  const useRAG = true;
   
   // Client-side only state to prevent hydration mismatch
   const [isClient, setIsClient] = useState(false);
@@ -363,8 +363,8 @@ export default function ChatPage() {
       // Simulate typing delay
       await new Promise(resolve => setTimeout(resolve, 500));
 
-      // Choose API endpoint based on RAG setting
-      const endpoint = useRAG ? '/api/rag' : '/api/generate-prompt';
+      // Always use RAG endpoint
+      const endpoint = '/api/rag';
       
       const response = await fetch(endpoint, {
         method: 'POST',
@@ -378,7 +378,7 @@ export default function ChatPage() {
           role: selectedRole,
           language: 'en',
           agentMode: false,
-          useRAG: useRAG,
+          useRAG: true,
           format: outputFormat
         }),
       });
@@ -1464,18 +1464,6 @@ export default function ChatPage() {
                 )}
               </div>
 
-              {/* RAG Toggle */}
-              <button
-                onClick={() => setUseRAG(!useRAG)}
-                className={`flex items-center space-x-2 px-3 py-2 rounded-lg border transition-all duration-200 text-sm font-medium ${
-                  useRAG 
-                    ? 'bg-blue-600 border-blue-500 text-white shadow-lg' 
-                    : 'bg-white/10 border-white/20 text-white hover:bg-white/20 hover:border-white/30'
-                }`}
-              >
-                <Database className="w-4 h-4" />
-                <span>RAG</span>
-              </button>
             </div>
 
             
