@@ -1,6 +1,7 @@
 import { GoogleGenerativeAI } from '@google/generative-ai'
 import Groq from 'groq-sdk'
 import { env, validateEnv } from './env'
+import { getRAGContextWithFallback } from './rag-service'
 
 // Validate environment variables on module load
 validateEnv();
@@ -150,8 +151,8 @@ function selectPromptEngineeringTechnique(userPrompt: string): string {
   return bestMatch.technique
 }
 
-// Build enhanced prompt with prompt engineering techniques
-function buildEnhancedPrompt(request: PromptRequest): string {
+// Build enhanced prompt with prompt engineering techniques and RAG context
+function buildEnhancedPrompt(request: PromptRequest, ragContext?: string[]): string {
   const { prompt, style, role, language, format } = request
   
   const roleContext = roleContexts[role]
@@ -218,6 +219,18 @@ Example XML structure for the prompt section:
   </examples>
 </prompt>`
   }
+
+  // RAG context integration
+  let ragContextSection = ''
+  if (ragContext && ragContext.length > 0) {
+    ragContextSection = `
+
+## Relevant Knowledge Base Context:
+The following information from our knowledge base may be relevant to your request:
+${ragContext.map((ctx, index) => `${index + 1}. ${ctx}`).join('\n\n')}
+
+Use this context to provide more accurate and informed prompt engineering advice. If the context doesn't seem relevant, you can ignore it and proceed with your standard analysis.`
+  }
   
   return `You are an expert prompt engineer with deep knowledge of advanced prompt engineering techniques. Your mission is to transform user requests into professional, highly effective prompts that can be used with any AI model.
 
@@ -225,7 +238,7 @@ ${roleContext}
 
 ${langInstruction}
 
-${styleInstructions[style]}
+${styleInstructions[style]}${ragContextSection}
 
 ## Your Task:
 Analyze the user's request and create a professional prompt using the most appropriate prompt engineering technique. The user wants to generate prompts for their own use with other AI models.
@@ -264,8 +277,8 @@ Make sure each section is clearly separated and well-formatted. Do not include a
 }
 
 // Agent mode prompt refinement for prompt engineering
-function buildAgentPrompt(request: PromptRequest): string {
-  const basePrompt = buildEnhancedPrompt(request)
+function buildAgentPrompt(request: PromptRequest, ragContext?: string[]): string {
+  const basePrompt = buildEnhancedPrompt(request, ragContext)
   
   return `You are an advanced AI agent specializing in prompt engineering with multi-step reasoning capabilities. Your task is to analyze user requests and create professional prompts using advanced techniques.
 
@@ -297,8 +310,8 @@ Please structure your response with the following sections:
 Make sure each section is clearly separated and well-formatted. Do not include any analysis steps or lengthy explanations - keep it concise and focused.`
 }
 
-// Gemini API call
-export async function callGemini(request: PromptRequest): Promise<PromptResponse> {
+// Gemini API call with RAG context support
+export async function callGemini(request: PromptRequest, ragContext?: string[]): Promise<PromptResponse> {
   if (!gemini) {
     throw new Error('Gemini API key not configured');
   }
@@ -307,7 +320,7 @@ export async function callGemini(request: PromptRequest): Promise<PromptResponse
   
   try {
     const model = gemini.getGenerativeModel({ model: 'gemini-1.5-flash' })
-    const prompt = request.agentMode ? buildAgentPrompt(request) : buildEnhancedPrompt(request)
+    const prompt = request.agentMode ? buildAgentPrompt(request, ragContext) : buildEnhancedPrompt(request, ragContext)
     
     // Add timeout to prevent hanging requests
     const timeoutPromise = new Promise<never>((_, reject) => {
@@ -336,8 +349,8 @@ export async function callGemini(request: PromptRequest): Promise<PromptResponse
   }
 }
 
-// Groq API call
-export async function callGroq(request: PromptRequest): Promise<PromptResponse> {
+// Groq API call with RAG context support
+export async function callGroq(request: PromptRequest, ragContext?: string[]): Promise<PromptResponse> {
   if (!groq) {
     throw new Error('Groq API key not configured');
   }
@@ -345,7 +358,7 @@ export async function callGroq(request: PromptRequest): Promise<PromptResponse> 
   const startTime = Date.now()
   
   try {
-    const prompt = request.agentMode ? buildAgentPrompt(request) : buildEnhancedPrompt(request)
+    const prompt = request.agentMode ? buildAgentPrompt(request, ragContext) : buildEnhancedPrompt(request, ragContext)
     
     // Add timeout to prevent hanging requests
     const timeoutPromise = new Promise<never>((_, reject) => {
@@ -433,12 +446,35 @@ async function retryWithBackoff<T>(
   throw new Error('Max retries exceeded');
 }
 
-// Enhanced AI function with robust fallback mechanism
+// Enhanced AI function with RAG-first logic and robust fallback mechanism
 export async function generatePromptResponse(request: PromptRequest): Promise<PromptResponse> {
   const availableModels = getAvailableModels()
   
   if (availableModels.length === 0) {
     throw new Error('No AI models are configured. Please check your API keys.')
+  }
+  
+  // RAG-First Logic: Try to get context from RAG system first
+  let ragContext: string[] = []
+  let ragSource: 'rag' | 'fallback' = 'fallback'
+  let ragError: string | undefined = undefined
+  
+  try {
+    console.log('🔍 Attempting RAG context retrieval...')
+    const ragResult = await getRAGContextWithFallback(request.prompt, 3)
+    ragContext = ragResult.context
+    ragSource = ragResult.source
+    ragError = ragResult.error
+    
+    if (ragSource === 'rag' && ragContext.length > 0) {
+      console.log(`✅ RAG found ${ragContext.length} relevant documents, using context-aware generation`)
+    } else {
+      console.log(`⚠️ RAG fallback: ${ragError || 'No relevant context found'}, using direct LLM generation`)
+    }
+  } catch (error) {
+    console.log('❌ RAG service unavailable, using direct LLM generation:', error instanceof Error ? error.message : 'Unknown error')
+    ragSource = 'fallback'
+    ragError = error instanceof Error ? error.message : 'RAG service unavailable'
   }
   
   // Define model priority order for fallbacks
@@ -451,15 +487,15 @@ export async function generatePromptResponse(request: PromptRequest): Promise<Pr
   // Try the requested model first if it's available
   if (availableModels.includes(request.model)) {
     try {
-      console.log(`Attempting primary model: ${request.model}`)
+      console.log(`🤖 Attempting primary model: ${request.model}${ragSource === 'rag' ? ' (with RAG context)' : ' (direct generation)'}`)
       
       let result: PromptResponse
       switch (request.model) {
         case 'gemini':
-          result = await retryWithBackoff(() => callGemini(request))
+          result = await retryWithBackoff(() => callGemini(request, ragContext))
           break
         case 'groq':
-          result = await retryWithBackoff(() => callGroq(request))
+          result = await retryWithBackoff(() => callGroq(request, ragContext))
           break
         case 'chatgpt':
         case 'claude':
@@ -469,13 +505,19 @@ export async function generatePromptResponse(request: PromptRequest): Promise<Pr
         case 'stable-diffusion':
           // For now, use Groq as fallback for unsupported models
           console.log(`Model ${request.model} not yet implemented, using Groq as fallback`)
-          result = await retryWithBackoff(() => callGroq(request))
+          result = await retryWithBackoff(() => callGroq(request, ragContext))
           break
         default:
           throw new Error(`Unsupported model: ${request.model}`)
       }
       
-      console.log(`Primary model ${request.model} succeeded`)
+      // Add RAG metadata to response (for debugging/logging)
+      if (ragSource === 'rag') {
+        console.log(`✅ Primary model ${request.model} succeeded with RAG context (${ragContext.length} docs)`)
+      } else {
+        console.log(`✅ Primary model ${request.model} succeeded with direct generation`)
+      }
+      
       return result
       
     } catch (error) {
@@ -486,17 +528,17 @@ export async function generatePromptResponse(request: PromptRequest): Promise<Pr
         if (fallbackModel === request.model) continue
         
         try {
-          console.log(`Trying fallback model: ${fallbackModel}`)
+          console.log(`🔄 Trying fallback model: ${fallbackModel}${ragSource === 'rag' ? ' (with RAG context)' : ' (direct generation)'}`)
           
           const fallbackRequest = { ...request, model: fallbackModel }
           let result: PromptResponse
           
           switch (fallbackModel) {
             case 'gemini':
-              result = await retryWithBackoff(() => callGemini(fallbackRequest))
+              result = await retryWithBackoff(() => callGemini(fallbackRequest, ragContext))
               break
             case 'groq':
-              result = await retryWithBackoff(() => callGroq(fallbackRequest))
+              result = await retryWithBackoff(() => callGroq(fallbackRequest, ragContext))
               break
             case 'chatgpt':
             case 'claude':
@@ -505,7 +547,7 @@ export async function generatePromptResponse(request: PromptRequest): Promise<Pr
             case 'midjourney':
             case 'stable-diffusion':
               // For now, use Groq as fallback for unsupported models
-              result = await retryWithBackoff(() => callGroq(fallbackRequest))
+              result = await retryWithBackoff(() => callGroq(fallbackRequest, ragContext))
               break
             default:
               continue
@@ -515,7 +557,12 @@ export async function generatePromptResponse(request: PromptRequest): Promise<Pr
           result.fallbackUsed = true
           result.fallbackReason = `Primary model ${request.model} failed, used ${fallbackModel} as fallback`
           
-          console.log(`Fallback successful with ${fallbackModel}`)
+          if (ragSource === 'rag') {
+            console.log(`✅ Fallback successful with ${fallbackModel} (RAG context: ${ragContext.length} docs)`)
+          } else {
+            console.log(`✅ Fallback successful with ${fallbackModel} (direct generation)`)
+          }
+          
           return result
           
         } catch (fallbackError) {
@@ -531,17 +578,17 @@ export async function generatePromptResponse(request: PromptRequest): Promise<Pr
     // Requested model not available, try any available model
     for (const model of modelsToTry) {
       try {
-        console.log(`Requested model ${request.model} not available, trying ${model}`)
+        console.log(`🔄 Requested model ${request.model} not available, trying ${model}${ragSource === 'rag' ? ' (with RAG context)' : ' (direct generation)'}`)
         
         const fallbackRequest = { ...request, model }
         let result: PromptResponse
         
         switch (model) {
           case 'gemini':
-            result = await retryWithBackoff(() => callGemini(fallbackRequest))
+            result = await retryWithBackoff(() => callGemini(fallbackRequest, ragContext))
             break
           case 'groq':
-            result = await retryWithBackoff(() => callGroq(fallbackRequest))
+            result = await retryWithBackoff(() => callGroq(fallbackRequest, ragContext))
             break
           case 'chatgpt':
           case 'claude':
@@ -550,7 +597,7 @@ export async function generatePromptResponse(request: PromptRequest): Promise<Pr
           case 'midjourney':
           case 'stable-diffusion':
             // For now, use Groq as fallback for unsupported models
-            result = await retryWithBackoff(() => callGroq(fallbackRequest))
+            result = await retryWithBackoff(() => callGroq(fallbackRequest, ragContext))
             break
           default:
             continue
@@ -560,7 +607,12 @@ export async function generatePromptResponse(request: PromptRequest): Promise<Pr
         result.fallbackUsed = true
         result.fallbackReason = `Requested model ${request.model} not available, used ${model} instead`
         
-        console.log(`Successfully used ${model} as alternative`)
+        if (ragSource === 'rag') {
+          console.log(`✅ Successfully used ${model} as alternative (RAG context: ${ragContext.length} docs)`)
+        } else {
+          console.log(`✅ Successfully used ${model} as alternative (direct generation)`)
+        }
+        
         return result
         
       } catch (error) {
