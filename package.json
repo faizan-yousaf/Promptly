@@ -7,7 +7,12 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "setup": "node setup.js"
+    "setup": "node setup.js",
+    "rag:start": "python start_rag_api.py",
+    "rag:start:win": "start_rag_api.bat",
+    "rag:test": "python test_rag_integration.py",
+    "dev:full": "concurrently \"npm run rag:start\" \"npm run dev\"",
+    "dev:full:win": "concurrently \"npm run rag:start:win\" \"npm run dev\""
   },
   "dependencies": {
     "@clerk/nextjs": "^6.31.1",
@@ -41,6 +46,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "autoprefixer": "^10.4.21",
+    "concurrently": "^8.2.2",
     "eslint": "^9",
     "eslint-config-next": "15.4.6",
     "postcss": "^8.5.6",
