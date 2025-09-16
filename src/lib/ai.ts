@@ -196,24 +196,41 @@ Other sections should remain in plain text.`
     formatInstructions = `
 
 ## IMPORTANT: Response Format Requirement
-You MUST format ONLY the "Generated Professional Prompt" section as valid XML. The XML should contain the prompt structure that can be directly used with AI models. Other sections should remain in plain text.
+You MUST generate the "Enhanced Prompt" section as a complete, structured XML document that users can copy and paste directly into other AI models. The XML should contain the actual prompt structure with all necessary fields for optimal AI performance.
+
+DO NOT wrap existing text in XML - CREATE a proper XML prompt structure.
+
+The generated XML should be a complete, actionable prompt that users can directly copy and paste into ChatGPT, Claude, Gemini, or any other AI model to get better results.
 
 Example XML structure for the prompt section:
 <?xml version="1.0" encoding="UTF-8"?>
 <prompt>
   <role>AI Assistant</role>
   <task>Specific task description</task>
-  <context>Background information</context>
+  <context>Background information and context</context>
   <requirements>
     <requirement>requirement1</requirement>
     <requirement>requirement2</requirement>
+    <requirement>requirement3</requirement>
   </requirements>
-  <output_format>Expected output format</output_format>
+  <constraints>
+    <constraint>constraint1</constraint>
+    <constraint>constraint2</constraint>
+  </constraints>
   <examples>
     <example>example1</example>
     <example>example2</example>
   </examples>
-</prompt>`
+  <output_format>Expected output format</output_format>
+  <tone>Desired tone and style</tone>
+  <audience>Target audience</audience>
+  <success_criteria>
+    <criteria>criteria1</criteria>
+    <criteria>criteria2</criteria>
+  </success_criteria>
+</prompt>
+
+Other sections should remain in plain text.`
   }
 
   // RAG context integration
@@ -298,7 +315,7 @@ Please structure your response with the following sections:
 [Brief explanation of why this technique was chosen]
 
 ## Enhanced Prompt
-[Your professionally crafted prompt${request.format === 'json' ? ' - GENERATE AS COMPLETE JSON STRUCTURE' : request.format === 'xml' ? ' - FORMAT AS XML' : ''}]
+[Your professionally crafted prompt${request.format === 'json' ? ' - GENERATE AS COMPLETE JSON STRUCTURE' : request.format === 'xml' ? ' - GENERATE AS COMPLETE XML STRUCTURE' : ''}]
 
 ## Usage Tips
 [Additional advice for effective use]
