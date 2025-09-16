@@ -1064,18 +1064,33 @@ export default function ChatPage() {
                                           <div className="text-white font-semibold text-lg mb-2">Enhanced Prompt</div>
                                           <div className="bg-gray-800/80 border border-gray-700/50 rounded-lg p-4 relative group">
                                             <div className="text-white text-sm leading-relaxed whitespace-pre-wrap font-mono">
-                                              {enhancedPromptContent}
+                                              {(() => {
+                                                // Format the content based on the selected output format
+                                                const formattedContent = smartFormatContent(enhancedPromptContent, outputFormat);
+                                                
+                                                // For JSON and XML, add syntax highlighting
+                                                if (outputFormat === 'json' || outputFormat === 'xml') {
+                                                  return (
+                                                    <pre className="text-cyan-400 text-sm overflow-x-auto">
+                                                      {formattedContent}
+                                                    </pre>
+                                                  );
+                                                }
+                                                
+                                                // For plain text, return as-is
+                                                return formattedContent;
+                                              })()}
                                             </div>
                                             <div className="flex items-center space-x-2 mt-3 pt-2 border-t border-gray-600/30">
                                               <button
-                                                onClick={() => copyToClipboard(enhancedPromptContent)}
+                                                onClick={() => copyToClipboard(smartFormatContent(enhancedPromptContent, outputFormat))}
                                                 className="p-1.5 hover:bg-white/10 rounded-lg transition-colors group"
                                                 title="Copy prompt to clipboard"
                                               >
                                                 <Copy className="w-3.5 h-3.5 text-white/60 group-hover:text-white" />
                                               </button>
                                               <button
-                                                onClick={() => openShareModal(enhancedPromptContent)}
+                                                onClick={() => openShareModal(smartFormatContent(enhancedPromptContent, outputFormat))}
                                                 className="p-1.5 hover:bg-white/10 rounded-lg transition-colors group"
                                                 title="Share prompt with other models"
                                               >
