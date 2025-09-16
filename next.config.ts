@@ -1,10 +1,4 @@
 import type { NextConfig } from 'next'
-import { config } from 'dotenv'
-import path from 'path'
-
-// Load environment variables from .env.local
-const envPath = path.join(process.cwd(), '.env.local')
-config({ path: envPath })
 
 const nextConfig: NextConfig = {
   // Optimize for Vercel
@@ -12,15 +6,6 @@ const nextConfig: NextConfig = {
   
   // External packages for AI SDKs
   serverExternalPackages: ['@google/generative-ai', 'groq-sdk'],
-  
-  // Environment variables
-  env: {
-    GEMINI_API_KEY: process.env.GEMINI_API_KEY,
-    GROQ_API_KEY: process.env.GROQ_API_KEY,
-    NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY,
-    CLERK_SECRET_KEY: process.env.CLERK_SECRET_KEY,
-    SITE_URL: process.env.SITE_URL,
-  },
   
   // Image optimization
   images: {
