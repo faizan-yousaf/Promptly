@@ -1,19 +1,15 @@
 import { GoogleGenerativeAI } from '@google/generative-ai'
 import Groq from 'groq-sdk'
-import { env, validateEnv } from './env'
 import { getRAGContextWithFallback } from './rag-service'
 
-// Validate environment variables on module load
-validateEnv();
-
 // Initialize AI clients (only if API keys are available)
-const gemini = env.GEMINI_API_KEY ? new GoogleGenerativeAI(env.GEMINI_API_KEY) : null;
-const groq = env.GROQ_API_KEY ? new Groq({ apiKey: env.GROQ_API_KEY }) : null;
+const gemini = process.env.GEMINI_API_KEY ? new GoogleGenerativeAI(process.env.GEMINI_API_KEY) : null;
+const groq = process.env.GROQ_API_KEY ? new Groq({ apiKey: process.env.GROQ_API_KEY }) : null;
 
 // Debug: Log all environment variables for troubleshooting
 console.log('🔍 Environment Variables Debug:');
-console.log('GEMINI_API_KEY:', env.GEMINI_API_KEY ? 'Set' : 'Not set');
-console.log('GROQ_API_KEY:', env.GROQ_API_KEY ? 'Set' : 'Not set');
+console.log('GEMINI_API_KEY:', process.env.GEMINI_API_KEY ? 'Set' : 'Not set');
+console.log('GROQ_API_KEY:', process.env.GROQ_API_KEY ? 'Set' : 'Not set');
 
 export type AIModel = 'gemini' | 'groq' | 'chatgpt' | 'claude' | 'perplexity' | 'dalle' | 'midjourney' | 'stable-diffusion' | 'bolt.new' | 'v0.dev' | 'lovable' | 'trae' | 'minimax' | 'cursor' | 'github-copilot' | 'replit' | 'codespaces'
 export type PromptStyle = 'structured' | 'creative' | 'analytical' | 'concise'
