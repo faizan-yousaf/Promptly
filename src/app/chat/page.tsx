@@ -56,6 +56,12 @@ interface ChatMessage {
   format?: OutputFormat;
   length?: ResponseLength;
   tuning?: TuningOption;
+  rawResponse?: {
+    selectedTechnique?: string;
+    whyTechnique?: string;
+    enhancedPrompt?: string;
+    usageTips?: string;
+  };
 }
 
 interface ChatSession {
@@ -108,6 +114,9 @@ export default function ChatPage() {
   // Share modal states
   const [showShareModal, setShowShareModal] = useState(false);
   const [shareContent, setShareContent] = useState('');
+  
+  // Message display format states (for on-the-fly format conversion)
+  const [messageDisplayFormats, setMessageDisplayFormats] = useState<Record<string, OutputFormat>>({});
   
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -395,11 +404,18 @@ export default function ChatPage() {
 
       const data = await response.json();
       
+      const rawResponse = parseAIResponse(data.prompt || data.response);
+      
       const aiMessage: ChatMessage = {
         id: (Date.now() + 1).toString(),
         content: parseAndFormatResponse(data.prompt || data.response, outputFormat),
         isUser: false,
         timestamp: new Date(),
+        role: selectedRole,
+        format: outputFormat,
+        length: responseLength,
+        tuning: tuningOption,
+        rawResponse: rawResponse
       };
 
       const finalSession = {
@@ -436,6 +452,264 @@ export default function ChatPage() {
 
 
 
+  // Parse AI response to extract structured data
+  const parseAIResponse = (content: string) => {
+    try {
+      const sections = {
+        selectedTechnique: '',
+        whyTechnique: '',
+        enhancedPrompt: '',
+        usageTips: ''
+      };
+
+      // Extract Selected Technique
+      const techniqueMatch = content.match(/(?:##\s*)?Selected Technique[\s\S]*?(?=##\s*(?:Why This Technique)|$)/i);
+      if (techniqueMatch) {
+        sections.selectedTechnique = techniqueMatch[0]
+          .replace(/^(?:##\s*)?Selected Technique\s*/i, '')
+          .replace(/^\*\*|\*\*$/g, '')
+          .trim();
+      }
+
+      // Extract Why This Technique
+      const whyMatch = content.match(/(?:##\s*)?Why This Technique[\s\S]*?(?=##\s*(?:Enhanced Prompt)|$)/i);
+      if (whyMatch) {
+        sections.whyTechnique = whyMatch[0]
+          .replace(/^(?:##\s*)?Why This Technique\s*/i, '')
+          .replace(/^\*\*|\*\*$/g, '')
+          .trim();
+      }
+
+      // Extract Enhanced Prompt
+      const promptMatch = content.match(/(?:##\s*)?Enhanced Prompt[\s\S]*?(?=##\s*(?:Usage Tips)|$)/i);
+      if (promptMatch) {
+        sections.enhancedPrompt = promptMatch[0]
+          .replace(/^(?:##\s*)?Enhanced Prompt\s*/i, '')
+          .replace(/^\*\*|\*\*$/g, '')
+          .trim();
+      }
+
+      // Extract Usage Tips
+      const tipsMatch = content.match(/(?:##\s*)?Usage Tips[\s\S]*?$/i);
+      if (tipsMatch) {
+        sections.usageTips = tipsMatch[0]
+          .replace(/^(?:##\s*)?Usage Tips\s*/i, '')
+          .replace(/^\*\*|\*\*$/g, '')
+          .trim();
+      }
+
+      return sections;
+    } catch (error) {
+      console.error('Error parsing AI response:', error);
+      return {
+        selectedTechnique: '',
+        whyTechnique: '',
+        enhancedPrompt: content, // Fallback to full content
+        usageTips: ''
+      };
+    }
+  };
+
+  // Handle format conversion for a specific message
+  const handleFormatConversion = (messageId: string, newFormat: OutputFormat) => {
+    setMessageDisplayFormats(prev => ({
+      ...prev,
+      [messageId]: newFormat
+    }));
+  };
+
+  // Get the display format for a message (either converted or original)
+  const getMessageDisplayFormat = (message: ChatMessage): OutputFormat => {
+    return messageDisplayFormats[message.id] || message.format || 'text';
+  };
+
+  // Convert XML to Plain Text by extracting text content
+  const convertXMLToPlainText = (xmlContent: string): string => {
+    try {
+      // Remove XML declaration
+      let cleanXML = xmlContent.replace(/<\?xml[^>]*\?>/g, '').trim();
+      
+      // Try to extract specific sections first (structured approach)
+      const sections: string[] = [];
+      
+      // Extract role
+      const roleMatch = cleanXML.match(/<role[^>]*>([^<]*)<\/role>/i);
+      if (roleMatch) sections.push(`Role: ${roleMatch[1].trim()}`);
+      
+      // Extract task
+      const taskMatch = cleanXML.match(/<task[^>]*>([^<]*)<\/task>/i);
+      if (taskMatch) sections.push(`Task: ${taskMatch[1].trim()}`);
+      
+      // Extract context
+      const contextMatch = cleanXML.match(/<context[^>]*>([^<]*)<\/context>/i);
+      if (contextMatch) sections.push(`Context: ${contextMatch[1].trim()}`);
+      
+      // Extract requirements
+      const requirements = cleanXML.match(/<requirement[^>]*>([^<]*)<\/requirement>/gi);
+      if (requirements) {
+        const reqList = requirements.map(req => req.replace(/<\/?requirement[^>]*>/gi, '').trim());
+        sections.push(`Requirements:\n${reqList.map(req => `• ${req}`).join('\n')}`);
+      }
+      
+      // Extract constraints
+      const constraints = cleanXML.match(/<constraint[^>]*>([^<]*)<\/constraint>/gi);
+      if (constraints) {
+        const conList = constraints.map(con => con.replace(/<\/?constraint[^>]*>/gi, '').trim());
+        sections.push(`Constraints:\n${conList.map(con => `• ${con}`).join('\n')}`);
+      }
+      
+      // Extract examples
+      const examples = cleanXML.match(/<example[^>]*>([^<]*)<\/example>/gi);
+      if (examples) {
+        const exList = examples.map(ex => ex.replace(/<\/?example[^>]*>/gi, '').trim());
+        sections.push(`Examples:\n${exList.map(ex => `• ${ex}`).join('\n')}`);
+      }
+      
+      // Extract output format
+      const outputMatch = cleanXML.match(/<output_format[^>]*>([^<]*)<\/output_format>/i);
+      if (outputMatch) sections.push(`Output Format: ${outputMatch[1].trim()}`);
+      
+      // Extract tone
+      const toneMatch = cleanXML.match(/<tone[^>]*>([^<]*)<\/tone>/i);
+      if (toneMatch) sections.push(`Tone: ${toneMatch[1].trim()}`);
+      
+      // Extract audience
+      const audienceMatch = cleanXML.match(/<audience[^>]*>([^<]*)<\/audience>/i);
+      if (audienceMatch) sections.push(`Audience: ${audienceMatch[1].trim()}`);
+      
+      // If we found structured sections, return them
+      if (sections.length > 0) {
+        return sections.join('\n\n');
+      }
+      
+      // Fallback: extract all text content if no structured sections found
+      const textContent = cleanXML
+        .replace(/<[^>]*>/g, '') // Remove all XML tags
+        .replace(/\s+/g, ' ') // Normalize whitespace
+        .trim();
+      
+      return textContent || xmlContent; // Return extracted text or original content
+    } catch (error) {
+      console.error('Error converting XML to Plain Text:', error);
+      return xmlContent; // Fallback to original content
+    }
+  };
+
+  // Convert JSON to Plain Text by extracting values
+  const convertJSONToPlainText = (jsonData: any): string => {
+    try {
+      const sections: string[] = [];
+      
+      // Handle different JSON structures
+      if (typeof jsonData === 'object' && jsonData !== null) {
+        Object.entries(jsonData).forEach(([key, value]) => {
+          if (Array.isArray(value)) {
+            sections.push(`${key.charAt(0).toUpperCase() + key.slice(1)}:\n${value.map(item => `• ${item}`).join('\n')}`);
+          } else if (typeof value === 'string' && value.trim()) {
+            sections.push(`${key.charAt(0).toUpperCase() + key.slice(1)}: ${value}`);
+          }
+        });
+      }
+      
+      return sections.join('\n\n');
+    } catch (error) {
+      console.error('Error converting JSON to Plain Text:', error);
+      return JSON.stringify(jsonData, null, 2); // Fallback to formatted JSON
+    }
+  };
+
+  // Convert Plain Text to JSON
+  const convertToJSON = (content: string): string => {
+    try {
+      // Try to parse as JSON first
+      if (content.trim().startsWith('{') || content.trim().startsWith('[')) {
+        const parsed = JSON.parse(content);
+        return JSON.stringify(parsed, null, 2);
+      }
+      
+      // Create structured JSON from plain text
+      const lines = content.split('\n').filter(line => line.trim());
+      const jsonData: any = {
+        prompt: content,
+        format: "json",
+        timestamp: new Date().toISOString()
+      };
+      
+      // Try to extract structured information
+      lines.forEach(line => {
+        if (line.includes(':')) {
+          const [key, ...valueParts] = line.split(':');
+          const value = valueParts.join(':').trim();
+          if (key && value) {
+            const cleanKey = key.toLowerCase().replace(/\s+/g, '_');
+            if (cleanKey.includes('requirement') || cleanKey.includes('constraint') || cleanKey.includes('example')) {
+              if (!jsonData[cleanKey]) jsonData[cleanKey] = [];
+              jsonData[cleanKey].push(value);
+            } else {
+              jsonData[cleanKey] = value;
+            }
+          }
+        }
+      });
+      
+      return JSON.stringify(jsonData, null, 2);
+    } catch (error) {
+      console.error('Error converting to JSON:', error);
+      return JSON.stringify({ prompt: content, format: "json" }, null, 2);
+    }
+  };
+
+  // Convert Plain Text to XML
+  const convertToXML = (content: string): string => {
+    try {
+      // Try to parse as XML first
+      if (content.trim().startsWith('<?xml') || content.trim().startsWith('<')) {
+        return content;
+      }
+      
+      // Create structured XML from plain text
+      const lines = content.split('\n').filter(line => line.trim());
+      let xmlContent = '<?xml version="1.0" encoding="UTF-8"?>\n<prompt>\n';
+      
+      // Extract structured information
+      const sections: { [key: string]: string[] } = {};
+      
+      lines.forEach(line => {
+        if (line.includes(':')) {
+          const [key, ...valueParts] = line.split(':');
+          const value = valueParts.join(':').trim();
+          if (key && value) {
+            const cleanKey = key.toLowerCase().replace(/\s+/g, '_');
+            if (cleanKey.includes('requirement') || cleanKey.includes('constraint') || cleanKey.includes('example')) {
+              if (!sections[cleanKey]) sections[cleanKey] = [];
+              sections[cleanKey].push(value);
+            } else {
+              xmlContent += `  <${cleanKey}>${value}</${cleanKey}>\n`;
+            }
+          }
+        } else if (line.trim()) {
+          // Add as general content
+          xmlContent += `  <content>${line.trim()}</content>\n`;
+        }
+      });
+      
+      // Add structured sections
+      Object.entries(sections).forEach(([key, values]) => {
+        xmlContent += `  <${key}s>\n`;
+        values.forEach(value => {
+          xmlContent += `    <${key}>${value}</${key}>\n`;
+        });
+        xmlContent += `  </${key}s>\n`;
+      });
+      
+      xmlContent += '</prompt>';
+      return xmlContent;
+    } catch (error) {
+      console.error('Error converting to XML:', error);
+      return `<?xml version="1.0" encoding="UTF-8"?>\n<prompt>${content}</prompt>`;
+    }
+  };
+
   // Smart content detection and formatting
   const smartFormatContent = (content: string, format: OutputFormat) => {
     try {
@@ -449,64 +723,49 @@ export default function ChatPage() {
       // Remove any extra text that might be mixed in
       cleanContent = cleanContent.replace(/\*\*[^*]+\*\*:?\s*/g, '');
       
+      // Detect current format of the content
+      const isXML = cleanContent.trim().startsWith('<?xml') || cleanContent.trim().startsWith('<');
+      const isJSON = cleanContent.trim().startsWith('{') || cleanContent.trim().startsWith('[');
+      const isPlainText = !isXML && !isJSON;
+      
+      // Extract base content for conversion
+      let baseContent = cleanContent;
+      if (isXML) {
+        baseContent = convertXMLToPlainText(cleanContent);
+      } else if (isJSON) {
+        try {
+          const parsed = JSON.parse(cleanContent);
+          baseContent = convertJSONToPlainText(parsed);
+        } catch {
+          baseContent = cleanContent;
+        }
+      }
+      
+      // Convert to target format
       if (format === 'json') {
-        // Check if content is already valid JSON
-        if (cleanContent.trim().startsWith('{') || cleanContent.trim().startsWith('[')) {
+        if (isJSON) {
+          // Already JSON, just format it
           try {
             const parsed = JSON.parse(cleanContent);
             return JSON.stringify(parsed, null, 2);
           } catch {
-            // If parsing fails, create clean JSON
+            return cleanContent;
           }
+        } else {
+          // Convert to JSON
+          return convertToJSON(baseContent);
         }
-        
-        // Create clean JSON structure
-        const promptData = {
-          purpose: "Create a React component for a landing page",
-          examples: ["Hero section with call-to-action", "Features section", "Responsive design"],
-          constraints: ["Use React functional components", "Ensure accessibility", "Mobile-first approach"],
-          requirements: ["Responsive layout", "Modern design", "Fast performance"],
-          output_format: "Complete React component code",
-          tone: "Professional and modern",
-          audience: "Web developers and designers"
-        };
-        
-        return JSON.stringify(promptData, null, 2);
       } else if (format === 'xml') {
-        // Check if content is already XML to avoid double-formatting
-        if (cleanContent.trim().startsWith('<?xml') || cleanContent.trim().startsWith('<')) {
-          return cleanContent; // Return as-is if already XML
+        if (isXML) {
+          // Already XML, return as-is
+          return cleanContent;
+        } else {
+          // Convert to XML
+          return convertToXML(baseContent);
         }
-        
-        // Create clean XML structure
-        const promptData = {
-          purpose: "Create a React component for a landing page",
-          examples: ["Hero section with call-to-action", "Features section", "Responsive design"],
-          constraints: ["Use React functional components", "Ensure accessibility", "Mobile-first approach"],
-          requirements: ["Responsive layout", "Modern design", "Fast performance"],
-          output_format: "Complete React component code"
-        };
-        
-        return `<?xml version="1.0" encoding="UTF-8"?>
-<prompt>
-  <purpose>${promptData.purpose}</purpose>
-  <examples>
-    <example>${promptData.examples[0]}</example>
-    <example>${promptData.examples[1]}</example>
-    <example>${promptData.examples[2]}</example>
-  </examples>
-  <constraints>
-    <constraint>${promptData.constraints[0]}</constraint>
-    <constraint>${promptData.constraints[1]}</constraint>
-    <constraint>${promptData.constraints[2]}</constraint>
-  </constraints>
-  <requirements>
-    <requirement>${promptData.requirements[0]}</requirement>
-    <requirement>${promptData.requirements[1]}</requirement>
-    <requirement>${promptData.requirements[2]}</requirement>
-  </requirements>
-  <output_format>${promptData.output_format}</output_format>
-</prompt>`;
+      } else if (format === 'text') {
+        // Always return plain text
+        return baseContent;
       }
       
       return cleanContent;
@@ -1061,36 +1320,83 @@ export default function ChatPage() {
                                         
                                         {/* Enhanced Prompt Section with Box */}
                                         <div className="my-4">
-                                          <div className="text-white font-semibold text-lg mb-2">Enhanced Prompt</div>
-                                          <div className="bg-gray-800/80 border border-gray-700/50 rounded-lg p-4 relative group">
-                                            <div className="text-white text-sm leading-relaxed whitespace-pre-wrap font-mono">
+                                          <div className="flex items-center justify-between mb-2">
+                                            <div className="text-white font-semibold text-lg">Enhanced Prompt</div>
+                                            {messageDisplayFormats[message.id] && messageDisplayFormats[message.id] !== message.format && (
+                                              <div className="text-xs text-cyan-400 bg-cyan-400/10 px-2 py-1 rounded-full">
+                                                Converted to {messageDisplayFormats[message.id].toUpperCase()}
+                                              </div>
+                                            )}
+                                          </div>
+                                          <div className="bg-gray-800/80 border border-gray-700/50 rounded-lg p-4 relative group w-full">
+                                            <div className="w-full max-w-full overflow-hidden">
                                               {(() => {
-                                                // Format the content based on the selected output format
-                                                const formattedContent = smartFormatContent(enhancedPromptContent, outputFormat);
+                                                // Get the display format for this message (either converted or original)
+                                                const displayFormat = getMessageDisplayFormat(message);
+                                                
+                                                // Use raw response data if available, otherwise fallback to parsed content
+                                                const promptContent = message.rawResponse?.enhancedPrompt || enhancedPromptContent;
+                                                
+                                                // Format the content based on the display format
+                                                const formattedContent = smartFormatContent(promptContent, displayFormat);
                                                 
                                                 // For JSON and XML, add syntax highlighting
-                                                if (outputFormat === 'json' || outputFormat === 'xml') {
+                                                if (displayFormat === 'json' || displayFormat === 'xml') {
                                                   return (
-                                                    <pre className="text-cyan-400 text-sm overflow-x-auto">
+                                                    <pre className="text-white !text-white text-sm whitespace-pre-wrap break-words overflow-hidden w-full" style={{ color: 'white' }}>
                                                       {formattedContent}
                                                     </pre>
                                                   );
                                                 }
                                                 
-                                                // For plain text, return as-is
-                                                return formattedContent;
+                                                // For plain text, return as-is with proper wrapping
+                                                return (
+                                                  <div className="text-white text-sm leading-relaxed whitespace-pre-wrap break-words overflow-hidden w-full">
+                                                    {formattedContent}
+                                                  </div>
+                                                );
                                               })()}
                                             </div>
                                             <div className="flex items-center space-x-2 mt-3 pt-2 border-t border-gray-600/30">
+                                              {/* Format Conversion Dropdown */}
+                                              <div className="relative">
+                                                <select
+                                                  value={getMessageDisplayFormat(message)}
+                                                  onChange={(e) => handleFormatConversion(message.id, e.target.value as OutputFormat)}
+                                                  className="bg-gray-700/50 border border-gray-600/50 rounded-lg px-3 py-1.5 text-white text-sm focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-transparent"
+                                                >
+                                                  <option value="text">Plain Text</option>
+                                                  <option value="json">JSON</option>
+                                                  <option value="xml">XML</option>
+                                                </select>
+                                              </div>
+                                              
+                                              {/* Reset to Original Format Button */}
+                                              {messageDisplayFormats[message.id] && messageDisplayFormats[message.id] !== message.format && (
                                               <button
-                                                onClick={() => copyToClipboard(smartFormatContent(enhancedPromptContent, outputFormat))}
+                                                  onClick={() => handleFormatConversion(message.id, message.format || 'text')}
+                                                  className="p-1.5 hover:bg-white/10 rounded-lg transition-colors group"
+                                                  title="Reset to original format"
+                                                >
+                                                  <span className="text-xs text-white/60 group-hover:text-white">Reset</span>
+                                                </button>
+                                              )}
+                                              
+                                              <button
+                                                onClick={() => copyToClipboard(smartFormatContent(
+                                                  message.rawResponse?.enhancedPrompt || enhancedPromptContent, 
+                                                  getMessageDisplayFormat(message)
+                                                ))}
                                                 className="p-1.5 hover:bg-white/10 rounded-lg transition-colors group"
                                                 title="Copy prompt to clipboard"
                                               >
                                                 <Copy className="w-3.5 h-3.5 text-white/60 group-hover:text-white" />
                                               </button>
                                               <button
-                                                onClick={() => openShareModal(smartFormatContent(enhancedPromptContent, outputFormat))}
+                                                onClick={() => openShareModal(smartFormatContent(
+                                                  message.rawResponse?.enhancedPrompt || enhancedPromptContent, 
+                                                  getMessageDisplayFormat(message)
+                                                ))}
                                                 className="p-1.5 hover:bg-white/10 rounded-lg transition-colors group"
                                                 title="Share prompt with other models"
                                               >
