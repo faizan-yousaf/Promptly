@@ -35,7 +35,7 @@ export function FeaturesSection() {
     {
       title: "Accessibility around the world",
       description:
-        "Use Promptly in from any device, any location.",
+        "Use Promptly in any device, from anywhere in the World.",
       skeleton: <SkeletonFour />,
       className: "col-span-1 lg:col-span-3 border-b lg:border-none",
     },
