@@ -1340,12 +1340,38 @@ export default function ChatPage() {
                                                 // Format the content based on the display format
                                                 const formattedContent = smartFormatContent(promptContent, displayFormat);
                                                 
-                                                // For JSON and XML, add syntax highlighting
+                                                // For JSON and XML, add markdown formatting
                                                 if (displayFormat === 'json' || displayFormat === 'xml') {
                                                   return (
-                                                    <pre className="text-white !text-white text-sm whitespace-pre-wrap break-words overflow-hidden w-full" style={{ color: 'white' }}>
-                                                      {formattedContent}
-                                                    </pre>
+                                                    <div className="w-full [&_*]:!text-white [&_code]:!text-white [&_pre]:!text-white [&_span]:!text-white" style={{ color: 'white !important' }}>
+                                                      <ReactMarkdown 
+                                                        remarkPlugins={[remarkGfm]}
+                                                        components={{
+                                                          code: ({children, className, ...props}) => (
+                                                            <code className={`${className} !text-white text-sm font-mono bg-gray-700/50 px-1 py-0.5 rounded`} style={{ color: 'white !important' }} {...props}>
+                                                              {children}
+                                                            </code>
+                                                          ),
+                                                          pre: ({children, ...props}) => (
+                                                            <pre className="!text-white text-sm whitespace-pre-wrap break-words overflow-hidden w-full bg-gray-700/30 p-3 rounded-lg" style={{ color: 'white !important' }} {...props}>
+                                                              {children}
+                                                            </pre>
+                                                          ),
+                                                          p: ({children, ...props}) => (
+                                                            <p className="!text-white text-sm leading-relaxed mb-2" style={{ color: 'white !important' }} {...props}>
+                                                              {children}
+                                                            </p>
+                                                          ),
+                                                          span: ({children, ...props}) => (
+                                                            <span className="!text-white" style={{ color: 'white !important' }} {...props}>
+                                                              {children}
+                                                            </span>
+                                                          )
+                                                        }}
+                                                      >
+                                                        {`\`\`\`${displayFormat}\n${formattedContent}\n\`\`\``}
+                                                      </ReactMarkdown>
+                                                    </div>
                                                   );
                                                 }
                                                 
