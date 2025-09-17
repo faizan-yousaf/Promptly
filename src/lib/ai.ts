@@ -20,7 +20,6 @@ export interface PromptRequest {
   model: AIModel
   style: PromptStyle
   role: RoleType
-  agentMode: boolean
   language: string
   format?: 'text' | 'json' | 'xml'
 }
@@ -29,7 +28,6 @@ export interface PromptResponse {
   response: string
   model: AIModel
   processingTime: number
-  agentSteps?: string[]
   usage?: {
     prompt_tokens?: number
     completion_tokens?: number
@@ -289,39 +287,6 @@ Please structure your response with the following sections:
 Make sure each section is clearly separated and well-formatted. Do not include any analysis steps or lengthy explanations - keep it concise and focused.`
 }
 
-// Agent mode prompt refinement for prompt engineering
-function buildAgentPrompt(request: PromptRequest, ragContext?: string[]): string {
-  const basePrompt = buildEnhancedPrompt(request, ragContext)
-  
-  return `You are an advanced AI agent specializing in prompt engineering with multi-step reasoning capabilities. Your task is to analyze user requests and create professional prompts using advanced techniques.
-
-## Multi-Step Analysis Process:
-1. **Request Analysis**: Deeply analyze the user's request to understand their intent and goals
-2. **Technique Selection**: Evaluate which prompt engineering technique (RISE, RTS, COSTAR, PECR) best fits the request
-3. **Context Assessment**: Consider the user's role, target audience, and desired outcome
-4. **Prompt Construction**: Build a professional, structured prompt using the selected technique
-5. **Quality Assurance**: Review the generated prompt for clarity, effectiveness, and completeness
-6. **Optimization**: Provide additional tips and suggestions for optimal usage
-
-${basePrompt}
-
-## Response Structure:
-Please structure your response with the following sections:
-
-## Selected Technique
-[Technique Name]
-
-## Why This Technique
-[Brief explanation of why this technique was chosen]
-
-## Enhanced Prompt
-[Your professionally crafted prompt${request.format === 'json' ? ' - GENERATE AS COMPLETE JSON STRUCTURE' : request.format === 'xml' ? ' - GENERATE AS COMPLETE XML STRUCTURE' : ''}]
-
-## Usage Tips
-[Additional advice for effective use]
-
-Make sure each section is clearly separated and well-formatted. Do not include any analysis steps or lengthy explanations - keep it concise and focused.`
-}
 
 // Gemini API call with RAG context support
 export async function callGemini(request: PromptRequest, ragContext?: string[]): Promise<PromptResponse> {
@@ -333,7 +298,7 @@ export async function callGemini(request: PromptRequest, ragContext?: string[]):
   
   try {
     const model = gemini.getGenerativeModel({ model: 'gemini-1.5-flash' })
-    const prompt = request.agentMode ? buildAgentPrompt(request, ragContext) : buildEnhancedPrompt(request, ragContext)
+    const prompt = buildEnhancedPrompt(request, ragContext)
     
     // Add timeout to prevent hanging requests
     const timeoutPromise = new Promise<never>((_, reject) => {
@@ -353,8 +318,7 @@ export async function callGemini(request: PromptRequest, ragContext?: string[]):
     return {
       response: text,
       model: 'gemini',
-      processingTime,
-      agentSteps: request.agentMode ? extractAgentSteps(text) : undefined
+      processingTime
     }
   } catch (error) {
     console.error('Gemini API error:', error)
@@ -371,7 +335,7 @@ export async function callGroq(request: PromptRequest, ragContext?: string[]): P
   const startTime = Date.now()
   
   try {
-    const prompt = request.agentMode ? buildAgentPrompt(request, ragContext) : buildEnhancedPrompt(request, ragContext)
+    const prompt = buildEnhancedPrompt(request, ragContext)
     
     // Add timeout to prevent hanging requests
     const timeoutPromise = new Promise<never>((_, reject) => {
@@ -399,8 +363,7 @@ export async function callGroq(request: PromptRequest, ragContext?: string[]): P
     return {
       response: text,
       model: 'groq',
-      processingTime,
-      agentSteps: request.agentMode ? extractAgentSteps(text) : undefined
+      processingTime
     }
   } catch (error) {
     console.error('Groq API error:', error)
@@ -410,19 +373,6 @@ export async function callGroq(request: PromptRequest, ragContext?: string[]): P
 
 
 
-// Extract agent steps from response
-function extractAgentSteps(response: string): string[] {
-  const steps: string[] = []
-  const lines = response.split('\n')
-  
-  for (const line of lines) {
-    if (line.match(/^\d+\./)) {
-      steps.push(line.trim())
-    }
-  }
-  
-  return steps.length > 0 ? steps : ['Analysis completed', 'Response generated']
-}
 
 // Get available models based on configured API keys
 export function getAvailableModels(): AIModel[] {
