@@ -17,19 +17,6 @@ const content = [
     ),
   },
   {
-    title: "Agentic AI Mode",
-    description:
-      "Advanced reasoning capabilities with multi-step thinking and autonomous problem-solving. Toggle between simple responses and sophisticated AI reasoning that breaks down complex tasks into manageable steps for superior outcomes.",
-    content: (
-      <div className="flex h-full w-full items-center justify-center bg-[linear-gradient(to_bottom_right,var(--purple-500),var(--pink-500))] text-white">
-        <div className="text-center p-8">
-          <div className="text-6xl mb-4">🤖</div>
-          <div className="text-xl font-bold">Advanced AI Reasoning</div>
-        </div>
-      </div>
-    ),
-  },
-  {
     title: "Multilingual Support",
     description:
       "Generate prompts in English, Spanish, French, German, Italian, and Portuguese with native-level fluency and cultural context. Our AI understands linguistic nuances and adapts prompts for global audiences with precision.",
