@@ -14,7 +14,6 @@ interface RAGRequest {
   style?: string;
   role?: string;
   language?: string;
-  agentMode?: boolean;
   useRAG?: boolean;
   format?: 'text' | 'json' | 'xml';
 }
@@ -85,7 +84,7 @@ export async function POST(request: NextRequest) {
     console.log('RAG API Route called - Starting request processing');
     
     const body = await request.json();
-    const { query, userInput, model = 'groq', top_k = 3, use_cache = true, style, role, language, agentMode, useRAG, format }: RAGRequest = body;
+    const { query, userInput, model = 'groq', top_k = 3, use_cache = true, style, role, language, useRAG, format }: RAGRequest = body;
 
     // Get the actual query from either query or userInput field
     const actualQuery = query || userInput;
@@ -128,7 +127,6 @@ export async function POST(request: NextRequest) {
         style: 'analytical', // Good for RAG responses
         role: 'researcher',   // Good for knowledge-based responses
         language: 'en',
-        agentMode: false,
         format: format || 'text'
       };
 
@@ -158,7 +156,6 @@ export async function POST(request: NextRequest) {
         style: 'structured',
         role: 'researcher',
         language: 'en',
-        agentMode: false,
         format: format || 'text'
       };
 
