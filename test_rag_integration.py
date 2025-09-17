@@ -75,7 +75,6 @@ def test_frontend_api():
         "style": "structured",
         "role": "developer",
         "language": "en",
-        "agentMode": False,
         "format": "text"
     }
     
