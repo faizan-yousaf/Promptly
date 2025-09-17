@@ -51,7 +51,6 @@ class RAGAIWrapper:
                 "style": "analytical",  # Good for RAG responses
                 "role": "researcher",   # Good for knowledge-based responses
                 "language": "en",
-                "agentMode": False
             }
             
             result = await self._make_request("generate-prompt", data)
@@ -74,7 +73,6 @@ class RAGAIWrapper:
                 "style": "analytical",  # Good for RAG responses
                 "role": "researcher",   # Good for knowledge-based responses
                 "language": "en",
-                "agentMode": False
             }
             
             result = await self._make_request("generate-prompt", data)
