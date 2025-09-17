@@ -45,11 +45,6 @@ export const translations = {
           description: 'Copy and use your optimized prompt'
         }
       },
-      agentMode: {
-        title: 'Agent Mode',
-        description: 'Enable advanced multi-step reasoning for complex tasks',
-        toggle: 'Try Agent Mode'
-      },
       multilingual: {
         title: 'Multilingual Support',
         description: 'Generate prompts in English, Spanish, French, and more'
@@ -67,7 +62,6 @@ export const translations = {
         model: 'AI Model',
         tone: 'Tone',
         role: 'Role',
-        agentMode: 'Agent Mode'
       },
       response: {
         title: 'Generated Response',
@@ -119,7 +113,6 @@ export const translations = {
         features: [
           'Unlimited prompts',
           'All AI models',
-          'Agent mode',
           'Multilingual support',
           'Community support'
         ],
@@ -176,11 +169,6 @@ export const translations = {
           description: 'Copia y usa tu prompt optimizado'
         }
       },
-      agentMode: {
-        title: 'Modo Agente',
-        description: 'Habilita razonamiento multi-paso avanzado para tareas complejas',
-        toggle: 'Probar Modo Agente'
-      },
       multilingual: {
         title: 'Soporte Multilingüe',
         description: 'Genera prompts en inglés, español, francés y más'
@@ -198,7 +186,6 @@ export const translations = {
         model: 'Modelo IA',
         tone: 'Tono',
         role: 'Rol',
-        agentMode: 'Modo Agente'
       },
       response: {
         title: 'Respuesta Generada',
@@ -307,11 +294,6 @@ export const translations = {
           description: 'Copiez et utilisez votre prompt optimisé'
         }
       },
-      agentMode: {
-        title: 'Mode Agent',
-        description: 'Activez le raisonnement multi-étapes avancé pour les tâches complexes',
-        toggle: 'Essayer le Mode Agent'
-      },
       multilingual: {
         title: 'Support Multilingue',
         description: 'Générez des prompts en anglais, espagnol, français et plus'
@@ -329,7 +311,6 @@ export const translations = {
         model: 'Modèle IA',
         tone: 'Ton',
         role: 'Rôle',
-        agentMode: 'Mode Agent'
       },
       response: {
         title: 'Réponse Générée',
