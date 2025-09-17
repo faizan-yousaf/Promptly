@@ -65,7 +65,6 @@ export async function POST(request: NextRequest) {
       style, 
       role, 
       language, 
-      agentMode,
       optimizationStrategy,
       format
     } = body;
@@ -138,7 +137,6 @@ export async function POST(request: NextRequest) {
       style,
       role,
       language,
-      agentMode: agentMode || false,
       format: format || 'text' // Default to 'text' if not provided
     };
     
