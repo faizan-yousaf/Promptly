@@ -54,7 +54,7 @@ def create_sample_data() -> List[dict]:
     return [
         {
             "question": "What is Promptly?",
-            "answer": "Promptly is an AI-powered prompt generator that helps users create professional, effective prompts for various AI models. It supports multiple AI providers like Gemini and Groq, offers different tones and styles, and includes advanced features like agent mode and multilingual support."
+            "answer": "Promptly is an AI-powered prompt generator that helps users create professional, effective prompts for various AI models. It supports multiple AI providers like Gemini and Groq, offers different tones and styles, and includes advanced features like multilingual support."
         },
         {
             "question": "How does RAG work?",
@@ -67,10 +67,6 @@ def create_sample_data() -> List[dict]:
         {
             "question": "What are the different prompt styles available?",
             "answer": "Promptly offers four main styles: Structured (organized and systematic), Creative (innovative and original), Analytical (detailed and data-driven), and Concise (clear and direct)."
-        },
-        {
-            "question": "How do I use agent mode?",
-            "answer": "Agent mode enables multi-step reasoning where the AI breaks down complex requests into logical steps, providing detailed analysis and step-by-step solutions for better understanding and implementation."
         },
         {
             "question": "What is the difference between structured and creative prompts?",
