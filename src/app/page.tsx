@@ -29,10 +29,6 @@ const CTASection = dynamic(() => import('@/components/sections/CTASection'), {
   ssr: false
 });
 
-const AgentModeSection = dynamic(() => import('@/components/sections/AgentModeSection'), {
-  loading: () => <SectionSkeleton />,
-  ssr: false
-});
 
 
 const FeaturesSection = dynamic(() => import('@/components/sections/FeaturesSection').then(mod => ({ default: mod.FeaturesSection })), {
@@ -135,12 +131,6 @@ export default function Home() {
           </Suspense>
         </ScrollReveal>
 
-        {/* Agent Mode Section */}
-        <ScrollReveal delay={0.3} y={80}>
-          <Suspense fallback={<SectionSkeleton />}>
-            <AgentModeSection visibleElements={visibleElements} />
-          </Suspense>
-        </ScrollReveal>
 
 
         {/* Features Section */}
