@@ -386,7 +386,6 @@ export default function ChatPage() {
           style: tuningOption === 'creative' ? 'creative' : tuningOption === 'precise' ? 'analytical' : 'structured',
           role: selectedRole,
           language: 'en',
-          agentMode: false,
           useRAG: true,
           format: outputFormat
         }),
