@@ -442,7 +442,6 @@ export default function Dashboard() {
           style: tuningOption === 'creative' ? 'creative' : tuningOption === 'precise' ? 'analytical' : 'structured',
           role: selectedRole,
           language: 'en',
-          agentMode: false,
           format: outputFormat
         }),
       });
