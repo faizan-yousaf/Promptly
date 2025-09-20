@@ -86,11 +86,6 @@ export default function Docs() {
       icon: Sparkles,
       content: [
         {
-          title: 'Agent Mode',
-          description: 'Advanced reasoning and multi-step thinking',
-          link: '#agent-mode'
-        },
-        {
           title: 'Multilingual Support',
           description: 'Generate prompts in multiple languages',
           link: '#multilingual'
@@ -476,16 +471,6 @@ print(response.prompt)`,
                     
                     <div className="grid md:grid-cols-2 gap-6">
                       <div className="space-y-4">
-                        <div className="flex items-start space-x-3">
-                          <div className="w-6 h-6 bg-cyan-400/20 rounded-full flex items-center justify-center flex-shrink-0">
-                            <Sparkles className="w-3 h-3 text-cyan-400" />
-                          </div>
-                          <div>
-                            <h4 className="font-semibold text-white">Agent Mode</h4>
-                            <p className="text-sm text-white/60">Advanced reasoning with multi-step thinking</p>
-                          </div>
-                        </div>
-                        
                         <div className="flex items-start space-x-3">
                           <div className="w-6 h-6 bg-green-400/20 rounded-full flex items-center justify-center flex-shrink-0">
                             <Globe className="w-3 h-3 text-green-400" />
