@@ -76,9 +76,12 @@ const Navigation: React.FC<NavigationProps> = ({ currentPage = 'home' }) => {
                     <Link
                       href="/chat"
                       target="_blank"
-                      className="bg-gradient-to-r from-[#0ea5e9] to-[#06b6d4] hover:from-[#0284c7] hover:to-[#0891b2] text-black px-6 py-2.5 rounded-full font-semibold text-sm transition-all duration-200 hover:scale-105 hover:shadow-lg hover:shadow-[#0ea5e9]/25 glow-primary"
+                      className="relative inline-flex h-12 overflow-hidden rounded-full p-[1px] focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-50 hover:scale-105 transition-transform duration-200"
                     >
-                      Chat
+                      <span className="absolute inset-[-1000%] animate-[spin_4s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#E2CBFF_0%,#393BB2_50%,#E2CBFF_100%)]" />
+                      <span className="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-full bg-slate-950 px-6 py-1 text-sm font-medium text-white backdrop-blur-3xl">
+                        Chat
+                      </span>
                     </Link>
                     <UserButton 
                       appearance={{
@@ -160,9 +163,12 @@ const Navigation: React.FC<NavigationProps> = ({ currentPage = 'home' }) => {
                           href="/chat"
                           target="_blank"
                           onClick={() => setIsMobileMenuOpen(false)}
-                          className="block w-full bg-gradient-to-r from-cyan-400 to-blue-500 text-black px-4 py-3 rounded-lg font-semibold text-center transition-all duration-200 hover:scale-105"
+                          className="relative inline-flex h-12 w-full overflow-hidden rounded-full p-[1px] focus:outline-none focus:ring-2 focus:ring-slate-400 focus:ring-offset-2 focus:ring-offset-slate-50 hover:scale-105 transition-transform duration-200"
                         >
-                          Chat
+                          <span className="absolute inset-[-1000%] animate-[spin_4s_linear_infinite] bg-[conic-gradient(from_90deg_at_50%_50%,#E2CBFF_0%,#393BB2_50%,#E2CBFF_100%)]" />
+                          <span className="inline-flex h-full w-full cursor-pointer items-center justify-center rounded-full bg-slate-950 px-6 py-1 text-sm font-medium text-white backdrop-blur-3xl">
+                            Chat
+                          </span>
                         </Link>
                         <SignOutButton>
                           <button className="block w-full text-gray-400 hover:text-white px-4 py-2 text-center transition-colors">
