@@ -20,7 +20,6 @@ export default function Pricing() {
         'Access to Gemini & Groq AI models',
         'All tone options (Professional, Friendly, Creative)',
         'Multilingual support (6+ languages)',
-        'Agentic AI mode with multi-step reasoning',
         'Complete prompt history',
         'Community support',
       ],
@@ -38,7 +37,6 @@ export default function Pricing() {
       features: [
         'Everything in Free',
         'Advanced AI models (GPT-4, Claude)',
-        'Advanced Agentic AI mode',
         'Custom tone creation',
         'Prompt templates library',
         'Unlimited history & analytics',
@@ -245,15 +243,11 @@ export default function Pricing() {
             {[
               {
                 question: "What's included in the free plan?",
-                answer: "The free plan includes unlimited prompts during our beta phase, access to both Gemini and Groq AI models, all tone options, multilingual support, Agentic AI mode, and complete prompt history."
+                answer: "The free plan includes unlimited prompts during our beta phase, access to both Gemini and Groq AI models, all tone options, multilingual support, and complete prompt history."
               },
               {
                 question: "When will Pro and Enterprise plans be available?",
                 answer: "We're currently in our free launch phase to gather user feedback. Pro and Enterprise plans will be available in Q2 2024. Early users will receive special pricing."
-              },
-              {
-                question: "What is Agentic AI mode?",
-                answer: "Agentic AI mode enables advanced reasoning capabilities with multi-step thinking and autonomous problem-solving. It's perfect for complex prompts that require deeper analysis."
               },
               {
                 question: "Can I upgrade or downgrade my plan?",
