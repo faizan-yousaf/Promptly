@@ -45,7 +45,7 @@ const Footer: React.FC = () => {
     <footer className="bg-black border-t border-white/10">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-8">
-          {/* Brand Section */}
+          {/* Brand Section - Always visible */}
           <div className="lg:col-span-2">
             <div className="mb-4">
               <Logo size="md" href="/" />
@@ -69,8 +69,8 @@ const Footer: React.FC = () => {
             </div>
           </div>
 
-          {/* Product Links */}
-          <div>
+          {/* Product Links - Hidden on mobile */}
+          <div className="hidden md:block">
             <h3 className="text-white font-semibold mb-4">Product</h3>
             <ul className="space-y-3">
               {footerLinks.product.map((link) => (
@@ -86,8 +86,8 @@ const Footer: React.FC = () => {
             </ul>
           </div>
 
-          {/* Company Links */}
-          <div>
+          {/* Company Links - Hidden on mobile */}
+          <div className="hidden md:block">
             <h3 className="text-white font-semibold mb-4">Company</h3>
             <ul className="space-y-3">
               {footerLinks.company.map((link) => (
@@ -103,8 +103,8 @@ const Footer: React.FC = () => {
             </ul>
           </div>
 
-          {/* Resources Links */}
-          <div>
+          {/* Resources Links - Hidden on mobile */}
+          <div className="hidden md:block">
             <h3 className="text-white font-semibold mb-4">Resources</h3>
             <ul className="space-y-3">
               {footerLinks.resources.map((link) => (
@@ -120,8 +120,8 @@ const Footer: React.FC = () => {
             </ul>
           </div>
 
-          {/* Legal Links */}
-          <div>
+          {/* Legal Links - Hidden on mobile */}
+          <div className="hidden md:block">
             <h3 className="text-white font-semibold mb-4">Legal</h3>
             <ul className="space-y-3">
               {footerLinks.legal.map((link) => (
