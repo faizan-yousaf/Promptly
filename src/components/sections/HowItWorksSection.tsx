@@ -111,7 +111,7 @@ export default function HowItWorksSection({ visibleElements }: HowItWorksSection
               📚 Tutorial Guide
             </span>
           </div>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-6xl font-bold mb-4 sm:mb-6 bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 bg-clip-text text-transparent leading-tight">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-6xl font-bold mb-4 sm:mb-6 text-white lg:bg-gradient-to-r lg:from-cyan-400 lg:via-blue-500 lg:to-purple-600 lg:bg-clip-text lg:text-transparent leading-tight">
             How to Use Promptly
           </h2>
           <p className="text-base sm:text-lg lg:text-2xl text-gray-300 max-w-4xl mx-auto leading-relaxed">
