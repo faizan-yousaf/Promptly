@@ -147,7 +147,7 @@ export default function HowItWorksSection({ visibleElements }: HowItWorksSection
                       <h3 className="text-xl sm:text-2xl lg:text-4xl font-bold text-white mb-4 leading-tight">
                         {step.title}
                       </h3>
-                      <p className="text-base sm:text-lg lg:text-xl text-gray-300 leading-relaxed">
+                      <p className="text-sm sm:text-base lg:text-xl text-gray-300 leading-relaxed">
                         {step.description}
                       </p>
                     </div>
@@ -161,7 +161,7 @@ export default function HowItWorksSection({ visibleElements }: HowItWorksSection
                               {instructionIndex + 1}
                             </span>
                           </div>
-                          <p className="text-gray-300 group-hover:text-white transition-colors duration-200 leading-relaxed">
+                          <p className="text-sm sm:text-base lg:text-base text-gray-300 group-hover:text-white transition-colors duration-200 leading-relaxed">
                             {instruction}
                           </p>
                         </div>
