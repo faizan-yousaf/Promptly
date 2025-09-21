@@ -909,8 +909,44 @@
   @apply text-green-400;
 }
 
-/* Responsive markdown */
+/* Mobile-first responsive optimizations */
 @media (max-width: 768px) {
+  /* Typography optimizations for mobile */
+  h1 {
+    font-size: clamp(2rem, 8vw, 3.5rem);
+    line-height: 1.1;
+  }
+  
+  h2 {
+    font-size: clamp(1.5rem, 6vw, 2.5rem);
+    line-height: 1.2;
+  }
+  
+  h3 {
+    font-size: clamp(1.25rem, 5vw, 2rem);
+    line-height: 1.3;
+  }
+  
+  /* Mobile-specific spacing */
+  .mobile-padding {
+    padding: 1rem 0.75rem;
+  }
+  
+  /* Touch-friendly button sizes */
+  .btn-mobile {
+    min-height: 44px;
+    min-width: 44px;
+    padding: 12px 20px;
+  }
+  
+  /* Mobile-optimized cards */
+  .card-mobile {
+    margin: 0.5rem;
+    padding: 1rem;
+    border-radius: 12px;
+  }
+  
+  /* Responsive markdown */
   .markdown-enhanced h1 {
     @apply text-2xl mb-4;
   }
@@ -930,5 +966,79 @@
   .markdown-enhanced th,
   .markdown-enhanced td {
     @apply px-2 py-2;
+  }
+}
+
+/* Tablet optimizations */
+@media (min-width: 768px) and (max-width: 1023px) {
+  /* Tablet-specific spacing */
+  .tablet-padding {
+    padding: 1.5rem 2rem;
+  }
+  
+  /* Tablet typography */
+  h1 {
+    font-size: clamp(3rem, 6vw, 4.5rem);
+  }
+  
+  h2 {
+    font-size: clamp(2rem, 4vw, 3rem);
+  }
+}
+
+/* Desktop optimizations */
+@media (min-width: 1024px) {
+  /* Desktop-specific enhancements */
+  .desktop-padding {
+    padding: 2rem 3rem;
+  }
+  
+  /* Enhanced hover effects for desktop */
+  .hover-lift-desktop:hover {
+    transform: translateY(-8px) scale(1.02);
+  }
+}
+
+/* Ultra-wide screen optimizations */
+@media (min-width: 1536px) {
+  .container-ultra-wide {
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+}
+
+/* High DPI display optimizations */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  .high-dpi-optimized {
+    image-rendering: -webkit-optimize-contrast;
+    image-rendering: crisp-edges;
+  }
+}
+
+/* Landscape mobile optimizations */
+@media (max-width: 768px) and (orientation: landscape) {
+  .landscape-mobile {
+    min-height: 100vh;
+    padding: 1rem 0.5rem;
+  }
+  
+  h1 {
+    font-size: clamp(1.5rem, 6vw, 2.5rem);
+  }
+  
+  h2 {
+    font-size: clamp(1.25rem, 4vw, 2rem);
+  }
+}
+
+/* Print optimizations */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  
+  .print-optimized {
+    color: black !important;
+    background: white !important;
   }
 }
