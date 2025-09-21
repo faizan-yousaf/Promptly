@@ -156,12 +156,12 @@ export default function HowItWorksSection({ visibleElements }: HowItWorksSection
                     <div className="space-y-4">
                       {step.instructions.map((instruction, instructionIndex) => (
                         <div key={instructionIndex} className="flex items-start space-x-3 group">
-                          <div className={`w-6 h-6 ${colors.bg} ${colors.border} border rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 group-hover:scale-110 transition-transform duration-200`}>
+                          <div className={`w-6 h-6 ${colors.bg} ${colors.border} border rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 lg:group-hover:scale-110 transition-transform duration-200`}>
                             <span className={`${colors.text} text-xs font-bold`}>
                               {instructionIndex + 1}
                             </span>
                           </div>
-                          <p className="text-sm sm:text-base lg:text-base text-gray-300 group-hover:text-white transition-colors duration-200 leading-relaxed">
+                          <p className="text-sm sm:text-base lg:text-base text-gray-300 lg:group-hover:text-white transition-colors duration-200 leading-relaxed">
                             {instruction}
                           </p>
                         </div>
