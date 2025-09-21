@@ -108,7 +108,11 @@ const LightRays: React.FC<LightRaysProps> = ({
   }, []);
 
   useEffect(() => {
-    if (!isVisible || !containerRef.current) return;
+    // Always render on mobile, use intersection observer for desktop
+    const isMobile = window.innerWidth < 768;
+    const shouldRender = isMobile || isVisible;
+    
+    if (!shouldRender || !containerRef.current) return;
 
     if (cleanupFunctionRef.current) {
       cleanupFunctionRef.current();
