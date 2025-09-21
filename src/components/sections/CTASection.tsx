@@ -21,42 +21,47 @@ export default function CTASection({ visibleElements }: CTASectionProps) {
                   🚀 Get Started Today
                 </span>
               </div>
-              <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-4 sm:mb-6 text-white leading-tight">
+              <h2 className="text-xl sm:text-3xl md:text-4xl lg:text-5xl font-bold mb-4 sm:mb-6 text-white leading-tight">
                 Ready to Create
-                <span className="bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 bg-clip-text text-transparent block">Amazing Prompts?</span>
+                <span className="bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 bg-clip-text text-transparent block sm:inline sm:ml-2">Amazing Prompts?</span>
               </h2>
-              <p className="text-base sm:text-lg lg:text-xl text-gray-300 mb-6 sm:mb-8 leading-relaxed max-w-2xl mx-auto">
+              <p className="text-sm sm:text-lg lg:text-xl text-gray-300 mb-6 sm:mb-8 leading-relaxed max-w-2xl mx-auto">
                 Join thousands of professionals who trust Promptly for their AI prompt needs.
               </p>
               
-              {/* Stats */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 lg:gap-8 mb-6 sm:mb-8">
+              {/* Stats - Mobile Optimized */}
+              <div className="grid grid-cols-3 sm:grid-cols-3 gap-2 sm:gap-6 lg:gap-8 mb-6 sm:mb-8">
                 <div className="text-center">
-                  <div className="text-2xl sm:text-3xl lg:text-4xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent mb-2 sm:mb-3">30K+</div>
-                  <div className="text-gray-300 font-medium text-sm sm:text-base">Prompts Generated</div>
+                  <div className="text-lg sm:text-3xl lg:text-4xl font-bold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent mb-1 sm:mb-3">30K+</div>
+                  <div className="text-gray-300 font-medium text-xs sm:text-base">Prompts</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-2xl sm:text-3xl lg:text-4xl font-bold bg-gradient-to-r from-purple-400 to-pink-500 bg-clip-text text-transparent mb-2 sm:mb-3">1.2K+</div>
-                  <div className="text-gray-300 font-medium text-sm sm:text-base">Happy Users</div>
+                  <div className="text-lg sm:text-3xl lg:text-4xl font-bold bg-gradient-to-r from-purple-400 to-pink-500 bg-clip-text text-transparent mb-1 sm:mb-3">1.2K+</div>
+                  <div className="text-gray-300 font-medium text-xs sm:text-base">Users</div>
                 </div>
                 <div className="text-center">
-                  <div className="text-2xl sm:text-3xl lg:text-4xl font-bold bg-gradient-to-r from-green-400 to-cyan-500 bg-clip-text text-transparent mb-2 sm:mb-3">100%</div>
-                  <div className="text-gray-300 font-medium text-sm sm:text-base">Uptime</div>
+                  <div className="text-lg sm:text-3xl lg:text-4xl font-bold bg-gradient-to-r from-green-400 to-cyan-500 bg-clip-text text-transparent mb-1 sm:mb-3">100%</div>
+                  <div className="text-gray-300 font-medium text-xs sm:text-base">Uptime</div>
                 </div>
               </div>
               
+              {/* CTA Buttons - Mobile Optimized */}
               <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center">
                 <Link
                   href="/dashboard"
-                  className="group bg-electric-blue hover:bg-electric-blue/80 text-black px-6 sm:px-8 py-3 sm:py-4 rounded-full font-semibold text-base sm:text-lg transition-all duration-300 hover:glow hover:scale-105 relative overflow-hidden w-full sm:w-auto min-h-[44px] flex items-center justify-center"
+                  className="group bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-500 hover:to-blue-600 text-black px-6 sm:px-8 py-3 sm:py-4 rounded-xl sm:rounded-full font-semibold text-sm sm:text-lg transition-all duration-300 hover:scale-105 relative overflow-hidden w-full sm:w-auto min-h-[48px] flex items-center justify-center shadow-lg hover:shadow-xl"
                 >
-                  <span className="relative z-10">Start Free Today</span>
+                  <span className="relative z-10 flex items-center">
+                    <span className="mr-2">🚀</span>
+                    Start Free Today
+                  </span>
                   <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-700"></div>
                 </Link>
                 <Link
                   href="/pricing"
-                  className="group border border-gray-600 hover:border-electric-blue text-white px-6 sm:px-8 py-3 sm:py-4 rounded-full font-semibold text-base sm:text-lg transition-all duration-300 hover:bg-electric-blue/10 hover:scale-105 w-full sm:w-auto min-h-[44px] flex items-center justify-center"
+                  className="group border-2 border-gray-600 hover:border-cyan-400 text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl sm:rounded-full font-semibold text-sm sm:text-lg transition-all duration-300 hover:bg-cyan-400/10 hover:scale-105 w-full sm:w-auto min-h-[48px] flex items-center justify-center"
                 >
+                  <span className="mr-2">💰</span>
                   View Pricing
                 </Link>
               </div>
