@@ -40,19 +40,19 @@ export default function HeroSection({ mousePosition }: HeroSectionProps) {
         <LightRays
           raysOrigin="top-center"
           raysColor="#00ffff"
-          raysSpeed={isMobile ? 1.0 : 1.5}
-          lightSpread={isMobile ? 0.6 : 0.8}
-          rayLength={isMobile ? 0.8 : 1.2}
+          raysSpeed={isMobile ? 2.0 : 1.5}
+          lightSpread={isMobile ? 1.5 : 0.8}
+          rayLength={isMobile ? 2.5 : 1.2}
           followMouse={!isMobile}
           mouseInfluence={0}
-          noiseAmount={isMobile ? 0.05 : 0.1}
-          distortion={isMobile ? 0.02 : 0.05}
+          noiseAmount={isMobile ? 0.15 : 0.1}
+          distortion={isMobile ? 0.08 : 0.05}
           className="custom-rays"
         />
       </div>
       
       {/* Enhanced overlay for better text readability */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-black/20 to-black/40 z-5"></div>
+      <div className={`absolute inset-0 z-5 ${isMobile ? 'bg-gradient-to-b from-black/10 via-black/5 to-black/15' : 'bg-gradient-to-b from-black/20 via-black/10 to-black/30'}`}></div>
       
       {/* Main content container with improved responsive design */}
       <div className="relative z-20 text-center max-w-7xl mx-auto w-full">
