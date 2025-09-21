@@ -184,47 +184,37 @@ export default function HowItWorksSection({ visibleElements }: HowItWorksSection
 
                   {/* Visual Content */}
                   <div className={`${isEven ? 'lg:order-2' : 'lg:order-1'}`}>
-                    <div className="relative group">
-                      {/* Visual Container */}
-                      <div className="relative bg-gray-800/50 backdrop-blur-sm border border-gray-700/50 rounded-2xl p-4 sm:p-6 overflow-hidden">
-                        {/* Visual Placeholder */}
-                        <div className="aspect-video bg-gradient-to-br from-gray-800 to-gray-900 rounded-xl flex items-center justify-center relative overflow-hidden">
+                    <div className="relative w-full">
+                      {/* Minimalistic Visual Container */}
+                      <div className="relative bg-gray-900/30 border border-gray-800/50 rounded-xl p-6 sm:p-8 overflow-hidden w-full">
+                        {/* Clean Visual Placeholder */}
+                        <div className="aspect-video bg-gray-900/50 rounded-lg flex items-center justify-center relative w-full">
                           {step.visualType === 'screenshot' ? (
                             <div className="text-center">
-                              <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-cyan-400 to-purple-600 rounded-lg flex items-center justify-center">
-                                <span className="text-2xl">{step.icon}</span>
+                              <div className={`w-12 h-12 mx-auto mb-3 ${colors.bg} ${colors.border} border rounded-lg flex items-center justify-center`}>
+                                <span className={`${colors.text} text-lg`}>{step.icon}</span>
                               </div>
-                              <p className="text-gray-400 text-sm">Screenshot Preview</p>
-                              <p className="text-gray-500 text-xs mt-1">Step {step.id} Interface</p>
+                              <p className="text-gray-500 text-xs">Step {step.id}</p>
                             </div>
                           ) : step.visualType === 'video' ? (
                             <div className="text-center">
-                              <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-purple-400 to-pink-600 rounded-full flex items-center justify-center">
-                                <svg className="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                              <div className={`w-12 h-12 mx-auto mb-3 ${colors.bg} ${colors.border} border rounded-full flex items-center justify-center`}>
+                                <svg className={`w-4 h-4 ${colors.text}`} fill="currentColor" viewBox="0 0 24 24">
                                   <path d="M8 5v14l11-7z"/>
                                 </svg>
                               </div>
-                              <p className="text-gray-400 text-sm">Video Tutorial</p>
-                              <p className="text-gray-500 text-xs mt-1">Watch Step {step.id}</p>
+                              <p className="text-gray-500 text-xs">Step {step.id}</p>
                             </div>
                           ) : (
                             <div className="text-center">
-                              <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-green-400 to-blue-600 rounded-lg flex items-center justify-center">
-                                <span className="text-2xl">🚀</span>
+                              <div className={`w-12 h-12 mx-auto mb-3 ${colors.bg} ${colors.border} border rounded-lg flex items-center justify-center`}>
+                                <span className={`${colors.text} text-lg`}>🚀</span>
                               </div>
-                              <p className="text-gray-400 text-sm">Live Demo</p>
-                              <p className="text-gray-500 text-xs mt-1">Interactive Step {step.id}</p>
+                              <p className="text-gray-500 text-xs">Step {step.id}</p>
                             </div>
                           )}
                         </div>
-
-                        {/* Glow Effect */}
-                        <div className={`absolute inset-0 bg-gradient-to-r ${colors.gradient} opacity-0 group-hover:opacity-10 rounded-2xl transition-opacity duration-300`}></div>
                       </div>
-
-                      {/* Floating Elements */}
-                      <div className="absolute -top-2 -right-2 w-4 h-4 bg-cyan-400 rounded-full animate-pulse"></div>
-                      <div className="absolute -bottom-2 -left-2 w-3 h-3 bg-purple-400 rounded-full animate-pulse delay-1000"></div>
                     </div>
                   </div>
                 </div>
