@@ -145,11 +145,11 @@ export default function HowItWorksSection({ visibleElements }: HowItWorksSection
                   <div className={`space-y-6 ${isEven ? 'lg:order-1' : 'lg:order-2'}`}>
                     <div>
                       <h3 className="text-xl sm:text-2xl lg:text-4xl font-bold text-white mb-4 leading-tight">
-                        {step.title}
-                      </h3>
+                  {step.title}
+                </h3>
                       <p className="text-sm sm:text-base lg:text-xl text-gray-300 leading-relaxed">
-                        {step.description}
-                      </p>
+                  {step.description}
+                </p>
                     </div>
 
                     {/* Step Instructions */}
