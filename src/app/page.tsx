@@ -9,6 +9,7 @@ import ScrollFloat from '@/components/ScrollFloat';
 import ScrollReveal from '@/components/ScrollReveal';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
+import { SpotlightPreview } from '@/components/SpotlightPreview';
 import '@/components/GlassSurface.css';
 
 // Lazy load components for better performance
@@ -140,20 +141,10 @@ export default function Home() {
           </Suspense>
         </ScrollReveal>
 
-        {/* Scroll Float Effect */}
+        {/* Spotlight Effect Section */}
         <ScrollReveal delay={0.6} y={150}>
-          <div className="min-h-screen flex items-center justify-center" style={{backgroundColor: '#000000'}}>
-            <ScrollFloat
-               animationDuration={1}
-               ease="back.inOut(2)"
-               scrollStart="center bottom+=50%"
-               scrollEnd="bottom bottom-=40%"
-               stagger={0.03}
-               containerClassName="text-center"
-               textClassName="font-black text-white"
-             >
-              Try Promptly now!
-             </ScrollFloat>
+          <div className="relative" style={{backgroundColor: '#000000'}}>
+            <SpotlightPreview />
           </div>
         </ScrollReveal>
 
