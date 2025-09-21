@@ -111,10 +111,10 @@ export default function HowItWorksSection({ visibleElements }: HowItWorksSection
               📚 Tutorial Guide
             </span>
           </div>
-          <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 sm:mb-6 bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 bg-clip-text text-transparent leading-tight">
+          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-6xl font-bold mb-4 sm:mb-6 bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 bg-clip-text text-transparent leading-tight">
             How to Use Promptly
           </h2>
-          <p className="text-lg sm:text-xl lg:text-2xl text-gray-300 max-w-4xl mx-auto leading-relaxed">
+          <p className="text-base sm:text-lg lg:text-2xl text-gray-300 max-w-4xl mx-auto leading-relaxed">
             Follow our step-by-step tutorial to master AI prompt generation
           </p>
         </div>
@@ -144,12 +144,12 @@ export default function HowItWorksSection({ visibleElements }: HowItWorksSection
                   {/* Instructions */}
                   <div className={`space-y-6 ${isEven ? 'lg:order-1' : 'lg:order-2'}`}>
                     <div>
-                      <h3 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-4 leading-tight">
-                  {step.title}
-                </h3>
-                      <p className="text-lg sm:text-xl text-gray-300 leading-relaxed">
-                  {step.description}
-                </p>
+                      <h3 className="text-xl sm:text-2xl lg:text-4xl font-bold text-white mb-4 leading-tight">
+                        {step.title}
+                      </h3>
+                      <p className="text-base sm:text-lg lg:text-xl text-gray-300 leading-relaxed">
+                        {step.description}
+                      </p>
                     </div>
 
                     {/* Step Instructions */}
@@ -172,10 +172,10 @@ export default function HowItWorksSection({ visibleElements }: HowItWorksSection
                     <div className="pt-4">
                       <button 
                         onClick={() => setActiveStep(index)}
-                        className={`inline-flex items-center px-6 py-3 bg-gradient-to-r ${colors.gradient} text-white font-semibold rounded-lg hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl`}
+                        className={`inline-flex items-center px-4 py-2 sm:px-5 sm:py-2.5 lg:px-6 lg:py-3 bg-gradient-to-r ${colors.gradient} text-white font-semibold rounded-lg hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl text-sm sm:text-base lg:text-base`}
                       >
                         <span className="mr-2">Try This Step</span>
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5 lg:w-4 lg:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                         </svg>
                       </button>
