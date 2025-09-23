@@ -44,7 +44,7 @@ export default function About() {
         .marquee {
           display: inline-flex;
           width: max-content;
-          animation: marqueeScroll 18s linear infinite;
+          animation: marqueeScroll 25s linear infinite;
           will-change: transform;
         }
       `}</style>
@@ -368,7 +368,7 @@ export default function About() {
                 </div>
 
                 {/* Social Links */}
-                <div className="flex space-x-4">
+                <div className="flex space-x-2 sm:space-x-4">
                   <a href="https://github.com/faizan-yousaf" target="_blank" rel="noopener noreferrer" className="w-12 h-12 bg-white/5 hover:bg-white/10 rounded-xl flex items-center justify-center text-white/60 hover:text-white transition-all duration-200 hover:scale-110">
                     <Github className="w-6 h-6" />
                   </a>
@@ -432,9 +432,9 @@ export default function About() {
             Let's Connect
           </h2>
           <p className="text-white/70 mb-8 max-w-2xl mx-auto">
-            Have questions, suggestions, or just want to say hello? We'd love to hear from you.
+            Have questions, suggestions, or just want to say hello? I'd love to hear from you.
           </p>
-          <div className="flex justify-center space-x-6">
+          <div className="flex justify-center space-x-3 sm:space-x-6">
             {socialLinks.map((social) => (
               <a
                 key={social.name}
