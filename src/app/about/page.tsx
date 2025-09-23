@@ -96,11 +96,85 @@ export default function About() {
       </section>
 
 
-      {/* Main Content */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8">
+      {/* Mobile-only compact tabs (no outer section) */}
+      <div className="block sm:hidden px-2 py-4">
+        <div className="flex flex-nowrap overflow-x-auto whitespace-nowrap justify-center gap-1">
+          {[
+            { id: 'story', label: 'Our Story' },
+            { id: 'mission', label: 'Mission' },
+            { id: 'team', label: 'Developer' },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              onClick={() => setActiveTab(tab.id)}
+              className={`px-3 py-1.5 rounded-full font-medium transition-all duration-200 ${
+                activeTab === tab.id
+                  ? 'bg-gradient-to-r from-cyan-400 to-blue-500 text-black'
+                  : 'text-white/70 hover:text-white hover:bg-white/10'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+        {/* Mobile-only tab content */}
+        <div className="mt-4 px-1">
+          {activeTab === 'story' && (
+            <div className="space-y-4">
+              <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-4 border border-white/10">
+                <h3 className="text-xl font-bold mb-4 bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+                  The Beginning
+                </h3>
+                <p className="text-white/80 text-sm leading-relaxed mb-4">
+                  Promptly was built on a simple insight: AI is advancing rapidly, but most people still struggle to communicate with it effectively. The gap between human intent and AI output needed a solution.
+                </p>
+                <p className="text-white/80 text-sm leading-relaxed mb-4">
+                  In August 2025, I began working on this project as a solo developer with a clear goal to make AI more useful and accessible for everyone. The idea was to create a platform that enhances prompts so users can achieve the best possible results.
+                </p>
+                <p className="text-white/80 text-sm leading-relaxed mb-4">
+                  What started as a personal initiative has grown into a global product that supports people from students to professionals, helping them unlock the full potential of AI.
+                </p>
+                <p className="text-white/80 text-sm leading-relaxed">
+                  Looking ahead, Promptly aims to become the go-to platform for prompt engineering, driving innovation in how people interact with AI and setting new standards for efficiency and creativity worldwide.
+                </p>
+              </div>
+            </div>
+          )}
+
+          {activeTab === 'mission' && (
+            <div className="space-y-4">
+              <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-4 border border-white/10">
+                <h3 className="text-xl font-bold mb-4 bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
+                  Our Mission
+                </h3>
+                <p className="text-white/80 text-sm leading-relaxed mb-4">
+                  To democratize AI by making it accessible, understandable, and effective for everyone. We believe that AI should enhance human creativity, not replace it.
+                </p>
+                <div className="grid grid-cols-1 gap-4 mt-4">
+                  <div className="bg-white/5 rounded-xl p-4">
+                    <h4 className="text-base font-semibold mb-2 text-cyan-400">Accessibility</h4>
+                    <p className="text-white/70 text-sm">
+                      Making AI tools available to everyone, regardless of technical background.
+                    </p>
+                  </div>
+                  <div className="bg-white/5 rounded-xl p-4">
+                    <h4 className="text-base font-semibold mb-2 text-blue-400">Innovation</h4>
+                    <p className="text-white/70 text-sm">
+                      Continuously pushing the boundaries of what's possible with AI.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Main Content (hidden on mobile) */}
+      <section className="hidden sm:block py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
           {/* Tabs */}
-          <div className="flex flex-wrap justify-center mb-12">
+          <div className="flex flex-nowrap overflow-x-auto whitespace-nowrap justify-start sm:justify-center sm:flex-wrap mb-12 -mx-4 px-4">
             {[
               { id: 'story', label: 'Our Story' },
               { id: 'mission', label: 'Mission' },
