@@ -90,10 +90,10 @@ export default function About() {
           {/* Stats Preview */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
             {[
-              { label: 'Active Users', value: '10K+', icon: '👥' },
-              { label: 'Prompts Generated', value: '1M+', icon: '⚡' },
+              { label: 'Active Users', value: '1.2K+', icon: '👥' },
+              { label: 'Prompts Generated', value: '30K+', icon: '⚡' },
               { label: 'Languages', value: '25+', icon: '🌍' },
-              { label: 'Uptime', value: '99.9%', icon: '🚀' },
+              { label: 'Uptime', value: '100%', icon: '🚀' },
             ].map((stat, index) => (
               <div key={index} className="text-center group">
                 <div className="text-3xl mb-2 group-hover:scale-110 transition-transform duration-300">
@@ -109,7 +109,7 @@ export default function About() {
 
 
       {/* Mobile-only compact tabs (no outer section) */}
-      <div className="block sm:hidden px-2 py-4">
+      <div className="block sm:hidden mt-6 px-2 py-4">
         <div className="flex flex-nowrap overflow-x-auto whitespace-nowrap justify-center gap-1">
           {[
             { id: 'story', label: 'Our Story' },
@@ -130,7 +130,7 @@ export default function About() {
           ))}
         </div>
         {/* Mobile-only tab content */}
-        <div className="mt-4 px-1">
+        <div className="mt-6 px-1">
           {activeTab === 'story' && (
             <div className="space-y-4">
               <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-4 border border-white/10">
