@@ -170,11 +170,11 @@ export default function About() {
 
           {activeTab === 'team' && (
             <div className="space-y-4">
-              <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-4 border border-white/10 text-center">
-                <div className="w-40 h-52 mx-auto overflow-hidden rounded-2xl mb-4">
+              <div className="bg-white/5 backdrop-blur-sm rounded-3xl p-6 border border-white/10 text-center">
+                <div className="w-64 h-80 mx-auto overflow-hidden rounded-2xl mb-5">
                   <img
                     loading="lazy"
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover scale-105"
                     alt="Muhammad Faizan - AI/ML Engineer"
                     src="/me.jpeg"
                     onError={(e) => {
@@ -183,9 +183,9 @@ export default function About() {
                     }}
                   />
                 </div>
-                <h4 className="text-2xl font-bold text-white mb-1">Muhammad Faizan</h4>
-                <p className="text-cyan-400 font-semibold mb-3">AI/ML Engineer</p>
-                <p className="text-white/80 text-sm leading-relaxed">
+                <h4 className="text-3xl font-bold text-white mb-2">Muhammad Faizan</h4>
+                <p className="text-cyan-400 font-semibold mb-4">AI/ML Engineer</p>
+                <p className="text-white/80 text-base leading-relaxed">
                   Passionate about building intelligent solutions that bridge the gap between human creativity and AI capabilities.
                 </p>
               </div>
