@@ -36,6 +36,17 @@ export default function About() {
 
   return (
     <div className="min-h-screen bg-black text-white">
+      <style jsx>{`
+        @keyframes marqueeScroll {
+          0% { transform: translateX(0); }
+          100% { transform: translateX(-50%); }
+        }
+        .marquee {
+          display: flex;
+          width: 200%;
+          animation: marqueeScroll 20s linear infinite;
+        }
+      `}</style>
       <Navigation currentPage="about" />
       
       {/* Hero Section */}
@@ -188,6 +199,23 @@ export default function About() {
                 <p className="text-white/80 text-base leading-relaxed">
                   Passionate about building intelligent solutions that bridge the gap between human creativity and AI capabilities.
                 </p>
+              </div>
+
+              {/* Mobile-only marquee of core technologies */}
+              <h5 className="text-xl font-semibold text-white mb-4">Core Technologies</h5>
+              <div className="block sm:hidden overflow-hidden -mx-2">
+                <div className="marquee items-center gap-2 px-2 py-2">
+                  {['Python', 'Machine Learning', 'Deep Learning', 'NLP', 'React', 'Next.js', 'TypeScript', 'Node.js', 'MongoDB', 'AWS']
+                    .concat(['Python', 'Machine Learning', 'Deep Learning', 'NLP', 'React', 'Next.js', 'TypeScript', 'Node.js', 'MongoDB', 'AWS'])
+                    .map((skill, idx) => (
+                      <span
+                        key={`marquee-skill-${idx}`}
+                        className="px-3 py-1.5 bg-white/5 text-cyan-300 text-sm rounded-full border border-white/10 whitespace-nowrap"
+                      >
+                        {skill}
+                      </span>
+                  ))}
+                </div>
               </div>
             </div>
           )}
