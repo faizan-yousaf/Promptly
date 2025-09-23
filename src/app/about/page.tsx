@@ -71,7 +71,7 @@ export default function About() {
             </h1>
             
             {/* Subtitle */}
-            <p className="text-xl md:text-2xl text-white/80 max-w-4xl mx-auto leading-relaxed mb-12">
+            <p className="text-lg md:text-xl text-white/80 max-w-4xl mx-auto leading-relaxed mb-12">
               Empowering creators, developers, and businesses with intelligent AI prompt engineering that transforms ideas into extraordinary results.
             </p>
             
