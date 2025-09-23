@@ -104,7 +104,6 @@ export default function About() {
               { id: 'story', label: 'Our Story' },
               { id: 'mission', label: 'Mission' },
               { id: 'team', label: 'Developer' },
-              { id: 'values', label: 'Values' },
             ].map((tab) => (
               <button
                 key={tab.id}
@@ -129,17 +128,16 @@ export default function About() {
                     The Beginning
                   </h3>
                   <p className="text-white/80 leading-relaxed mb-6">
-                    Promptly was born from a simple observation: while AI models were becoming increasingly powerful, 
-                    users were struggling to communicate effectively with them. The gap between human intent and AI 
-                    understanding was widening, not narrowing.
+                    Promptly was built on a simple insight: AI is advancing rapidly, but most people still struggle to communicate with it effectively. The gap between human intent and AI output needed a solution.
                   </p>
                   <p className="text-white/80 leading-relaxed mb-6">
-                    In 2023, our team of AI researchers and developers came together with a shared vision: to create 
-                    a platform that would bridge this gap, making AI more accessible and effective for everyone.
+                    In August 2025, I began working on this project as a solo developer with a clear goal to make AI more useful and accessible for everyone. The idea was to create a platform that enhances prompts so users can achieve the best possible results.
+                  </p>
+                  <p className="text-white/80 leading-relaxed mb-6">
+                    What started as a personal initiative has grown into a global product that supports people from students to professionals, helping them unlock the full potential of AI.
                   </p>
                   <p className="text-white/80 leading-relaxed">
-                    What started as a weekend project quickly evolved into a comprehensive solution that now serves 
-                    thousands of users worldwide, from students to enterprise teams.
+                    Looking ahead, Promptly aims to become the go-to platform for prompt engineering, driving innovation in how people interact with AI and setting new standards for efficiency and creativity worldwide.
                   </p>
                 </div>
               </div>
@@ -186,28 +184,6 @@ export default function About() {
               </div>
             )}
 
-            {activeTab === 'values' && (
-              <div className="space-y-8">
-                <div className="bg-white/5 backdrop-blur-sm rounded-3xl p-8 border border-white/10">
-                  <h3 className="text-2xl font-bold mb-6 bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
-                    Our Values
-                  </h3>
-                  <div className="grid md:grid-cols-2 gap-6">
-                    {[
-                      { title: 'User-First', desc: 'Every decision we make starts with our users' },
-                      { title: 'Transparency', desc: 'Open and honest about our technology and processes' },
-                      { title: 'Innovation', desc: 'Constantly exploring new ways to solve problems' },
-                      { title: 'Community', desc: 'Building together with our global user base' },
-                    ].map((value, index) => (
-                      <div key={index} className="bg-white/5 rounded-2xl p-6">
-                        <h4 className="text-lg font-semibold mb-3 text-cyan-400">{value.title}</h4>
-                        <p className="text-white/70 text-sm">{value.desc}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            )}
           </div>
         </div>
       </section>
