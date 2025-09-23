@@ -203,7 +203,7 @@ export default function About() {
               </div>
 
               {/* Mobile-only marquee of core technologies */}
-              <h5 className="text-xl font-semibold text-white mb-4">Core Technologies</h5>
+              <h5 className="mt-8 text-xl font-semibold text-white mb-6">Core Technologies</h5>
               <div className="block sm:hidden overflow-hidden -mx-2">
                 <div className="relative w-full">
                   <div className="marquee items-center gap-2 px-2 py-2 whitespace-nowrap">
@@ -357,7 +357,7 @@ export default function About() {
 
                 {/* Skills */}
                 <div>
-                  <h5 className="text-xl font-semibold text-white mb-4">Core Technologies</h5>
+                  <h5 className="mt-6 md:mt-8 lg:mt-0 text-xl font-semibold text-white mb-4">Core Technologies</h5>
                   <div className="flex flex-wrap gap-2">
                     {['Python', 'Machine Learning', 'Deep Learning', 'NLP', 'React', 'Next.js', 'TypeScript', 'Node.js', 'MongoDB', 'AWS'].map((skill, index) => (
                       <span key={index} className="px-3 py-1 bg-white/5 text-cyan-300 text-sm rounded-full border border-white/10 hover:border-cyan-400/50 transition-colors">
