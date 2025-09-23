@@ -5,6 +5,7 @@ import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
 import DeveloperProfile from '@/components/DeveloperProfile';
 import { Github, Twitter, Linkedin, Mail, Globe, Code, Zap, Users } from 'lucide-react';
+import { CometCard } from '@/components/ui/comet-card';
 
 export default function About() {
   const [activeTab, setActiveTab] = useState('story');
@@ -172,22 +173,129 @@ export default function About() {
             )}
 
             {activeTab === 'team' && (
-              <div className="space-y-8">
-                <div className="bg-white/5 backdrop-blur-sm rounded-3xl p-8 border border-white/10">
-                  <h3 className="text-2xl font-bold mb-6 bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
-                    Meet the Developer
-                  </h3>
-                  <div className="max-w-2xl mx-auto">
-                    <DeveloperProfile />
-                  </div>
-                </div>
-              </div>
+              <div></div>
             )}
 
           </div>
         </div>
       </section>
 
+      {/* Developer Section - Separate Section */}
+      {activeTab === 'team' && (
+        <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-r from-white/5 to-white/0">
+          <div className="max-w-7xl mx-auto">
+            {/* Hero Section */}
+            <div className="text-center mb-16">
+              <h2 className="text-5xl font-bold mb-6 bg-gradient-to-r from-cyan-400 via-blue-400 to-cyan-400 bg-clip-text text-transparent">
+                Meet the Developer
+              </h2>
+              <p className="text-xl text-white/70 max-w-2xl mx-auto">
+                The creative mind behind Promptly's innovative AI solutions
+              </p>
+            </div>
+
+            {/* Main Content - Extreme Left and Right Layout */}
+            <div className="flex justify-between items-start gap-16">
+              {/* Extreme Left - Developer Info */}
+              <div className="flex-1 max-w-2xl space-y-8">
+                {/* Developer Text */}
+                <div className="mb-8">
+                  <h4 className="text-4xl font-bold text-white mb-3">Muhammad Faizan</h4>
+                  <p className="text-2xl text-cyan-400 font-semibold mb-6">AI/ML Engineer</p>
+                  <p className="text-lg text-white/80 leading-relaxed">
+                    Passionate about building intelligent solutions that bridge the gap between human creativity and AI capabilities. Specializing in machine learning, natural language processing, and creating user-friendly AI interfaces.
+                  </p>
+                </div>
+
+                {/* Stats Grid */}
+                <div className="grid grid-cols-2 gap-4">
+                  <div className="bg-gradient-to-br from-cyan-400/10 to-blue-500/10 rounded-xl p-6 border border-cyan-400/20">
+                    <div className="text-3xl font-bold text-cyan-400 mb-2">5+</div>
+                    <div className="text-white/70 text-sm">Years Experience</div>
+                  </div>
+                  <div className="bg-gradient-to-br from-blue-400/10 to-cyan-400/10 rounded-xl p-6 border border-blue-400/20">
+                    <div className="text-3xl font-bold text-blue-400 mb-2">50+</div>
+                    <div className="text-white/70 text-sm">Projects Built</div>
+                  </div>
+                  <div className="bg-gradient-to-br from-green-400/10 to-cyan-400/10 rounded-xl p-6 border border-green-400/20">
+                    <div className="text-3xl font-bold text-green-400 mb-2">10K+</div>
+                    <div className="text-white/70 text-sm">Users Impacted</div>
+                  </div>
+                  <div className="bg-gradient-to-br from-purple-400/10 to-blue-400/10 rounded-xl p-6 border border-purple-400/20">
+                    <div className="text-3xl font-bold text-purple-400 mb-2">25+</div>
+                    <div className="text-white/70 text-sm">Technologies</div>
+                  </div>
+                </div>
+
+                {/* Skills */}
+                <div>
+                  <h5 className="text-xl font-semibold text-white mb-4">Core Technologies</h5>
+                  <div className="flex flex-wrap gap-2">
+                    {['Python', 'Machine Learning', 'Deep Learning', 'NLP', 'React', 'Next.js', 'TypeScript', 'Node.js', 'MongoDB', 'AWS'].map((skill, index) => (
+                      <span key={index} className="px-3 py-1 bg-white/5 text-cyan-300 text-sm rounded-full border border-white/10 hover:border-cyan-400/50 transition-colors">
+                        {skill}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Social Links */}
+                <div className="flex space-x-4">
+                  <a href="https://github.com/faizan-yousaf" target="_blank" rel="noopener noreferrer" className="w-12 h-12 bg-white/5 hover:bg-white/10 rounded-xl flex items-center justify-center text-white/60 hover:text-white transition-all duration-200 hover:scale-110">
+                    <Github className="w-6 h-6" />
+                  </a>
+                  <a href="https://x.com/faizany26996790" target="_blank" rel="noopener noreferrer" className="w-12 h-12 bg-white/5 hover:bg-white/10 rounded-xl flex items-center justify-center text-white/60 hover:text-blue-400 transition-all duration-200 hover:scale-110">
+                    <Twitter className="w-6 h-6" />
+                  </a>
+                  <a href="https://www.linkedin.com/in/mrfaizanyousaf" target="_blank" rel="noopener noreferrer" className="w-12 h-12 bg-white/5 hover:bg-white/10 rounded-xl flex items-center justify-center text-white/60 hover:text-blue-600 transition-all duration-200 hover:scale-110">
+                    <Linkedin className="w-6 h-6" />
+                  </a>
+                  <a href="mailto:faizanyousaf815@gmail.com" className="w-12 h-12 bg-white/5 hover:bg-white/10 rounded-xl flex items-center justify-center text-white/60 hover:text-red-400 transition-all duration-200 hover:scale-110">
+                    <Mail className="w-6 h-6" />
+                  </a>
+                </div>
+              </div>
+
+              {/* Extreme Right - Comet Card */}
+              <div className="flex-shrink-0 -mt-24">
+                <CometCard>
+                  <button
+                    type="button"
+                    className="group my-10 flex w-96 cursor-pointer flex-col items-stretch rounded-[16px] border-0 bg-[#1F2121] p-2 md:my-20 md:p-4 transition-all duration-300"
+                    aria-label="Muhammad Faizan - AI/ML Engineer"
+                    style={{
+                      transformStyle: "preserve-3d",
+                      transform: "none",
+                      opacity: 1,
+                    }}
+                  >
+                    <div className="mx-2 flex-1">
+                      <div className="relative mt-2 aspect-[4/5] w-full overflow-hidden">
+                        <img
+                          loading="lazy"
+                          className="absolute inset-0 h-full w-full rounded-[16px] object-cover scale-110"
+                          alt="Muhammad Faizan - AI/ML Engineer"
+                          src="/me.jpeg"
+                          onError={(e) => {
+                            const target = e.target as HTMLImageElement;
+                            console.log('Image failed to load:', target.src);
+                            target.src = 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=500&fit=crop&crop=face';
+                          }}
+                        />
+                      </div>
+                    </div>
+                    <div className="mt-2 flex flex-shrink-0 items-center justify-center p-4 font-mono text-white rounded-b-[16px]">
+                      <div className="text-center">
+                        <div className="text-lg font-semibold text-cyan-400">AI/ML Engineer</div>
+                      </div>
+                    </div>
+                  </button>
+                </CometCard>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Contact Section */}
       <section className="py-20 px-4 sm:px-6 lg:px-8">
