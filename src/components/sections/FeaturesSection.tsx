@@ -41,19 +41,19 @@ export function FeaturesSection() {
     },
   ];
   return (
-    <div className="relative z-20 py-10 lg:py-40 max-w-7xl mx-auto">
+    <div className="relative z-20 py-8 lg:py-32 max-w-7xl mx-auto">
       <div className="px-8">
-        <h4 className="text-3xl lg:text-5xl lg:leading-tight max-w-5xl mx-auto text-center tracking-tight font-medium text-white">
+        <h4 className="text-2xl lg:text-4xl lg:leading-tight max-w-5xl mx-auto text-center tracking-tight font-medium text-white">
           Packed with powerful features
         </h4>
 
-        <p className="text-sm lg:text-base  max-w-2xl  my-4 mx-auto text-neutral-400 text-center font-normal">
+        <p className="text-xs lg:text-sm  max-w-2xl  my-3 mx-auto text-neutral-400 text-center font-normal">
           From AI-powered prompt generation to multi-language support, Promptly has everything you need to create professional prompts effortlessly.
         </p>
       </div>
 
       <div className="relative ">
-        <div className="grid grid-cols-1 lg:grid-cols-6 mt-12 xl:border rounded-md dark:border-neutral-800">
+        <div className="grid grid-cols-1 lg:grid-cols-6 mt-10 xl:border rounded-md dark:border-neutral-800">
           {features.map((feature) => (
             <FeatureCard key={feature.title} className={feature.className}>
               <FeatureTitle>{feature.title}</FeatureTitle>
@@ -75,7 +75,7 @@ const FeatureCard = ({
   className?: string;
 }) => {
   return (
-    <div className={cn(`p-4 sm:p-8 relative overflow-hidden`, className)}>
+    <div className={cn(`p-3 sm:p-6 relative overflow-hidden`, className)}>
       {children}
     </div>
   );
@@ -83,7 +83,7 @@ const FeatureCard = ({
 
 const FeatureTitle = ({ children }: { children?: React.ReactNode }) => {
   return (
-    <p className=" max-w-5xl mx-auto text-left tracking-tight text-white text-xl md:text-2xl md:leading-snug">
+    <p className=" max-w-5xl mx-auto text-left tracking-tight text-white text-lg md:text-xl md:leading-snug">
       {children}
     </p>
   );
@@ -93,9 +93,9 @@ const FeatureDescription = ({ children }: { children?: React.ReactNode }) => {
   return (
     <p
       className={cn(
-        "text-sm md:text-base  max-w-4xl text-left mx-auto",
+        "text-xs md:text-sm  max-w-4xl text-left mx-auto",
         "text-neutral-400 text-center font-normal",
-        "text-left max-w-md mx-0 md:text-sm my-2"
+        "text-left max-w-md mx-0 md:text-xs my-2"
       )}
     >
       {children}
@@ -105,13 +105,13 @@ const FeatureDescription = ({ children }: { children?: React.ReactNode }) => {
 
 export const SkeletonOne = () => {
   return (
-    <div className="relative flex py-8 px-2 gap-10 h-full">
+    <div className="relative flex py-6 px-2 gap-8 h-full">
       <div className="w-full  p-5  mx-auto bg-gradient-to-br from-cyan-500/10 to-blue-500/10 backdrop-blur-sm shadow-2xl group h-full rounded-lg border border-cyan-400/20">
         <div className="flex flex-1 w-full h-full flex-col space-y-2  ">
           <div className="flex items-center justify-center h-full">
             <div className="text-center">
-              <IconBrain className="h-20 w-20 text-cyan-400 mx-auto mb-4" />
-              <div className="text-sm text-cyan-300 font-medium">AI-Powered</div>
+              <IconBrain className="h-16 w-16 text-cyan-400 mx-auto mb-3" />
+              <div className="text-xs text-cyan-300 font-medium">AI-Powered</div>
             </div>
           </div>
         </div>
@@ -132,9 +132,9 @@ export const SkeletonThree = () => {
     >
       <div className="w-full  mx-auto bg-transparent dark:bg-transparent group h-full">
         <div className="flex flex-1 w-full h-full flex-col space-y-2  relative">
-          <IconBrandYoutubeFilled className="h-20 w-20 absolute z-10 inset-0 text-red-500 m-auto " />
+          <IconBrandYoutubeFilled className="h-16 w-16 absolute z-10 inset-0 text-red-500 m-auto " />
           <div className="h-full w-full aspect-square bg-gradient-to-br from-cyan-500/20 to-blue-500/20 rounded-sm blur-none group-hover/image:blur-md transition-all duration-200 flex items-center justify-center">
-            <IconWand className="h-16 w-16 text-cyan-400" />
+            <IconWand className="h-12 w-12 text-cyan-400" />
           </div>
         </div>
       </div>
@@ -162,7 +162,7 @@ export const SkeletonTwo = () => {
   return (
     <div className="relative flex flex-col items-center justify-center h-full overflow-visible">
       {/* Infinite scrolling flags - full width */}
-      <div className="relative w-full overflow-hidden py-8">
+      <div className="relative w-full overflow-hidden py-6">
         <motion.div
           className="flex gap-4 whitespace-nowrap"
           animate={{
@@ -222,18 +222,18 @@ export const SkeletonTwo = () => {
         </motion.div>
       </div>
       
-      <div className="text-center mt-4">
-        <div className="text-2xl font-bold text-cyan-400 mb-1">10+ Languages</div>
-        <div className="text-sm text-neutral-400">Supported Worldwide</div>
-      </div>
+        <div className="text-center mt-3">
+          <div className="text-xl font-bold text-cyan-400 mb-1">10+ Languages</div>
+          <div className="text-xs text-neutral-400">Supported Worldwide</div>
+        </div>
     </div>
   );
 };
 
 export const SkeletonFour = () => {
   return (
-    <div className="h-60 md:h-60  flex flex-col items-center relative bg-transparent dark:bg-transparent mt-10">
-      <Globe className="absolute -right-10 md:-right-10 -bottom-80 md:-bottom-72" />
+    <div className="h-48 md:h-48  flex flex-col items-center relative bg-transparent dark:bg-transparent mt-8">
+      <Globe className="absolute -right-8 md:-right-8 -bottom-64 md:-bottom-58" />
     </div>
   );
 };
@@ -248,8 +248,8 @@ export const Globe = ({ className }: { className?: string }) => {
 
     const globe = createGlobe(canvasRef.current, {
       devicePixelRatio: 2,
-      width: 600 * 2,
-      height: 600 * 2,
+      width: 480 * 2,
+      height: 480 * 2,
       phi: 0,
       theta: 0,
       dark: 1,
@@ -280,7 +280,7 @@ export const Globe = ({ className }: { className?: string }) => {
   return (
     <canvas
       ref={canvasRef}
-      style={{ width: 600, height: 600, maxWidth: "100%", aspectRatio: 1 }}
+      style={{ width: 480, height: 480, maxWidth: "100%", aspectRatio: 1 }}
       className={className}
     />
   );
