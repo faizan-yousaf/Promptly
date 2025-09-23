@@ -56,32 +56,32 @@ export default function HeroSection({ mousePosition }: HeroSectionProps) {
       
       {/* Main content container with improved responsive design */}
       <div className="relative z-20 text-center max-w-7xl mx-auto w-full">
-        <div className="mb-6 sm:mb-8 md:mb-10 lg:mb-12">
+        <div className="mb-5 sm:mb-6 md:mb-8 lg:mb-10">
           {/* Main heading with fluid typography */}
-          <h1 className="text-3xl xs:text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl font-extrabold text-white mb-3 sm:mb-4 md:mb-6 tracking-tight leading-tight">
+          <h1 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-extrabold text-white mb-2 sm:mb-3 md:mb-5 tracking-tight leading-tight">
             <span className="text-white bg-gradient-to-r from-white via-cyan-100 to-cyan-200 bg-clip-text text-transparent">
               Promptly
             </span>
           </h1>
           
           {/* Subheading with responsive sizing */}
-          <h2 className="text-base sm:text-lg md:text-xl lg:text-2xl xl:text-3xl font-medium text-gray-200 mb-4 sm:mb-6 md:mb-8 tracking-wide leading-relaxed">
+          <h2 className="text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl font-medium text-gray-200 mb-3 sm:mb-5 md:mb-6 tracking-wide leading-relaxed">
             AI-Powered Prompt Generator
           </h2>
           
           {/* Description with improved mobile readability */}
-          <p className="text-sm sm:text-base md:text-lg lg:text-xl text-gray-300 max-w-xs sm:max-w-md md:max-w-lg lg:max-w-2xl xl:max-w-3xl mx-auto leading-relaxed sm:leading-loose px-2 sm:px-0">
+          <p className="text-xs sm:text-sm md:text-base lg:text-lg text-gray-300 max-w-xs sm:max-w-md md:max-w-lg lg:max-w-2xl xl:max-w-3xl mx-auto leading-relaxed sm:leading-loose px-2 sm:px-0">
             Transform your ideas into professional prompts with advanced AI technology
           </p>
         </div>
         
         {/* CTA Button with responsive sizing */}
-        <div className="mt-6 sm:mt-8 md:mt-10 lg:mt-12">
+        <div className="mt-5 sm:mt-6 md:mt-8 lg:mt-10">
           {isLoaded && isSignedIn ? (
             <Link href="/chat" target="_blank">
               <StarBorder
                 as="div"
-                className="cursor-pointer inline-block text-[5px] sm:text-[6px] md:text-[7px] lg:text-[8px] px-1 sm:px-1 md:px-1.5 py-0.5 sm:py-0.5 md:py-0.5 transition-all duration-300 hover:scale-105 active:scale-95"
+                className="cursor-pointer inline-block text-[4px] sm:text-[5px] md:text-[6px] lg:text-[7px] px-1 sm:px-1 md:px-1.5 py-0.5 sm:py-0.5 md:py-0.5 transition-all duration-300 hover:scale-105 active:scale-95"
                 color="cyan"
                 speed="5s"
               >
@@ -92,7 +92,7 @@ export default function HeroSection({ mousePosition }: HeroSectionProps) {
             <Link href="/sign-up">
               <StarBorder
                 as="div"
-                className="cursor-pointer inline-block text-[5px] sm:text-[6px] md:text-[7px] lg:text-[8px] px-1 sm:px-1 md:px-1.5 py-0.5 sm:py-0.5 md:py-0.5 transition-all duration-300 hover:scale-105 active:scale-95"
+                className="cursor-pointer inline-block text-[4px] sm:text-[5px] md:text-[6px] lg:text-[7px] px-1 sm:px-1 md:px-1.5 py-0.5 sm:py-0.5 md:py-0.5 transition-all duration-300 hover:scale-105 active:scale-95"
                 color="cyan"
                 speed="5s"
               >
@@ -104,7 +104,7 @@ export default function HeroSection({ mousePosition }: HeroSectionProps) {
         
         {/* Additional mobile-optimized content */}
         {isMobile && (
-          <div className="mt-8 text-xs text-gray-400 max-w-xs mx-auto">
+          <div className="mt-6 text-xs text-gray-400 max-w-xs mx-auto">
             <p>Tap to start generating AI prompts</p>
           </div>
         )}
