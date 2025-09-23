@@ -42,9 +42,10 @@ export default function About() {
           100% { transform: translateX(-50%); }
         }
         .marquee {
-          display: flex;
-          width: 200%;
-          animation: marqueeScroll 20s linear infinite;
+          display: inline-flex;
+          width: max-content;
+          animation: marqueeScroll 18s linear infinite;
+          will-change: transform;
         }
       `}</style>
       <Navigation currentPage="about" />
@@ -204,17 +205,18 @@ export default function About() {
               {/* Mobile-only marquee of core technologies */}
               <h5 className="text-xl font-semibold text-white mb-4">Core Technologies</h5>
               <div className="block sm:hidden overflow-hidden -mx-2">
-                <div className="marquee items-center gap-2 px-2 py-2">
-                  {['Python', 'Machine Learning', 'Deep Learning', 'NLP', 'React', 'Next.js', 'TypeScript', 'Node.js', 'MongoDB', 'AWS']
-                    .concat(['Python', 'Machine Learning', 'Deep Learning', 'NLP', 'React', 'Next.js', 'TypeScript', 'Node.js', 'MongoDB', 'AWS'])
-                    .map((skill, idx) => (
-                      <span
-                        key={`marquee-skill-${idx}`}
-                        className="px-3 py-1.5 bg-white/5 text-cyan-300 text-sm rounded-full border border-white/10 whitespace-nowrap"
-                      >
-                        {skill}
-                      </span>
-                  ))}
+                <div className="relative w-full">
+                  <div className="marquee items-center gap-2 px-2 py-2 whitespace-nowrap">
+                    {[...['Python', 'Machine Learning', 'Deep Learning', 'NLP', 'React', 'Next.js', 'TypeScript', 'Node.js', 'MongoDB', 'AWS'],
+                      ...['Python', 'Machine Learning', 'Deep Learning', 'NLP', 'React', 'Next.js', 'TypeScript', 'Node.js', 'MongoDB', 'AWS']].map((skill, idx) => (
+                        <span
+                          key={`marquee-skill-${idx}`}
+                          className="px-3 py-1.5 bg-white/5 text-cyan-300 text-sm rounded-full border border-white/10 inline-flex items-center"
+                        >
+                          {skill}
+                        </span>
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
