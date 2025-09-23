@@ -167,6 +167,30 @@ export default function About() {
               </div>
             </div>
           )}
+
+          {activeTab === 'team' && (
+            <div className="space-y-4">
+              <div className="bg-white/5 backdrop-blur-sm rounded-2xl p-4 border border-white/10 text-center">
+                <div className="w-40 h-52 mx-auto overflow-hidden rounded-2xl mb-4">
+                  <img
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                    alt="Muhammad Faizan - AI/ML Engineer"
+                    src="/me.jpeg"
+                    onError={(e) => {
+                      const target = e.target as HTMLImageElement;
+                      target.src = 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&h=500&fit=crop&crop=face';
+                    }}
+                  />
+                </div>
+                <h4 className="text-2xl font-bold text-white mb-1">Muhammad Faizan</h4>
+                <p className="text-cyan-400 font-semibold mb-3">AI/ML Engineer</p>
+                <p className="text-white/80 text-sm leading-relaxed">
+                  Passionate about building intelligent solutions that bridge the gap between human creativity and AI capabilities.
+                </p>
+              </div>
+            </div>
+          )}
         </div>
       </div>
 
@@ -256,7 +280,7 @@ export default function About() {
 
       {/* Developer Section - Separate Section */}
       {activeTab === 'team' && (
-        <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-r from-white/5 to-white/0">
+        <section className="hidden sm:block py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-r from-white/5 to-white/0">
           <div className="max-w-7xl mx-auto">
             {/* Hero Section */}
             <div className="text-center mb-16">
