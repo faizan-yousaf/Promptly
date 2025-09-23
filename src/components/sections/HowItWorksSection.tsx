@@ -102,25 +102,25 @@ export default function HowItWorksSection({ visibleElements }: HowItWorksSection
   };
 
   return (
-    <section id="how-it-works" className="py-16 sm:py-20 lg:py-24 px-4 sm:px-6 lg:px-8 bg-black relative z-10">
+    <section id="how-it-works" className="py-12 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-8 bg-black relative z-10">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
-        <div className="text-center mb-12 sm:mb-16 lg:mb-20">
-          <div className="inline-block mb-4 sm:mb-6">
+        <div className="text-center mb-10 sm:mb-12 lg:mb-16">
+          <div className="inline-block mb-3 sm:mb-5">
             <span className="bg-gradient-to-r from-cyan-400 to-purple-600 text-transparent bg-clip-text text-xs sm:text-sm font-semibold tracking-wider uppercase">
               📚 Tutorial Guide
             </span>
           </div>
-          <h2 className="text-2xl sm:text-3xl md:text-4xl lg:text-6xl font-bold mb-4 sm:mb-6 text-white lg:bg-gradient-to-r lg:from-cyan-400 lg:via-blue-500 lg:to-purple-600 lg:bg-clip-text lg:text-transparent leading-tight">
+          <h2 className="text-xl sm:text-2xl md:text-3xl lg:text-5xl font-bold mb-3 sm:mb-5 text-white lg:bg-gradient-to-r lg:from-cyan-400 lg:via-blue-500 lg:to-purple-600 lg:bg-clip-text lg:text-transparent leading-tight">
             How to Use Promptly
           </h2>
-          <p className="text-base sm:text-lg lg:text-2xl text-gray-300 max-w-4xl mx-auto leading-relaxed">
+          <p className="text-sm sm:text-base lg:text-xl text-gray-300 max-w-4xl mx-auto leading-relaxed">
             Follow our step-by-step tutorial to master AI prompt generation
           </p>
         </div>
         
         {/* Tutorial Steps */}
-        <div className="space-y-16 sm:space-y-20 lg:space-y-24">
+        <div className="space-y-12 sm:space-y-16 lg:space-y-20">
           {tutorialSteps.map((step, index) => {
             const colors = getStepColor(step.color);
             const isEven = index % 2 === 0;
@@ -128,40 +128,40 @@ export default function HowItWorksSection({ visibleElements }: HowItWorksSection
             return (
               <div key={step.id} className="relative">
                 {/* Step Number Badge */}
-                <div className="flex items-center justify-center mb-8 sm:mb-12">
-                  <div className={`relative w-16 h-16 sm:w-20 sm:h-20 ${colors.bg} rounded-full flex items-center justify-center ${colors.border} border-2 group hover:scale-110 transition-transform duration-300`}>
-                    <span className={`${colors.text} text-2xl sm:text-3xl font-bold`}>{step.icon}</span>
-                    <div className="absolute -top-2 -right-2 w-8 h-8 bg-gradient-to-r from-cyan-400 to-purple-600 rounded-full flex items-center justify-center">
-                      <span className="text-white text-sm font-bold">{step.id}</span>
+                <div className="flex items-center justify-center mb-6 sm:mb-10">
+                  <div className={`relative w-12 h-12 sm:w-16 sm:h-16 ${colors.bg} rounded-full flex items-center justify-center ${colors.border} border-2 group hover:scale-110 transition-transform duration-300`}>
+                    <span className={`${colors.text} text-lg sm:text-2xl font-bold`}>{step.icon}</span>
+                    <div className="absolute -top-1 -right-1 w-6 h-6 bg-gradient-to-r from-cyan-400 to-purple-600 rounded-full flex items-center justify-center">
+                      <span className="text-white text-xs font-bold">{step.id}</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Content Grid */}
-                <div className={`grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-12 lg:gap-16 items-center ${
+                <div className={`grid grid-cols-1 lg:grid-cols-2 gap-6 sm:gap-10 lg:gap-12 items-center ${
                   isEven ? 'lg:grid-flow-col' : 'lg:grid-flow-col-dense'
                 }`}>
                   {/* Instructions */}
-                  <div className={`space-y-6 ${isEven ? 'lg:order-1' : 'lg:order-2'}`}>
+                  <div className={`space-y-5 ${isEven ? 'lg:order-1' : 'lg:order-2'}`}>
                     <div>
-                      <h3 className="text-xl sm:text-2xl lg:text-4xl font-bold text-white mb-4 leading-tight">
+                      <h3 className="text-lg sm:text-xl lg:text-3xl font-bold text-white mb-3 leading-tight">
                   {step.title}
                 </h3>
-                      <p className="text-sm sm:text-base lg:text-xl text-gray-300 leading-relaxed">
+                      <p className="text-xs sm:text-sm lg:text-lg text-gray-300 leading-relaxed">
                   {step.description}
                 </p>
                     </div>
 
                     {/* Step Instructions */}
-                    <div className="space-y-4">
+                    <div className="space-y-3">
                       {step.instructions.map((instruction, instructionIndex) => (
                         <div key={instructionIndex} className="flex items-start space-x-3 group">
-                          <div className={`w-6 h-6 ${colors.bg} ${colors.border} border rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 lg:group-hover:scale-110 transition-transform duration-200`}>
+                          <div className={`w-5 h-5 ${colors.bg} ${colors.border} border rounded-full flex items-center justify-center flex-shrink-0 mt-0.5 lg:group-hover:scale-110 transition-transform duration-200`}>
                             <span className={`${colors.text} text-xs font-bold`}>
                               {instructionIndex + 1}
                             </span>
                           </div>
-                          <p className="text-sm sm:text-base lg:text-base text-gray-300 lg:group-hover:text-white transition-colors duration-200 leading-relaxed">
+                          <p className="text-xs sm:text-sm lg:text-sm text-gray-300 lg:group-hover:text-white transition-colors duration-200 leading-relaxed">
                             {instruction}
                           </p>
                         </div>
@@ -169,13 +169,13 @@ export default function HowItWorksSection({ visibleElements }: HowItWorksSection
                     </div>
 
                     {/* Action Button */}
-                    <div className="pt-4">
+                    <div className="pt-3">
                       <button 
                         onClick={() => setActiveStep(index)}
-                        className={`inline-flex items-center px-4 py-2 sm:px-5 sm:py-2.5 lg:px-6 lg:py-3 bg-gradient-to-r ${colors.gradient} text-white font-semibold rounded-lg hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl text-sm sm:text-base lg:text-base`}
+                        className={`inline-flex items-center px-3 py-1.5 sm:px-4 sm:py-2 lg:px-5 lg:py-2.5 bg-gradient-to-r ${colors.gradient} text-white font-semibold rounded-lg hover:scale-105 transition-all duration-300 shadow-lg hover:shadow-xl text-xs sm:text-sm lg:text-sm`}
                       >
                         <span className="mr-2">Try This Step</span>
-                        <svg className="w-3 h-3 sm:w-3.5 sm:h-3.5 lg:w-4 lg:h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg className="w-2.5 h-2.5 sm:w-3 sm:h-3 lg:w-3.5 lg:h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                         </svg>
                       </button>
@@ -186,13 +186,13 @@ export default function HowItWorksSection({ visibleElements }: HowItWorksSection
                   <div className={`${isEven ? 'lg:order-2' : 'lg:order-1'}`}>
                     <div className="relative w-full">
                       {/* Minimalistic Visual Container */}
-                      <div className="relative bg-gray-900/30 border border-gray-800/50 rounded-xl p-6 sm:p-8 overflow-hidden w-full">
+                      <div className="relative bg-gray-900/30 border border-gray-800/50 rounded-xl p-5 sm:p-6 overflow-hidden w-full">
                         {/* Clean Visual Placeholder */}
                         <div className="aspect-video bg-gray-900/50 rounded-lg flex items-center justify-center relative w-full">
                           {step.visualType === 'screenshot' ? (
                             <div className="text-center">
-                              <div className={`w-12 h-12 mx-auto mb-3 ${colors.bg} ${colors.border} border rounded-lg flex items-center justify-center`}>
-                                <span className={`${colors.text} text-lg`}>{step.icon}</span>
+                              <div className={`w-10 h-10 mx-auto mb-2 ${colors.bg} ${colors.border} border rounded-lg flex items-center justify-center`}>
+                                <span className={`${colors.text} text-sm`}>{step.icon}</span>
                               </div>
                               <p className="text-gray-500 text-xs">Step {step.id}</p>
                             </div>
@@ -207,7 +207,7 @@ export default function HowItWorksSection({ visibleElements }: HowItWorksSection
                             </div>
                           ) : (
                             <div className="text-center">
-                              <div className={`w-12 h-12 mx-auto mb-3 ${colors.bg} ${colors.border} border rounded-lg flex items-center justify-center`}>
+                              <div className={`w-10 h-10 mx-auto mb-2 ${colors.bg} ${colors.border} border rounded-lg flex items-center justify-center`}>
                                 <span className={`${colors.text} text-lg`}>🚀</span>
                               </div>
                               <p className="text-gray-500 text-xs">Step {step.id}</p>
@@ -221,8 +221,8 @@ export default function HowItWorksSection({ visibleElements }: HowItWorksSection
 
                 {/* Connector Line */}
                 {index < tutorialSteps.length - 1 && (
-                  <div className="flex justify-center mt-12 sm:mt-16 lg:mt-20">
-                    <div className="w-px h-12 sm:h-16 bg-gradient-to-b from-cyan-400 via-purple-500 to-green-400"></div>
+                  <div className="flex justify-center mt-10 sm:mt-12 lg:mt-16">
+                    <div className="w-px h-10 sm:h-12 bg-gradient-to-b from-cyan-400 via-purple-500 to-green-400"></div>
                   </div>
                 )}
               </div>
