@@ -176,7 +176,7 @@ export default function Pricing() {
               </label>
               <span className={`text-base ${isAnnual ? 'text-white' : 'text-white/60'}`}>Annual</span>
             </div>
-            <div className={`mt-3 flex justify-center transition-opacity duration-200 ${isAnnual ? 'opacity-100' : 'opacity-0'}`} aria-hidden={!isAnnual}>
+            <div className={`mt-3 flex justify-center transition-all duration-300 transform ${isAnnual ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'}`} aria-hidden={!isAnnual}>
               <span className="bg-gradient-to-r from-green-400 to-emerald-500 text-black px-3 py-1 rounded-full text-sm font-semibold shadow shadow-emerald-500/10">
                 Save 34%
               </span>
