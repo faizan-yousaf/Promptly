@@ -56,21 +56,21 @@ export default function HeroSection({ mousePosition }: HeroSectionProps) {
       
       {/* Main content container with improved responsive design */}
       <div className="relative z-20 text-center max-w-7xl mx-auto w-full">
-        <div className="mb-5 sm:mb-6 md:mb-8 lg:mb-10">
+        <div className="mb-6 sm:mb-8 md:mb-10 lg:mb-12">
           {/* Main heading with fluid typography */}
-          <h1 className="text-2xl xs:text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl font-extrabold text-white mb-2 sm:mb-3 md:mb-5 tracking-tight leading-tight">
+          <h1 className="font-sans text-4xl xs:text-5xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl font-bold text-white mb-3 sm:mb-4 md:mb-6 tracking-tight leading-tight">
             <span className="text-white bg-gradient-to-r from-white via-cyan-100 to-cyan-200 bg-clip-text text-transparent">
               Promptly
             </span>
           </h1>
           
           {/* Subheading with responsive sizing */}
-          <h2 className="text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl font-medium text-gray-200 mb-3 sm:mb-5 md:mb-6 tracking-wide leading-relaxed">
+          <h2 className="font-sans text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl font-semibold text-gray-200 mb-3 sm:mb-5 md:mb-6 tracking-tight leading-snug">
             AI-Powered Prompt Generator
           </h2>
           
           {/* Description with improved mobile readability */}
-          <p className="text-xs sm:text-sm md:text-base lg:text-lg text-gray-300 max-w-xs sm:max-w-md md:max-w-lg lg:max-w-2xl xl:max-w-3xl mx-auto leading-relaxed sm:leading-loose px-2 sm:px-0">
+          <p className="font-sans text-sm sm:text-base md:text-lg lg:text-xl text-gray-300 max-w-xs sm:max-w-md md:max-w-2xl lg:max-w-3xl xl:max-w-4xl mx-auto leading-relaxed sm:leading-loose px-2 sm:px-0">
             Transform your ideas into professional prompts with advanced AI technology
           </p>
         </div>
