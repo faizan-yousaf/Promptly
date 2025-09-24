@@ -3,10 +3,11 @@
 import { useState } from 'react';
 import Navigation from '@/components/Navigation';
 import Footer from '@/components/Footer';
-import { Check, Star, Zap, Crown, Users, Shield, Globe, Code } from 'lucide-react';
+import { Check, Star, Zap, Crown, Users, Shield, Globe, Code, ChevronDown } from 'lucide-react';
 
 export default function Pricing() {
   const [isAnnual, setIsAnnual] = useState(false);
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
   const plans = [
     {
@@ -98,49 +99,89 @@ export default function Pricing() {
     <div className="min-h-screen bg-black text-white">
       <Navigation currentPage="pricing" />
       
-      {/* Hero Section */}
-      <section className="pt-32 pb-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="mb-8">
-            <h1 className="text-5xl md:text-6xl font-bold mb-6">
-              Simple
-              <span className="bg-gradient-to-r from-cyan-400 via-blue-500 to-purple-600 bg-clip-text text-transparent block">
+      {/* Hero Section (mirroring About page style) */}
+      <section className="relative pt-32 pb-24 px-4 sm:px-6 lg:px-8 overflow-hidden">
+        {/* Background Elements */}
+        <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 via-transparent to-blue-500/10"></div>
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-cyan-400/5 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-blue-500/5 rounded-full blur-3xl"></div>
+
+        <div className="relative max-w-6xl mx-auto">
+          <div className="text-center mb-16">
+            {/* Main Heading */}
+            <h1 className="text-6xl md:text-7xl lg:text-8xl font-bold mb-8 leading-tight">
+              <span className="bg-gradient-to-r from-white via-cyan-100 to-white bg-clip-text text-transparent">
                 Pricing
               </span>
+              <br />
+              <span className="bg-gradient-to-r from-cyan-400 via-blue-400 to-cyan-400 bg-clip-text text-transparent">
+                Plans
+              </span>
             </h1>
-            <p className="text-xl text-white/70 max-w-2xl mx-auto leading-relaxed mb-8">
+
+            {/* Subtitle */}
+            <p className="text-lg md:text-xl text-white/80 max-w-4xl mx-auto leading-relaxed mb-12">
               Start free and scale as you grow. No hidden fees, no surprises.
             </p>
-            
-            {/* Billing Toggle */}
-            <div className="flex items-center justify-center space-x-4 mb-8">
-              <span className={`text-lg ${!isAnnual ? 'text-white' : 'text-white/60'}`}>
-                Monthly
-              </span>
-              <label className="relative inline-flex items-center cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={isAnnual}
-                  onChange={(e) => setIsAnnual(e.target.checked)}
-                  className="sr-only peer"
-                />
-                <div className="w-14 h-7 bg-white/20 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-cyan-400/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-gradient-to-r from-cyan-400 to-blue-500"></div>
-              </label>
-              <span className={`text-lg ${isAnnual ? 'text-white' : 'text-white/60'}`}>
-                Annual
-              </span>
-              {isAnnual && (
-                <span className="bg-gradient-to-r from-green-400 to-emerald-500 text-black px-3 py-1 rounded-full text-sm font-semibold">
-                  Save 34%
-                </span>
-              )}
+
+            {/* CTA Buttons */}
+            <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
+              <a href="#plans" className="group relative px-8 py-4 bg-gradient-to-r from-cyan-400 to-blue-500 text-black font-semibold rounded-full overflow-hidden transition-all duration-300 hover:scale-105 hover:shadow-2xl hover:shadow-cyan-500/25">
+                <span className="relative z-10">Explore Plans</span>
+                <div className="absolute inset-0 bg-gradient-to-r from-cyan-300 to-blue-400 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+              </a>
+              <button className="px-8 py-4 border border-white/20 text-white font-semibold rounded-full hover:bg-white/5 hover:border-white/40 transition-all duration-300">
+                View Documentation
+              </button>
             </div>
+          </div>
+
+          {/* Billing Toggle */}
+          <div className="flex items-center justify-center space-x-4 mb-6">
+            <span className={`text-lg ${!isAnnual ? 'text-white' : 'text-white/60'}`}>
+              Monthly
+            </span>
+            <label className="relative inline-flex items-center cursor-pointer">
+              <input
+                type="checkbox"
+                checked={isAnnual}
+                onChange={(e) => setIsAnnual(e.target.checked)}
+                className="sr-only peer"
+              />
+              <div className="w-14 h-7 bg-white/20 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-cyan-400/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-gradient-to-r from-cyan-400 to-blue-500"></div>
+            </label>
+            <span className={`text-lg ${isAnnual ? 'text-white' : 'text-white/60'}`}>
+              Annual
+            </span>
+            {isAnnual && (
+              <span className="bg-gradient-to-r from-green-400 to-emerald-500 text-black px-3 py-1 rounded-full text-sm font-semibold">
+                Save 34%
+              </span>
+            )}
+          </div>
+
+          {/* Stats Preview */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
+            {[
+              { label: 'During Beta', value: 'Free', icon: '🎁' },
+              { label: 'Annual Savings', value: '34%', icon: '💸' },
+              { label: 'Cancel Anytime', value: 'Flexible', icon: '🔁' },
+              { label: 'Secure Payments', value: 'PCI-DSS', icon: '🔒' },
+            ].map((stat, index) => (
+              <div key={index} className="text-center group">
+                <div className="text-3xl mb-2 group-hover:scale-110 transition-transform duration-300">
+                  {stat.icon}
+                </div>
+                <div className="text-2xl font-bold text-white mb-1">{stat.value}</div>
+                <div className="text-sm text-white/60">{stat.label}</div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* Pricing Cards */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8">
+      <section id="plans" className="py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto">
           <div className="grid lg:grid-cols-3 gap-8">
             {plans.map((plan, index) => (
@@ -239,7 +280,7 @@ export default function Pricing() {
             Frequently Asked Questions
           </h2>
           
-          <div className="space-y-6">
+          <div className="space-y-4">
             {[
               {
                 question: "What's included in the free plan?",
@@ -257,12 +298,37 @@ export default function Pricing() {
                 question: "Do you offer refunds?",
                 answer: "We offer a 30-day money-back guarantee for all paid plans. If you're not satisfied, contact our support team for a full refund."
               }
-            ].map((faq, index) => (
-              <div key={index} className="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10 p-6">
-                <h3 className="text-lg font-semibold mb-3 text-white">{faq.question}</h3>
-                <p className="text-white/70 leading-relaxed">{faq.answer}</p>
-              </div>
-            ))}
+            ].map((faq, index) => {
+              const isOpen = openFaqIndex === index;
+              return (
+                <div key={index} className="bg-white/5 backdrop-blur-sm rounded-2xl border border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaqIndex(isOpen ? null : index)}
+                    className="w-full flex items-center justify-between text-left px-6 py-5"
+                    aria-expanded={isOpen}
+                    aria-controls={`faq-panel-${index}`}
+                  >
+                    <span className="text-base sm:text-lg font-semibold text-white pr-4">{faq.question}</span>
+                    <ChevronDown
+                      className={`w-5 h-5 text-white/70 transition-transform duration-200 ${isOpen ? 'rotate-180' : ''}`}
+                      aria-hidden="true"
+                    />
+                  </button>
+                  <div
+                    id={`faq-panel-${index}`}
+                    role="region"
+                    className={`grid transition-[grid-template-rows] duration-300 ease-out ${isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'}`}
+                  >
+                    <div className="overflow-hidden">
+                      <div className="px-6 pb-6 pt-0">
+                        <p className="text-white/70 leading-relaxed text-sm sm:text-base">{faq.answer}</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
