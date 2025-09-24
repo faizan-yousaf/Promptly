@@ -136,8 +136,32 @@ export default function Pricing() {
             </div>
           </div>
 
-          {/* Billing Toggle */}
-          <div className="flex items-center justify-center space-x-4 mb-6">
+          
+
+          {/* Stats Preview */}
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
+            {[
+              { label: 'During Beta', value: 'Free', icon: '🎁' },
+              { label: 'Annual Savings', value: '34%', icon: '💸' },
+              { label: 'Cancel Anytime', value: 'Flexible', icon: '🔁' },
+              { label: 'Secure Payments', value: 'PCI-DSS', icon: '🔒' },
+            ].map((stat, index) => (
+              <div key={index} className="text-center group">
+                <div className="text-3xl mb-2 group-hover:scale-110 transition-transform duration-300">
+                  {stat.icon}
+                </div>
+                <div className="text-2xl font-bold text-white mb-1">{stat.value}</div>
+                <div className="text-sm text-white/60">{stat.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Billing Toggle Section (moved below hero) */}
+      <section className="py-6 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex items-center justify-center space-x-4">
             <span className={`text-lg ${!isAnnual ? 'text-white' : 'text-white/60'}`}>
               Monthly
             </span>
@@ -158,24 +182,6 @@ export default function Pricing() {
                 Save 34%
               </span>
             )}
-          </div>
-
-          {/* Stats Preview */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 max-w-4xl mx-auto">
-            {[
-              { label: 'During Beta', value: 'Free', icon: '🎁' },
-              { label: 'Annual Savings', value: '34%', icon: '💸' },
-              { label: 'Cancel Anytime', value: 'Flexible', icon: '🔁' },
-              { label: 'Secure Payments', value: 'PCI-DSS', icon: '🔒' },
-            ].map((stat, index) => (
-              <div key={index} className="text-center group">
-                <div className="text-3xl mb-2 group-hover:scale-110 transition-transform duration-300">
-                  {stat.icon}
-                </div>
-                <div className="text-2xl font-bold text-white mb-1">{stat.value}</div>
-                <div className="text-sm text-white/60">{stat.label}</div>
-              </div>
-            ))}
           </div>
         </div>
       </section>
