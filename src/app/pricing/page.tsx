@@ -161,7 +161,7 @@ export default function Pricing() {
       {/* Billing Toggle Section (moved below hero) */}
       <section className="py-6 px-4 sm:px-6 lg:px-8">
         <div className="max-w-6xl mx-auto">
-          <div className="flex items-center justify-center space-x-4">
+          <div className="flex items-center justify-center space-x-4 mt-8">
             <span className={`text-lg ${!isAnnual ? 'text-white' : 'text-white/60'}`}>
               Monthly
             </span>
@@ -174,14 +174,17 @@ export default function Pricing() {
               />
               <div className="w-14 h-7 bg-white/20 peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-cyan-400/20 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-gradient-to-r from-cyan-400 to-blue-500"></div>
             </label>
-            <span className={`text-lg ${isAnnual ? 'text-white' : 'text-white/60'}`}>
-              Annual
-            </span>
-            {isAnnual && (
-              <span className="bg-gradient-to-r from-green-400 to-emerald-500 text-black px-3 py-1 rounded-full text-sm font-semibold">
+            <div className="flex items-center space-x-3">
+              <span className={`text-lg ${isAnnual ? 'text-white' : 'text-white/60'}`}>
+                Annual
+              </span>
+              <span
+                className={`bg-gradient-to-r from-green-400 to-emerald-500 text-black px-3 py-1 rounded-full text-sm font-semibold transition-opacity duration-200 w-24 text-center ${isAnnual ? 'opacity-100' : 'opacity-0'}`}
+                aria-hidden={!isAnnual}
+              >
                 Save 34%
               </span>
-            )}
+            </div>
           </div>
         </div>
       </section>
