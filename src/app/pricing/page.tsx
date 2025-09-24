@@ -333,22 +333,7 @@ export default function Pricing() {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="bg-gradient-to-r from-cyan-400/10 to-blue-500/10 backdrop-blur-sm rounded-3xl p-12 border border-white/10">
-            <h2 className="text-3xl font-bold mb-6 bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">
-              Ready to Start Creating Perfect Prompts?
-            </h2>
-            <p className="text-xl text-white/70 mb-8 max-w-2xl mx-auto">
-              Join thousands of professionals who trust Promptly for their AI prompt needs.
-            </p>
-            <button className="bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-500 hover:to-blue-600 text-black px-8 py-4 rounded-full font-semibold text-lg transition-all duration-200 hover:scale-105 hover:shadow-lg hover:shadow-cyan-400/25">
-              Start Free Today
-            </button>
-          </div>
-        </div>
-      </section>
+      
 
       <Footer />
     </div>
