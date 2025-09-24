@@ -204,6 +204,15 @@ export default function ChatPage() {
   // Load chat sessions from localStorage on component mount
   useEffect(() => {
     if (isClient) {
+      // Prefill from hero input if available
+      try {
+        const prefill = localStorage.getItem('prefillInput');
+        if (prefill) {
+          setInputValue(prefill);
+          localStorage.removeItem('prefillInput');
+        }
+      } catch {}
+
       const savedSessions = localStorage.getItem('chatSessions');
       if (savedSessions) {
         try {
