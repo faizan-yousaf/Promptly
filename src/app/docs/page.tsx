@@ -205,21 +205,28 @@ print(response.prompt)`,
     <div className="min-h-screen bg-black text-white">
       <Navigation currentPage="docs" />
       
-      {/* Hero Section */}
-      <section className="pt-24 pb-16 px-4 sm:px-6 lg:px-8 bg-black border-b border-white/10">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="mb-8">
+      {/* Hero Section (styled like Pricing hero) */}
+      <section className="relative pt-32 pb-24 px-4 sm:px-6 lg:px-8 overflow-hidden">
+        {/* Background Elements */}
+        <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 via-transparent to-blue-500/10"></div>
+        <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-cyan-400/5 rounded-full blur-3xl"></div>
+        <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-blue-500/5 rounded-full blur-3xl"></div>
+
+        <div className="relative max-w-6xl mx-auto text-center">
+          <div className="mb-10">
             <div className="w-16 h-16 mx-auto mb-6 bg-gradient-to-r from-cyan-400 to-blue-500 rounded-2xl flex items-center justify-center">
               <BookOpen className="w-8 h-8 text-black" />
             </div>
-            <h1 className="text-5xl md:text-6xl font-bold mb-6 text-white">
-              Documentation
+            <h1 className="text-6xl md:text-7xl lg:text-8xl font-bold mb-6 leading-tight">
+              <span className="bg-gradient-to-r from-white via-cyan-100 to-white bg-clip-text text-transparent">
+                Documentation
+              </span>
             </h1>
-            <p className="text-xl text-white/70 max-w-2xl mx-auto leading-relaxed">
+            <p className="text-lg md:text-xl text-white/80 max-w-3xl mx-auto leading-relaxed">
               Everything you need to integrate Promptly into your applications and workflows.
             </p>
           </div>
-          
+
           {/* Search Bar */}
           <div className="max-w-2xl mx-auto">
             <div className="relative">
