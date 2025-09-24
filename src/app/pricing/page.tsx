@@ -316,7 +316,7 @@ export default function Pricing() {
               },
               {
                 question: "When will Pro and Enterprise plans be available?",
-                answer: "We're currently in our free launch phase to gather user feedback. Pro and Enterprise plans will be available in Q2 2024. Early users will receive special pricing."
+                answer: "We're currently in our free launch phase to gather user feedback. Pro and Enterprise plans will be available in Q4 2025. Early users will receive special pricing."
               },
               {
                 question: "Can I upgrade or downgrade my plan?",
