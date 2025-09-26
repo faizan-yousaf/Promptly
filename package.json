@@ -15,7 +15,7 @@
     "dev:full:win": "concurrently \"npm run rag:start:win\" \"npm run dev\""
   },
   "dependencies": {
-    "@clerk/nextjs": "^6.31.1",
+    "@clerk/nextjs": "^6.32.2",
     "@google/generative-ai": "^0.24.1",
     "@radix-ui/react-slot": "^1.2.3",
     "@remixicon/react": "^4.6.0",
@@ -40,6 +40,7 @@
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
     "react-markdown": "^10.1.0",
+    "recharts": "^3.2.1",
     "remark-gfm": "^4.0.1",
     "svix": "^1.18.0",
     "tailwind-merge": "^3.3.1",
