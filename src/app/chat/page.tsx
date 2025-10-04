@@ -1069,10 +1069,10 @@ export default function ChatPage() {
         {/* Sidebar */}
         <div className={`fixed lg:static inset-y-0 left-0 z-50 lg:z-auto bg-black/80 backdrop-blur-xl border-r border-white/10 transition-all duration-300 lg:transition-none ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-        } ${sidebarCollapsed ? 'lg:w-12' : 'lg:w-48'}`}>
+        } ${sidebarCollapsed ? 'lg:w-16' : 'lg:w-48'}`}>
           <div className="flex flex-col h-full">
             {/* Header */}
-            <div className="p-3 border-b border-white/10">
+            <div className={`border-b border-white/10 ${sidebarCollapsed ? 'p-2' : 'p-3'}`}>
               <div className="flex items-center justify-between">
                 {!sidebarCollapsed && <Logo size="sm" href="/" />}
                 <div className="flex items-center gap-1">
@@ -1091,61 +1091,73 @@ export default function ChatPage() {
                   </button>
                 </div>
               </div>
+            </div>
+
+            {/* New Chat Button */}
+            <div className={`${sidebarCollapsed ? 'flex justify-center px-2 pb-2' : 'px-3 pb-3'}`}>
               <button
                 onClick={createNewSession}
-                className={`w-full mt-2 bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-500 hover:to-blue-600 text-black py-1.5 px-3 rounded-lg transition-all duration-200 flex items-center justify-center gap-1.5 text-sm font-medium ${sidebarCollapsed ? 'px-1.5' : ''}`}
+                className={`bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-500 hover:to-blue-600 text-black transition-all duration-200 flex items-center justify-center shadow-lg hover:shadow-xl ${
+                  sidebarCollapsed 
+                    ? 'w-12 h-12 rounded-full' 
+                    : 'w-full py-2.5 px-4 rounded-xl gap-2 text-sm font-medium'
+                }`}
+                title="New Chat"
               >
-                <Plus className="w-3 h-3" />
+                <Plus className={sidebarCollapsed ? "w-5 h-5" : "w-4 h-4"} />
                 {!sidebarCollapsed && <span>New Chat</span>}
               </button>
             </div>
 
             {/* Chat History */}
-            <div className="flex-1 overflow-y-auto p-3 space-y-1.5">
-              {chatSessions.length === 0 ? (
-                <div className={`text-white/40 text-xs text-center py-6 ${sidebarCollapsed ? 'hidden' : ''}`}>
-                  No conversations yet
-                </div>
+            <div className={`flex-1 overflow-y-auto space-y-1.5 ${sidebarCollapsed ? 'p-2' : 'p-3'}`}>
+              {sidebarCollapsed ? (
+                // When collapsed, show empty space
+                <div></div>
               ) : (
-                chatSessions.map((session) => (
-                  <div
-                    key={session.id}
-                    className={`group p-2 rounded-lg cursor-pointer transition-all duration-200 ${
-                      currentSession?.id === session.id
-                        ? 'bg-gradient-to-r from-cyan-400/20 to-blue-500/20 border border-cyan-400/30'
-                        : 'hover:bg-white/10'
-                    }`}
-                    onClick={() => {
-                      setCurrentSession(session);
-                      setSidebarOpen(false);
-                    }}
-                  >
-                    <div className="flex items-start justify-between">
-                      <div className={`flex-1 min-w-0 ${sidebarCollapsed ? 'hidden' : ''}`}>
-                        <div className="text-xs font-medium text-white truncate">
-                          {session.title}
-                        </div>
-                        <div className="text-xs text-white/60 mt-0.5">
-                          {session.lastMessage.toLocaleDateString()}
+                // When expanded, show chat history
+                <>
+                  {chatSessions.length === 0 ? (
+                    <div className="text-white/40 text-xs text-center py-6">
+                      No conversations yet
+                    </div>
+                  ) : (
+                    chatSessions.map((session) => (
+                      <div
+                        key={session.id}
+                        className={`group p-2 rounded-lg cursor-pointer transition-all duration-200 ${
+                          currentSession?.id === session.id
+                            ? 'bg-gradient-to-r from-cyan-400/20 to-blue-500/20 border border-cyan-400/30'
+                            : 'hover:bg-white/10'
+                        }`}
+                        onClick={() => {
+                          setCurrentSession(session);
+                          setSidebarOpen(false);
+                        }}
+                      >
+                        <div className="flex items-start justify-between">
+                          <div className="flex-1 min-w-0">
+                            <div className="text-xs font-medium text-white truncate">
+                              {session.title}
+                            </div>
+                            <div className="text-xs text-white/60 mt-0.5">
+                              {session.lastMessage.toLocaleDateString()}
+                            </div>
+                          </div>
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              deleteSession(session.id);
+                            }}
+                            className="opacity-0 group-hover:opacity-100 p-0.5 hover:bg-white/10 rounded transition-colors"
+                          >
+                            <Trash2 className="w-3 h-3 text-white/60 hover:text-red-400" />
+                          </button>
                         </div>
                       </div>
-                      {sidebarCollapsed && (
-                        <div className="w-6 h-6 rounded-full bg-gradient-to-r from-cyan-400/20 to-blue-500/20 flex items-center justify-center">
-                          <MessageSquare className="w-3 h-3 text-white/60" />
-                        </div>
-                      )}
-                      <button
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          deleteSession(session.id);
-                        }}
-                        className={`opacity-0 group-hover:opacity-100 p-0.5 hover:bg-white/10 rounded transition-colors ${sidebarCollapsed ? 'hidden' : ''}`}
-                      >
-                        <Trash2 className="w-3 h-3 text-white/60 hover:text-red-400" />
-                      </button>
-                    </div>
-                  </div>
-                ))
+                    ))
+                  )}
+                </>
               )}
             </div>
           </div>
