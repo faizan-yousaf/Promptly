@@ -1053,7 +1053,7 @@ export default function ChatPage() {
 
   // Helper function for dropdown styling
   const getDropdownClasses = (width: string = "w-40", padding: string = "p-1.5") => 
-    `absolute bottom-full left-0 mb-2 ${width} bg-black/95 backdrop-blur-xl border border-white/20 rounded-lg shadow-xl ${padding} z-50`;
+    `absolute bottom-full left-0 mb-2 ${width} bg-black/95 backdrop-blur-xl border border-white/20 rounded-2xl shadow-xl ${padding} z-50`;
 
   return (
     <div className="min-h-screen bg-black text-white">
@@ -1259,10 +1259,10 @@ export default function ChatPage() {
                         // User message - positioned on right side with margin from edge
                         <div className="flex justify-end mb-3">
                           <div className="flex items-end space-x-2 max-w-[60%] mr-12">
-                            <div className="bg-blue-600 text-white px-3 py-2 rounded-2xl rounded-br-md shadow-lg">
+                            <div className="bg-white/10 text-white px-3 py-2 rounded-2xl rounded-br-md shadow-lg border border-white/20">
                               <div className="text-xs leading-relaxed">{message.content}</div>
                             </div>
-                            <div className="w-6 h-6 rounded-full bg-blue-600 shadow-lg flex items-center justify-center flex-shrink-0">
+                            <div className="w-6 h-6 rounded-full bg-white/10 shadow-lg flex items-center justify-center flex-shrink-0 border border-white/20">
                               <User className="w-3 h-3 text-white" />
                             </div>
                           </div>
@@ -1524,9 +1524,9 @@ export default function ChatPage() {
           </div>
 
           {/* Configuration Panel */}
-          <div className="border-t border-white/10 px-4 py-3 bg-black/80 backdrop-blur-xl">
+          <div className="px-4 py-6 bg-black/80 backdrop-blur-xl">
             {/* Configuration Controls Row - Single Line */}
-            <div className="flex items-center space-x-2 mb-3">
+            <div className="flex items-center justify-center space-x-2 mb-4">
               {/* Role Selector */}
               <div className="relative dropdown-container">
                 <button
@@ -1537,7 +1537,7 @@ export default function ChatPage() {
                     setShowTuningSelector(false);
                     setShowModelSelector(false);
                   }}
-                  className={`flex items-center space-x-1.5 px-2 py-1.5 rounded-lg border transition-all duration-200 text-xs font-medium ${
+                  className={`flex items-center space-x-1.5 px-3 py-2 rounded-full border transition-all duration-200 text-xs font-medium ${
                     showRoleSelector ? 'bg-white/20 border-white/30 shadow-lg' : 'bg-white/10 border-white/20 hover:bg-white/20 hover:border-white/30'
                   }`}
                 >
@@ -1557,7 +1557,7 @@ export default function ChatPage() {
                           setSelectedRole(option.value as Role);
                           setShowRoleSelector(false);
                         }}
-                        className={`w-full flex items-center space-x-3 p-2 hover:bg-white/10 rounded-lg transition-colors text-left ${
+                        className={`w-full flex items-center space-x-3 p-2 hover:bg-white/10 rounded-xl transition-colors text-left ${
                           selectedRole === option.value ? 'bg-blue-600/20 border border-blue-500/30' : ''
                         }`}
                       >
@@ -1583,7 +1583,7 @@ export default function ChatPage() {
                     setShowTuningSelector(false);
                     setShowModelSelector(!showModelSelector);
                   }}
-                  className="flex items-center space-x-1.5 px-2 py-1.5 bg-white/10 hover:bg-white/20 rounded-lg border border-white/20 transition-all duration-200 text-xs font-medium hover:border-white/30"
+                  className="flex items-center space-x-1.5 px-3 py-2 bg-white/10 hover:bg-white/20 rounded-full border border-white/20 transition-all duration-200 text-xs font-medium hover:border-white/30"
                 >
                   <Code className="w-3 h-3 text-white/60" />
                   <span className="text-white">{getCurrentOption('model')?.label || 'Model'}</span>
@@ -1592,7 +1592,7 @@ export default function ChatPage() {
                 
                 {/* Model Dropdown */}
                 {showModelSelector && (
-                  <div className={`${getDropdownClasses("w-60", "p-2")} max-h-60 overflow-y-auto`}>
+                  <div className={`${getDropdownClasses("w-60", "p-2")} max-h-60 overflow-y-auto rounded-2xl`}>
                     <div className="text-xs font-semibold text-white/70 mb-3 px-2 uppercase tracking-wide">Popular LLMs</div>
                     <div className="grid grid-cols-1 gap-1 mb-4">
                       {['chatgpt', 'claude', 'gemini', 'groq', 'qwen'].map((model) => (
@@ -1694,7 +1694,7 @@ export default function ChatPage() {
                     setShowTuningSelector(false);
                     setShowModelSelector(false);
                   }}
-                  className={`flex items-center space-x-1.5 px-2 py-1.5 rounded-lg border transition-all duration-200 text-xs font-medium ${
+                  className={`flex items-center space-x-1.5 px-3 py-2 rounded-full border transition-all duration-200 text-xs font-medium ${
                     showLengthSelector ? 'bg-white/20 border-white/30 shadow-lg' : 'bg-white/10 border-white/20 hover:bg-white/20 hover:border-white/30'
                   }`}
                 >
@@ -1739,7 +1739,7 @@ export default function ChatPage() {
                     setShowLengthSelector(false);
                     setShowModelSelector(false);
                   }}
-                  className={`flex items-center space-x-1.5 px-2 py-1.5 rounded-lg border transition-all duration-200 text-xs font-medium ${
+                  className={`flex items-center space-x-1.5 px-3 py-2 rounded-full border transition-all duration-200 text-xs font-medium ${
                     showTuningSelector ? 'bg-white/20 border-white/30 shadow-lg' : 'bg-white/10 border-white/20 hover:bg-white/20 hover:border-white/30'
                   }`}
                 >
@@ -1784,7 +1784,7 @@ export default function ChatPage() {
                     setShowTuningSelector(false);
                     setShowModelSelector(false);
                   }}
-                  className={`flex items-center space-x-1.5 px-2 py-1.5 rounded-lg border transition-all duration-200 text-xs font-medium ${
+                  className={`flex items-center space-x-1.5 px-3 py-2 rounded-full border transition-all duration-200 text-xs font-medium ${
                     showFormatSelector ? 'bg-white/20 border-white/30 shadow-lg' : 'bg-white/10 border-white/20 hover:bg-white/20 hover:border-white/30'
                   }`}
                 >
@@ -1823,56 +1823,56 @@ export default function ChatPage() {
 
             
 
-            {/* Voice Input Indicator */}
-            {isRecording && (
-              <div className="mb-3 p-2 bg-red-500/20 border border-red-500/30 rounded-lg flex items-center space-x-2">
-                <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
-                <span className="text-xs font-medium text-red-400">Listening...</span>
-                <span className="text-xs text-white/60">{transcript}</span>
-              </div>
-            )}
+              {/* Voice Input Indicator */}
+              {isRecording && (
+                <div className="mb-3 p-2 bg-red-500/20 border border-red-500/30 rounded-full flex items-center justify-center space-x-2">
+                  <div className="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                  <span className="text-xs font-medium text-red-400">Listening...</span>
+                  <span className="text-xs text-white/60">{transcript}</span>
+                </div>
+              )}
 
-            {/* Input Area */}
-            <div className="flex items-end space-x-3">
-              <div className="flex-1">
-                <textarea
-                  ref={inputRef}
-                  value={inputValue}
-                  onChange={(e) => setInputValue(e.target.value)}
-                  onKeyPress={handleKeyPress}
-                  placeholder="Describe what you want to create or accomplish..."
-                  className="w-full bg-white/10 backdrop-blur-sm border border-white/20 rounded-lg px-3 py-2 text-white placeholder-white/40 resize-none focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-transparent transition-all duration-200 text-sm"
-                  rows={1}
-                  style={{ minHeight: '36px', maxHeight: '100px' }}
-                />
+              {/* Input Area */}
+              <div className="flex items-center justify-center space-x-3">
+                <div className="flex-1 max-w-md">
+                  <textarea
+                    ref={inputRef}
+                    value={inputValue}
+                    onChange={(e) => setInputValue(e.target.value)}
+                    onKeyPress={handleKeyPress}
+                    placeholder="Describe what you want to create or accomplish..."
+                    className="w-full bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-3 text-white placeholder-white/40 resize-none focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-transparent transition-all duration-200 text-sm"
+                    rows={1}
+                    style={{ minHeight: '44px', maxHeight: '100px' }}
+                  />
+                </div>
+                
+                {/* Voice Input Button */}
+                <button
+                  onClick={toggleListening}
+                  disabled={isGenerating}
+                  className={`p-3 rounded-full transition-all duration-200 ${
+                    isListening 
+                      ? 'bg-red-500 hover:bg-red-600 text-white shadow-lg' 
+                      : 'bg-white/10 hover:bg-white/20 text-white hover:shadow-lg'
+                  } disabled:opacity-50 disabled:cursor-not-allowed`}
+                  title={isListening ? 'Stop recording' : 'Start voice input'}
+                >
+                  {isListening ? (
+                    <MicOff className="w-4 h-4" />
+                  ) : (
+                    <Mic className="w-4 h-4" />
+                  )}
+                </button>
+                
+                <button
+                  onClick={handleSendMessage}
+                  disabled={!inputValue.trim() || isGenerating}
+                  className="bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-500 hover:to-blue-600 disabled:from-gray-500 disabled:to-gray-600 text-black p-3 rounded-full transition-all duration-200 disabled:cursor-not-allowed shadow-lg hover:shadow-xl"
+                >
+                  <Send className="w-4 h-4" />
+                </button>
               </div>
-              
-              {/* Voice Input Button */}
-              <button
-                onClick={toggleListening}
-                disabled={isGenerating}
-                className={`p-2 rounded-lg transition-all duration-200 ${
-                  isListening 
-                    ? 'bg-red-500 hover:bg-red-600 text-white shadow-lg' 
-                    : 'bg-white/10 hover:bg-white/20 text-white hover:shadow-lg'
-                } disabled:opacity-50 disabled:cursor-not-allowed`}
-                title={isListening ? 'Stop recording' : 'Start voice input'}
-              >
-                {isListening ? (
-                  <MicOff className="w-4 h-4" />
-                ) : (
-                  <Mic className="w-4 h-4" />
-                )}
-              </button>
-              
-              <button
-                onClick={handleSendMessage}
-                disabled={!inputValue.trim() || isGenerating}
-                className="bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-500 hover:to-blue-600 disabled:from-gray-500 disabled:to-gray-600 text-black p-2 rounded-lg transition-all duration-200 disabled:cursor-not-allowed shadow-lg hover:shadow-xl"
-              >
-                <Send className="w-4 h-4" />
-              </button>
-            </div>
           </div>
         </div>
       </div>
