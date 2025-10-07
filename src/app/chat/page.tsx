@@ -1833,45 +1833,46 @@ export default function ChatPage() {
               )}
 
               {/* Input Area */}
-              <div className="flex items-center justify-center space-x-3">
-                <div className="flex-1 max-w-md">
+              <div className="flex items-center justify-center">
+                <div className="relative flex-1 max-w-2xl">
                   <textarea
                     ref={inputRef}
                     value={inputValue}
                     onChange={(e) => setInputValue(e.target.value)}
                     onKeyPress={handleKeyPress}
                     placeholder="Describe what you want to create or accomplish..."
-                    className="w-full bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 py-3 text-white placeholder-white/40 resize-none focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-transparent transition-all duration-200 text-sm"
+                    className="w-full bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-6 py-4 pr-24 text-white placeholder-white/40 resize-none focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-transparent transition-all duration-200 text-base"
                     rows={1}
-                    style={{ minHeight: '44px', maxHeight: '100px' }}
+                    style={{ minHeight: '56px', maxHeight: '120px' }}
                   />
+                  
+                  {/* Voice Input Button - Inside textarea */}
+                  <button
+                    onClick={toggleListening}
+                    disabled={isGenerating}
+                    className={`absolute right-14 top-1/2 transform -translate-y-1/2 p-2.5 rounded-full transition-all duration-200 ${
+                      isListening 
+                        ? 'bg-red-500 hover:bg-red-600 text-white shadow-lg' 
+                        : 'bg-white/10 hover:bg-white/20 text-white hover:shadow-lg'
+                    } disabled:opacity-50 disabled:cursor-not-allowed`}
+                    title={isListening ? 'Stop recording' : 'Start voice input'}
+                  >
+                    {isListening ? (
+                      <MicOff className="w-4 h-4" />
+                    ) : (
+                      <Mic className="w-4 h-4" />
+                    )}
+                  </button>
+                  
+                  {/* Send Button - Inside textarea */}
+                  <button
+                    onClick={handleSendMessage}
+                    disabled={!inputValue.trim() || isGenerating}
+                    className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-500 hover:to-blue-600 disabled:from-gray-500 disabled:to-gray-600 text-black p-2.5 rounded-full transition-all duration-200 disabled:cursor-not-allowed shadow-lg hover:shadow-xl"
+                  >
+                    <Send className="w-4 h-4" />
+                  </button>
                 </div>
-                
-                {/* Voice Input Button */}
-                <button
-                  onClick={toggleListening}
-                  disabled={isGenerating}
-                  className={`p-3 rounded-full transition-all duration-200 ${
-                    isListening 
-                      ? 'bg-red-500 hover:bg-red-600 text-white shadow-lg' 
-                      : 'bg-white/10 hover:bg-white/20 text-white hover:shadow-lg'
-                  } disabled:opacity-50 disabled:cursor-not-allowed`}
-                  title={isListening ? 'Stop recording' : 'Start voice input'}
-                >
-                  {isListening ? (
-                    <MicOff className="w-4 h-4" />
-                  ) : (
-                    <Mic className="w-4 h-4" />
-                  )}
-                </button>
-                
-                <button
-                  onClick={handleSendMessage}
-                  disabled={!inputValue.trim() || isGenerating}
-                  className="bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-500 hover:to-blue-600 disabled:from-gray-500 disabled:to-gray-600 text-black p-3 rounded-full transition-all duration-200 disabled:cursor-not-allowed shadow-lg hover:shadow-xl"
-                >
-                  <Send className="w-4 h-4" />
-                </button>
               </div>
           </div>
         </div>
