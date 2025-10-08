@@ -4,8 +4,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
 import Logo from '@/components/Logo';
 import ShareModal from '@/components/ShareModal';
-import UserProfile from '@/components/UserProfile';
-import { useAuth } from '@clerk/nextjs';
+import { useAuth, UserButton } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -1227,7 +1226,14 @@ export default function ChatPage() {
                     )}
                   </div>
                 )}
-                <UserProfile />
+                <UserButton 
+                  appearance={{
+                    elements: {
+                      userButtonAvatarBox: "w-8 h-8",
+                      userButtonTrigger: "focus:shadow-none",
+                    }
+                  }}
+                />
               </div>
             </div>
           </div>
