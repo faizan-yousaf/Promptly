@@ -965,66 +965,66 @@ export default function ChatPage() {
   };
 
   const roleOptions = [
-    { value: 'developer', label: 'Developer', icon: Code, desc: 'Technical solutions & code' },
-    { value: 'marketer', label: 'Marketer', icon: Zap, desc: 'Marketing strategies & campaigns' },
-    { value: 'writer', label: 'Writer', icon: FileText, desc: 'Content creation & editing' },
-    { value: 'researcher', label: 'Researcher', icon: Brain, desc: 'Analysis & investigation' },
-    { value: 'entrepreneur', label: 'Entrepreneur', icon: Sparkles, desc: 'Business & startup advice' },
-    { value: 'student', label: 'Student', icon: MessageSquare, desc: 'Learning & education' },
+    { value: 'developer', label: 'Developer', icon: Code },
+    { value: 'marketer', label: 'Marketer', icon: Zap },
+    { value: 'writer', label: 'Writer', icon: FileText },
+    { value: 'researcher', label: 'Researcher', icon: Brain },
+    { value: 'entrepreneur', label: 'Entrepreneur', icon: Sparkles },
+    { value: 'student', label: 'Student', icon: MessageSquare },
   ];
 
   const formatOptions = [
-    { value: 'text', label: 'Plain', icon: FileText, desc: 'Standard text format' },
-    { value: 'json', label: 'JSON', icon: Code, desc: 'Structured JSON format' },
-    { value: 'xml', label: 'XML', icon: Code, desc: 'XML format with tags - See Anthropic docs for guidance' },
+    { value: 'text', label: 'Plain', icon: FileText },
+    { value: 'json', label: 'JSON', icon: Code },
+    { value: 'xml', label: 'XML', icon: Code },
   ];
 
   const lengthOptions = [
-    { value: 'short', label: 'Short', icon: Zap, desc: 'Brief & concise' },
-    { value: 'medium', label: 'Medium', icon: FileText, desc: 'Balanced detail' },
-    { value: 'long', label: 'Long', icon: MessageSquare, desc: 'Comprehensive & detailed' },
+    { value: 'short', label: 'Short', icon: Zap },
+    { value: 'medium', label: 'Medium', icon: FileText },
+    { value: 'long', label: 'Long', icon: MessageSquare },
   ];
 
   const tuningOptions = [
-    { value: 'creative', label: 'Creative', icon: Sparkles, desc: 'Innovative & original' },
-    { value: 'balanced', label: 'Balanced', icon: Palette, desc: 'Practical & reliable' },
-    { value: 'precise', label: 'Precise', icon: Brain, desc: 'Accurate & focused' },
+    { value: 'creative', label: 'Creative', icon: Sparkles },
+    { value: 'balanced', label: 'Balanced', icon: Palette },
+    { value: 'precise', label: 'Precise', icon: Brain },
   ];
 
   const modelOptions = [
-    { value: 'chatgpt', label: 'ChatGPT', icon: MessageSquare, desc: 'OpenAI GPT model' },
-    { value: 'claude', label: 'Claude', icon: Brain, desc: 'Anthropic AI model' },
-    { value: 'gemini', label: 'Gemini', icon: Sparkles, desc: 'Google AI model' },
-    { value: 'groq', label: 'Groq', icon: Zap, desc: 'Fast & efficient LLM' },
-    { value: 'qwen', label: 'Qwen', icon: Brain, desc: 'Alibaba AI model' },
-    { value: 'perplexity', label: 'Perplexity', icon: Search, desc: 'Search-enhanced AI' },
-    { value: 'anthropic', label: 'Anthropic', icon: Brain, desc: 'Anthropic AI models' },
-    { value: 'openai', label: 'OpenAI', icon: MessageSquare, desc: 'OpenAI models' },
-    { value: 'mistral', label: 'Mistral', icon: Sparkles, desc: 'Mistral AI models' },
-    { value: 'llama', label: 'Llama', icon: Brain, desc: 'Meta AI models' },
-    { value: 'codellama', label: 'CodeLlama', icon: Code, desc: 'Code-focused LLM' },
-    { value: 'phind', label: 'Phind', icon: Search, desc: 'AI search assistant' },
-    { value: 'poe', label: 'Poe', icon: MessageSquare, desc: 'Quora AI platform' },
-    { value: 'bard', label: 'Bard', icon: Sparkles, desc: 'Google Bard AI' },
-    { value: 'bing', label: 'Bing', icon: Search, desc: 'Microsoft Bing AI' },
-    { value: 'duckduckgo', label: 'DuckDuckGo', icon: Search, desc: 'DuckDuckGo AI' },
-    { value: 'bolt.new', label: 'Bolt.new', icon: Code, desc: 'AI-powered code generation' },
-    { value: 'v0.dev', label: 'v0.dev', icon: Code, desc: 'Vercel AI UI generator' },
-    { value: 'lovable', label: 'Lovable', icon: Code, desc: 'AI code assistant' },
-    { value: 'trae', label: 'TRAE', icon: Code, desc: 'AI coding platform' },
-    { value: 'minimax', label: 'MiniMAX', icon: Code, desc: 'AI development tools' },
-    { value: 'cursor', label: 'Cursor', icon: Code, desc: 'AI-powered code editor' },
-    { value: 'github-copilot', label: 'GitHub Copilot', icon: Code, desc: 'AI pair programmer' },
-    { value: 'replit', label: 'Replit', icon: Code, desc: 'AI coding workspace' },
-    { value: 'codespaces', label: 'GitHub Codespaces', icon: Code, desc: 'Cloud development environment' },
-    { value: 'dalle', label: 'DALL-E', icon: Palette, desc: 'OpenAI image generation' },
-    { value: 'midjourney', label: 'Midjourney', icon: Sparkles, desc: 'Advanced image AI' },
-    { value: 'stable-diffusion', label: 'Stable Diffusion', icon: Image, desc: 'Open source image AI' },
-    { value: 'leonardo', label: 'Leonardo', icon: Image, desc: 'AI art generation' },
-    { value: 'runway', label: 'Runway', icon: Image, desc: 'AI video generation' },
-    { value: 'pika', label: 'Pika', icon: Image, desc: 'AI video creation' },
-    { value: 'sora', label: 'Sora', icon: Image, desc: 'OpenAI video generation' },
-    { value: 'firefly', label: 'Firefly', icon: Image, desc: 'Adobe AI generation' },
+    { value: 'chatgpt', label: 'ChatGPT', icon: MessageSquare },
+    { value: 'claude', label: 'Claude', icon: Brain },
+    { value: 'gemini', label: 'Gemini', icon: Sparkles },
+    { value: 'groq', label: 'Groq', icon: Zap },
+    { value: 'qwen', label: 'Qwen', icon: Brain },
+    { value: 'perplexity', label: 'Perplexity', icon: Search },
+    { value: 'anthropic', label: 'Anthropic', icon: Brain },
+    { value: 'openai', label: 'OpenAI', icon: MessageSquare },
+    { value: 'mistral', label: 'Mistral', icon: Sparkles },
+    { value: 'llama', label: 'Llama', icon: Brain },
+    { value: 'codellama', label: 'CodeLlama', icon: Code },
+    { value: 'phind', label: 'Phind', icon: Search },
+    { value: 'poe', label: 'Poe', icon: MessageSquare },
+    { value: 'bard', label: 'Bard', icon: Sparkles },
+    { value: 'bing', label: 'Bing', icon: Search },
+    { value: 'duckduckgo', label: 'DuckDuckGo', icon: Search },
+    { value: 'bolt.new', label: 'Bolt.new', icon: Code },
+    { value: 'v0.dev', label: 'v0.dev', icon: Code },
+    { value: 'lovable', label: 'Lovable', icon: Code },
+    { value: 'trae', label: 'TRAE', icon: Code },
+    { value: 'minimax', label: 'MiniMAX', icon: Code },
+    { value: 'cursor', label: 'Cursor', icon: Code },
+    { value: 'github-copilot', label: 'GitHub Copilot', icon: Code },
+    { value: 'replit', label: 'Replit', icon: Code },
+    { value: 'codespaces', label: 'GitHub Codespaces', icon: Code },
+    { value: 'dalle', label: 'DALL-E', icon: Palette },
+    { value: 'midjourney', label: 'Midjourney', icon: Sparkles },
+    { value: 'stable-diffusion', label: 'Stable Diffusion', icon: Image },
+    { value: 'leonardo', label: 'Leonardo', icon: Image },
+    { value: 'runway', label: 'Runway', icon: Image },
+    { value: 'pika', label: 'Pika', icon: Image },
+    { value: 'sora', label: 'Sora', icon: Image },
+    { value: 'firefly', label: 'Firefly', icon: Image },
   ];
 
   const getCurrentOption = (type: string) => {
@@ -1576,7 +1576,6 @@ export default function ChatPage() {
                         <option.icon className="w-4 h-4 text-white/60" />
                         <div>
                           <div className="text-sm font-medium text-white">{option.label}</div>
-                          <div className="text-xs text-white/60">{option.desc}</div>
                         </div>
                       </button>
                     ))}
@@ -1733,7 +1732,6 @@ export default function ChatPage() {
                         <option.icon className="w-4 h-4 text-white/60" />
                         <div>
                           <div className="text-sm font-medium text-white">{option.label}</div>
-                          <div className="text-xs text-white/60">{option.desc}</div>
                         </div>
                       </button>
                     ))}
@@ -1778,7 +1776,6 @@ export default function ChatPage() {
                         <option.icon className="w-4 h-4 text-white/60" />
                         <div>
                           <div className="text-sm font-medium text-white">{option.label}</div>
-                          <div className="text-xs text-white/60">{option.desc}</div>
                         </div>
                       </button>
                     ))}
@@ -1823,7 +1820,6 @@ export default function ChatPage() {
                         <option.icon className="w-4 h-4 text-white/60" />
                         <div>
                           <div className="text-sm font-medium text-white">{option.label}</div>
-                          <div className="text-xs text-white/60">{option.desc}</div>
                         </div>
                       </button>
                     ))}
