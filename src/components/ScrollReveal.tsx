@@ -33,10 +33,13 @@ export default function ScrollReveal({
     const element = elementRef.current;
     if (!element) return;
 
+    // Check if mobile device
+    const isMobile = window.innerWidth < 768;
+    
     // Set initial state
     gsap.set(element, {
-      y: y,
-      opacity: opacity,
+      y: isMobile ? y * 0.5 : y, // Reduce movement on mobile
+      opacity: isMobile ? 0.3 : opacity, // Start with higher opacity on mobile
       scale: scale
     });
 
@@ -45,14 +48,20 @@ export default function ScrollReveal({
       y: 0,
       opacity: 1,
       scale: 1,
-      duration: duration,
-      delay: delay,
+      duration: isMobile ? duration * 0.8 : duration, // Faster animation on mobile
+      delay: isMobile ? delay * 0.5 : delay, // Less delay on mobile
       ease: 'power2.out',
       scrollTrigger: {
         trigger: element,
-        start: 'top 80%',
+        start: isMobile ? 'top 90%' : 'top 80%', // Earlier trigger on mobile
         end: 'bottom 20%',
-        toggleActions: 'play none none reverse'
+        toggleActions: 'play none none reverse',
+        // Force animation on mobile even if not fully visible
+        onEnter: () => {
+          if (isMobile) {
+            gsap.set(element, { opacity: 1, y: 0, scale: 1 });
+          }
+        }
       }
     });
 
