@@ -161,7 +161,7 @@ export default function Onboarding() {
   const handleComplete = () => {
     // Save onboarding data to localStorage or send to API
     localStorage.setItem('promptly-onboarding', JSON.stringify(data));
-    router.push('/dashboard');
+    router.push('/chat');
   };
 
   // Check authentication
@@ -202,7 +202,7 @@ export default function Onboarding() {
             <Link href="/" className="text-2xl font-bold text-white">
               Promptly
             </Link>
-            <Link href="/dashboard" className="text-gray-400 hover:text-white transition-colors">
+            <Link href="/chat" className="text-gray-400 hover:text-white transition-colors">
               Skip Onboarding
             </Link>
           </div>
