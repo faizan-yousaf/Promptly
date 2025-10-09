@@ -21,7 +21,12 @@ export async function POST(req: Request) {
   const body = JSON.stringify(payload);
 
   // Create a new Svix instance with your secret.
-  const wh = new Webhook(process.env.CLERK_WEBHOOK_SECRET || '');
+  const webhookSecret = process.env.CLERK_WEBHOOK_SECRET;
+  if (!webhookSecret) {
+    console.error('CLERK_WEBHOOK_SECRET is not configured');
+    return new Response('Webhook secret not configured', { status: 500 });
+  }
+  const wh = new Webhook(webhookSecret);
 
   let evt: WebhookEvent;
 
@@ -43,25 +48,35 @@ export async function POST(req: Request) {
   const { id } = evt.data;
   const eventType = evt.type;
 
-  console.log(`Webhook with ID: ${id} and type: ${eventType}`);
-  console.log('Webhook body:', body);
+  if (process.env.NODE_ENV === 'development') {
+    console.log(`Webhook with ID: ${id} and type: ${eventType}`);
+    console.log('Webhook body:', body);
+  }
 
   // Handle the webhook
   switch (eventType) {
     case 'user.created':
       // Handle user creation
-      console.log('User created:', evt.data);
+      if (process.env.NODE_ENV === 'development') {
+        console.log('User created:', evt.data);
+      }
       break;
     case 'user.updated':
       // Handle user updates
-      console.log('User updated:', evt.data);
+      if (process.env.NODE_ENV === 'development') {
+        console.log('User updated:', evt.data);
+      }
       break;
     case 'user.deleted':
       // Handle user deletion
-      console.log('User deleted:', evt.data);
+      if (process.env.NODE_ENV === 'development') {
+        console.log('User deleted:', evt.data);
+      }
       break;
     default:
-      console.log('Unhandled event type:', eventType);
+      if (process.env.NODE_ENV === 'development') {
+        console.log('Unhandled event type:', eventType);
+      }
   }
 
   return new Response('Webhook received', { status: 200 });
