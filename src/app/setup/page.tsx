@@ -227,7 +227,7 @@ export default function SetupPage() {
           <div className="bg-white/5 backdrop-blur-sm rounded-xl p-6 border border-white/10">
             <h3 className="text-xl font-semibold mb-4">Next Steps</h3>
             <div className="space-y-3">
-              <p>1. Visit the <a href="/dashboard" className="text-cyan-400 hover:text-cyan-300">Dashboard</a> to start using Promptly</p>
+              <p>1. Visit the <a href="/chat" className="text-cyan-400 hover:text-cyan-300">Chat</a> to start using Promptly</p>
               <p>2. Create your first chat session</p>
               <p>3. Test the AI models with different prompts</p>
               <p>4. Explore the configuration options</p>
