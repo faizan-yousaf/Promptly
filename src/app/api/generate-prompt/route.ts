@@ -35,7 +35,9 @@ function sanitizeInput(input: string): string {
 
 export async function POST(request: NextRequest) {
   try {
-    console.log('API Route called - Starting request processing');
+    if (process.env.NODE_ENV === 'development') {
+      console.log('API Route called - Starting request processing');
+    }
     
     // Check authentication (temporarily disabled for testing)
     // const { userId } = auth();
@@ -140,18 +142,22 @@ export async function POST(request: NextRequest) {
       format: format || 'text' // Default to 'text' if not provided
     };
     
-    console.log('API Key check:', {
-      model: model
-    });
-    
-    console.log('Calling generatePromptResponse with:', promptRequest);
+    if (process.env.NODE_ENV === 'development') {
+      console.log('API Key check:', {
+        model: model
+      });
+      
+      console.log('Calling generatePromptResponse with:', promptRequest);
+    }
     const result = await generatePromptResponse(promptRequest);
-    console.log('generatePromptResponse result:', { 
-      success: true, 
-      model: result.model,
-      fallbackUsed: result.fallbackUsed,
-      fallbackReason: result.fallbackReason
-    });
+    if (process.env.NODE_ENV === 'development') {
+      console.log('generatePromptResponse result:', { 
+        success: true, 
+        model: result.model,
+        fallbackUsed: result.fallbackUsed,
+        fallbackReason: result.fallbackReason
+      });
+    }
 
     // Don't expose fallback information to the client - keep it seamless
     return NextResponse.json({
