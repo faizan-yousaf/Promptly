@@ -2,6 +2,85 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Custom utility classes for responsive design */
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  
+  .scrollbar-hide::-webkit-scrollbar {
+    display: none;
+  }
+  
+  .touch-target {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  
+  /* Mobile-specific improvements */
+  @media (max-width: 640px) {
+    .mobile-padding {
+      padding-left: 0.75rem;
+      padding-right: 0.75rem;
+    }
+    
+    .mobile-text {
+      font-size: 0.875rem;
+      line-height: 1.5;
+    }
+    
+    .mobile-spacing {
+      margin-bottom: 0.75rem;
+    }
+    
+    /* Mobile input area improvements */
+    .mobile-input {
+      font-size: 16px; /* Prevents zoom on iOS */
+      padding: 0.75rem 1rem;
+      min-height: 48px;
+    }
+    
+    .mobile-button {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0.5rem;
+    }
+    
+    /* Better touch targets for mobile */
+    .mobile-touch {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0.75rem;
+    }
+    
+    /* Perfect button alignment for input area */
+    .input-button {
+      width: 2rem;
+      height: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .input-button-sm {
+      width: 2.25rem;
+      height: 2.25rem;
+    }
+  }
+  
+  /* Tablet-specific improvements */
+  @media (min-width: 641px) and (max-width: 1024px) {
+    .tablet-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    
+    .tablet-spacing {
+      padding: 1rem;
+    }
+  }
+}
+
 @theme inline {
   --animate-spotlight: spotlight 2s ease 0.75s 1 forwards;
 }
