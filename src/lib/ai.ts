@@ -6,10 +6,12 @@ import { getRAGContextWithFallback } from './rag-service'
 const gemini = process.env.GEMINI_API_KEY ? new GoogleGenerativeAI(process.env.GEMINI_API_KEY) : null;
 const groq = process.env.GROQ_API_KEY ? new Groq({ apiKey: process.env.GROQ_API_KEY }) : null;
 
-// Debug: Log all environment variables for troubleshooting
+// Debug: Log environment variables only in development
+if (process.env.NODE_ENV === 'development') {
 console.log('🔍 Environment Variables Debug:');
 console.log('GEMINI_API_KEY:', process.env.GEMINI_API_KEY ? 'Set' : 'Not set');
 console.log('GROQ_API_KEY:', process.env.GROQ_API_KEY ? 'Set' : 'Not set');
+}
 
 export type AIModel = 'gemini' | 'groq' | 'chatgpt' | 'claude' | 'perplexity' | 'dalle' | 'midjourney' | 'stable-diffusion' | 'bolt.new' | 'v0.dev' | 'lovable' | 'trae' | 'minimax' | 'cursor' | 'github-copilot' | 'replit' | 'codespaces'
 export type PromptStyle = 'structured' | 'creative' | 'analytical' | 'concise'
@@ -423,19 +425,25 @@ export async function generatePromptResponse(request: PromptRequest): Promise<Pr
   let ragError: string | undefined = undefined
   
   try {
+    if (process.env.NODE_ENV === 'development') {
     console.log('🔍 Attempting RAG context retrieval...')
+    }
     const ragResult = await getRAGContextWithFallback(request.prompt, 3)
     ragContext = ragResult.context
     ragSource = ragResult.source
     ragError = ragResult.error
     
+    if (process.env.NODE_ENV === 'development') {
     if (ragSource === 'rag' && ragContext.length > 0) {
       console.log(`✅ RAG found ${ragContext.length} relevant documents, using context-aware generation`)
     } else {
       console.log(`⚠️ RAG fallback: ${ragError || 'No relevant context found'}, using direct LLM generation`)
+      }
     }
   } catch (error) {
+    if (process.env.NODE_ENV === 'development') {
     console.log('❌ RAG service unavailable, using direct LLM generation:', error instanceof Error ? error.message : 'Unknown error')
+    }
     ragSource = 'fallback'
     ragError = error instanceof Error ? error.message : 'RAG service unavailable'
   }
@@ -450,7 +458,9 @@ export async function generatePromptResponse(request: PromptRequest): Promise<Pr
   // Try the requested model first if it's available
   if (availableModels.includes(request.model)) {
     try {
+      if (process.env.NODE_ENV === 'development') {
       console.log(`🤖 Attempting primary model: ${request.model}${ragSource === 'rag' ? ' (with RAG context)' : ' (direct generation)'}`)
+      }
       
       let result: PromptResponse
       switch (request.model) {
@@ -467,7 +477,9 @@ export async function generatePromptResponse(request: PromptRequest): Promise<Pr
         case 'midjourney':
         case 'stable-diffusion':
           // For now, use Groq as fallback for unsupported models
+          if (process.env.NODE_ENV === 'development') {
           console.log(`Model ${request.model} not yet implemented, using Groq as fallback`)
+          }
           result = await retryWithBackoff(() => callGroq(request, ragContext))
           break
         default:
@@ -475,23 +487,29 @@ export async function generatePromptResponse(request: PromptRequest): Promise<Pr
       }
       
       // Add RAG metadata to response (for debugging/logging)
+      if (process.env.NODE_ENV === 'development') {
       if (ragSource === 'rag') {
         console.log(`✅ Primary model ${request.model} succeeded with RAG context (${ragContext.length} docs)`)
       } else {
         console.log(`✅ Primary model ${request.model} succeeded with direct generation`)
+        }
       }
       
       return result
       
     } catch (error) {
+      if (process.env.NODE_ENV === 'development') {
       console.warn(`Primary model ${request.model} failed:`, error instanceof Error ? error.message : 'Unknown error')
+      }
       
       // Try fallback models in priority order
       for (const fallbackModel of modelsToTry) {
         if (fallbackModel === request.model) continue
         
         try {
+          if (process.env.NODE_ENV === 'development') {
           console.log(`🔄 Trying fallback model: ${fallbackModel}${ragSource === 'rag' ? ' (with RAG context)' : ' (direct generation)'}`)
+          }
           
           const fallbackRequest = { ...request, model: fallbackModel }
           let result: PromptResponse
@@ -520,16 +538,20 @@ export async function generatePromptResponse(request: PromptRequest): Promise<Pr
           result.fallbackUsed = true
           result.fallbackReason = `Primary model ${request.model} failed, used ${fallbackModel} as fallback`
           
+          if (process.env.NODE_ENV === 'development') {
           if (ragSource === 'rag') {
             console.log(`✅ Fallback successful with ${fallbackModel} (RAG context: ${ragContext.length} docs)`)
           } else {
             console.log(`✅ Fallback successful with ${fallbackModel} (direct generation)`)
+            }
           }
           
           return result
           
         } catch (fallbackError) {
+          if (process.env.NODE_ENV === 'development') {
           console.warn(`Fallback model ${fallbackModel} also failed:`, fallbackError instanceof Error ? fallbackError.message : 'Unknown error')
+          }
           continue
         }
       }
@@ -541,7 +563,9 @@ export async function generatePromptResponse(request: PromptRequest): Promise<Pr
     // Requested model not available, try any available model
     for (const model of modelsToTry) {
       try {
+        if (process.env.NODE_ENV === 'development') {
         console.log(`🔄 Requested model ${request.model} not available, trying ${model}${ragSource === 'rag' ? ' (with RAG context)' : ' (direct generation)'}`)
+        }
         
         const fallbackRequest = { ...request, model }
         let result: PromptResponse
@@ -570,16 +594,20 @@ export async function generatePromptResponse(request: PromptRequest): Promise<Pr
         result.fallbackUsed = true
         result.fallbackReason = `Requested model ${request.model} not available, used ${model} instead`
         
+        if (process.env.NODE_ENV === 'development') {
         if (ragSource === 'rag') {
           console.log(`✅ Successfully used ${model} as alternative (RAG context: ${ragContext.length} docs)`)
         } else {
           console.log(`✅ Successfully used ${model} as alternative (direct generation)`)
+          }
         }
         
         return result
         
       } catch (error) {
+        if (process.env.NODE_ENV === 'development') {
         console.warn(`Model ${model} failed:`, error instanceof Error ? error.message : 'Unknown error')
+        }
         continue
       }
     }
