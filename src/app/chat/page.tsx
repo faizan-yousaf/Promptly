@@ -1248,28 +1248,28 @@ export default function ChatPage() {
           </div>
 
                      {/* Messages */}
-           <div className={`flex-1 overflow-y-auto px-2 sm:px-4 py-4 sm:py-8 ${currentSession?.messages.length === 0 ? 'flex items-center justify-center' : ''} ${scrollbarHideClasses}`}>
+           <div className={`flex-1 overflow-y-auto px-1 sm:px-4 py-2 sm:py-8 ${currentSession?.messages.length === 0 ? 'flex items-center justify-center' : ''} ${scrollbarHideClasses}`}>
              {currentSession?.messages.length === 0 ? (
-               <div className="w-full max-w-4xl mx-auto px-4 sm:px-6">
+               <div className="w-full max-w-4xl mx-auto px-2 sm:px-6">
                  {/* Welcome Section */}
-                 <div className="text-center mb-8">
-                   <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-6 bg-gradient-to-r from-cyan-400/20 to-blue-500/20 rounded-full flex items-center justify-center">
-                     <Bot className="w-8 h-8 sm:w-10 sm:h-10 text-cyan-400" />
+                 <div className="text-center mb-6 sm:mb-8">
+                   <div className="w-14 h-14 sm:w-20 sm:h-20 mx-auto mb-4 sm:mb-6 bg-gradient-to-r from-cyan-400/20 to-blue-500/20 rounded-full flex items-center justify-center">
+                     <Bot className="w-7 h-7 sm:w-10 sm:h-10 text-cyan-400" />
                    </div>
-                   <h3 className="text-xl sm:text-2xl lg:text-3xl font-bold mb-4 text-white">Welcome to Promptly</h3>
-                   <p className="text-white/70 mb-6 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto">
+                   <h3 className="text-lg sm:text-2xl lg:text-3xl font-bold mb-3 sm:mb-4 text-white">Welcome to Promptly</h3>
+                   <p className="text-white/70 mb-4 sm:mb-6 text-sm sm:text-lg leading-relaxed max-w-2xl mx-auto px-2">
                      Optimize your prompts for any AI model. Select your target model and I'll help you create the perfect prompt for the best results.
                    </p>
                  </div>
                  
                  {/* Quick Start Suggestions - Mobile Optimized */}
-                 <div className="space-y-4">
-                   <h4 className="text-sm sm:text-base font-semibold text-white/90 text-center mb-4">
+                 <div className="space-y-3 sm:space-y-4">
+                   <h4 className="text-xs sm:text-base font-semibold text-white/90 text-center mb-3 sm:mb-4 px-2">
                      Try these examples to get started:
                    </h4>
                    
                    {/* Mobile: Single column, Tablet+: Grid */}
-                   <div className="grid grid-cols-1 md:grid-cols-2 gap-3 sm:gap-4">
+                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-4">
                     {[
                       {
                         title: "React Component",
@@ -1299,14 +1299,14 @@ export default function ChatPage() {
                       <button
                         key={index}
                         onClick={() => setInputValue(suggestion.description)}
-                        className="group p-4 sm:p-5 text-left bg-white/5 hover:bg-white/10 rounded-xl border border-white/10 transition-all duration-300 hover:border-white/20 hover:shadow-lg hover:shadow-cyan-500/10 touch-target"
+                        className="group p-3 sm:p-5 text-left bg-white/5 hover:bg-white/10 rounded-xl border border-white/10 transition-all duration-300 hover:border-white/20 hover:shadow-lg hover:shadow-cyan-500/10 touch-target"
                       >
-                        <div className="flex items-start space-x-3">
-                          <div className={`w-10 h-10 rounded-lg bg-gradient-to-r ${suggestion.color} flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-200`}>
-                            <suggestion.icon className="w-5 h-5 text-white" />
+                        <div className="flex items-start space-x-2 sm:space-x-3">
+                          <div className={`w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-gradient-to-r ${suggestion.color} flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-transform duration-200`}>
+                            <suggestion.icon className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
                           </div>
                           <div className="flex-1 min-w-0">
-                            <h5 className="text-sm sm:text-base font-semibold text-white mb-1 group-hover:text-cyan-400 transition-colors">
+                            <h5 className="text-xs sm:text-base font-semibold text-white mb-1 group-hover:text-cyan-400 transition-colors">
                               {suggestion.title}
                             </h5>
                             <p className="text-xs sm:text-sm text-white/70 leading-relaxed">
@@ -1321,34 +1321,34 @@ export default function ChatPage() {
               </div>
             ) : (
               <>
-                <div className="w-full px-2 sm:px-6 space-y-3 sm:space-y-4">
+                <div className="w-full px-1 sm:px-6 space-y-2 sm:space-y-4">
                   {currentSession?.messages.map((message) => (
                     <div key={message.id} className="flex flex-col">
                       {message.isUser ? (
                         // User message - positioned on right side with responsive margins
-                        <div className="flex justify-end mb-3">
-                          <div className="flex items-end space-x-2 max-w-[90%] sm:max-w-[70%] md:max-w-[60%] mr-1 sm:mr-4 md:mr-12">
-                            <div className="bg-gradient-to-r from-cyan-500/20 to-blue-500/20 text-white px-3 sm:px-4 py-2.5 sm:py-3 rounded-2xl rounded-br-md shadow-lg border border-cyan-500/30">
-                              <div className="text-sm sm:text-base leading-relaxed">{message.content}</div>
+                        <div className="flex justify-end mb-2 sm:mb-3">
+                          <div className="flex items-end space-x-1 sm:space-x-2 max-w-[95%] sm:max-w-[70%] md:max-w-[60%] mr-0.5 sm:mr-4 md:mr-12">
+                            <div className="bg-gradient-to-r from-cyan-500/20 to-blue-500/20 text-white px-2 sm:px-4 py-2 sm:py-3 rounded-2xl rounded-br-md shadow-lg border border-cyan-500/30">
+                              <div className="text-xs sm:text-base leading-relaxed">{message.content}</div>
                             </div>
-                            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 shadow-lg flex items-center justify-center flex-shrink-0">
-                              <User className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
+                            <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 shadow-lg flex items-center justify-center flex-shrink-0">
+                              <User className="w-3 h-3 sm:w-5 sm:h-5 text-white" />
                             </div>
                           </div>
                         </div>
                       ) : (
                         // AI message - positioned on left side with responsive margins
-                        <div className="flex justify-start mb-3">
-                          <div className="flex items-start space-x-2 max-w-[95%] sm:max-w-[85%] md:max-w-[75%] ml-1 sm:ml-4 md:ml-12">
-                            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 shadow-lg flex items-center justify-center flex-shrink-0">
+                        <div className="flex justify-start mb-2 sm:mb-3">
+                          <div className="flex items-start space-x-1 sm:space-x-2 max-w-[98%] sm:max-w-[85%] md:max-w-[75%] ml-0.5 sm:ml-4 md:ml-12">
+                            <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-gradient-to-r from-cyan-400 to-blue-500 shadow-lg flex items-center justify-center flex-shrink-0">
                               <img 
                                 src="/logo.png" 
                                 alt="Promptly Logo" 
-                                className="w-4 h-4 sm:w-5 sm:h-5 filter brightness-0 invert"
+                                className="w-3 h-3 sm:w-5 sm:h-5 filter brightness-0 invert"
                               />
                             </div>
                             <div className="flex-1">
-                              <div className="markdown-enhanced text-white text-sm sm:text-base leading-relaxed">
+                              <div className="markdown-enhanced text-white text-xs sm:text-base leading-relaxed">
                                 {(() => {
                                   // Parse the content to find and extract Enhanced Prompt section
                                   const content = message.content;
@@ -1546,22 +1546,22 @@ export default function ChatPage() {
                               </div>
                               
                               {/* Action Icons for AI Messages - positioned below text */}
-                              <div className="flex items-center space-x-1 sm:space-x-2 mt-3">
+                              <div className="flex items-center space-x-1 sm:space-x-2 mt-2 sm:mt-3">
                                 <button
                                   onClick={() => copyToClipboard(message.content)}
-                                  className="p-2 sm:p-2.5 hover:bg-white/10 rounded-lg transition-colors group touch-target"
+                                  className="p-1.5 sm:p-2.5 hover:bg-white/10 rounded-lg transition-colors group touch-target"
                                   title="Copy to clipboard"
                                   aria-label="Copy to clipboard"
                                 >
-                                  <Copy className="w-4 h-4 sm:w-5 sm:h-5 text-white/60 group-hover:text-cyan-400" />
+                                  <Copy className="w-3 h-3 sm:w-5 sm:h-5 text-white/60 group-hover:text-cyan-400" />
                                 </button>
                                 <button
                                   onClick={() => openShareModal(message.content)}
-                                  className="p-2 sm:p-2.5 hover:bg-white/10 rounded-lg transition-colors group touch-target"
+                                  className="p-1.5 sm:p-2.5 hover:bg-white/10 rounded-lg transition-colors group touch-target"
                                   title="Share with other models"
                                   aria-label="Share with other models"
                                 >
-                                  <Share2 className="w-4 h-4 sm:w-5 sm:h-5 text-white/60 group-hover:text-cyan-400" />
+                                  <Share2 className="w-3 h-3 sm:w-5 sm:h-5 text-white/60 group-hover:text-cyan-400" />
                                 </button>
                               </div>
                             </div>
@@ -1595,9 +1595,9 @@ export default function ChatPage() {
           </div>
 
           {/* Configuration Panel */}
-          <div className="px-2 sm:px-4 py-3 sm:py-6 bg-black/80 backdrop-blur-xl">
+          <div className="px-1 sm:px-4 py-2 sm:py-6 bg-black/80 backdrop-blur-xl">
             {/* Configuration Controls Row - Mobile Optimized */}
-            <div className="flex items-center justify-center gap-1 sm:gap-2 overflow-x-auto pb-2 mb-3 sm:mb-4 scrollbar-hide">
+            <div className="flex items-center justify-center gap-0.5 sm:gap-2 overflow-x-auto pb-1 sm:pb-2 mb-2 sm:mb-4 scrollbar-hide">
               {/* Role Selector */}
               <div className="relative dropdown-container">
                 <button
@@ -1608,7 +1608,7 @@ export default function ChatPage() {
                     setShowTuningSelector(false);
                     setShowModelSelector(false);
                   }}
-                  className={`flex items-center space-x-1.5 sm:space-x-2 px-3 sm:px-4 py-2.5 sm:py-3 rounded-full border transition-all duration-200 text-xs sm:text-sm font-medium touch-target whitespace-nowrap ${
+                  className={`flex items-center space-x-1 sm:space-x-2 px-2 sm:px-4 py-2 sm:py-3 rounded-full border transition-all duration-200 text-xs sm:text-sm font-medium touch-target whitespace-nowrap ${
                     showRoleSelector ? 'bg-white/20 border-white/30 shadow-lg' : 'bg-white/10 border-white/20 hover:bg-white/20 hover:border-white/30'
                   }`}
                 >
@@ -1908,16 +1908,16 @@ export default function ChatPage() {
                     onChange={(e) => setInputValue(e.target.value)}
                     onKeyPress={handleKeyPress}
                     placeholder="Describe what you want to create or accomplish..."
-                    className="w-full bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-4 sm:px-6 py-3 sm:py-4 pr-20 sm:pr-24 text-white placeholder-white/40 resize-none focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-transparent transition-all duration-200 text-sm sm:text-base"
+                    className="w-full bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-3 sm:px-6 py-2.5 sm:py-4 pr-16 sm:pr-24 text-white placeholder-white/40 resize-none focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-transparent transition-all duration-200 text-sm sm:text-base"
                     rows={1}
-                    style={{ minHeight: '48px', maxHeight: '120px' }}
+                    style={{ minHeight: '44px', maxHeight: '120px' }}
                   />
                   
                   {/* Voice Input Button - Inside textarea */}
                   <button
                     onClick={toggleListening}
                     disabled={isGenerating}
-                    className={`absolute right-12 sm:right-14 top-1/2 transform -translate-y-1/2 w-8 h-8 sm:w-9 sm:h-9 rounded-full transition-all duration-200 flex items-center justify-center ${
+                    className={`absolute right-10 sm:right-14 top-1/2 transform -translate-y-1/2 w-7 h-7 sm:w-9 sm:h-9 rounded-full transition-all duration-200 flex items-center justify-center ${
                       isListening 
                         ? 'bg-red-500 hover:bg-red-600 text-white shadow-lg' 
                         : 'bg-white/10 hover:bg-white/20 text-white hover:shadow-lg'
@@ -1926,9 +1926,9 @@ export default function ChatPage() {
                     aria-label={isListening ? 'Stop recording' : 'Start voice input'}
                   >
                     {isListening ? (
-                      <MicOff className="w-4 h-4" />
+                      <MicOff className="w-3 h-3 sm:w-4 sm:h-4" />
                     ) : (
-                      <Mic className="w-4 h-4" />
+                      <Mic className="w-3 h-3 sm:w-4 sm:h-4" />
                     )}
                   </button>
                   
@@ -1936,10 +1936,10 @@ export default function ChatPage() {
                   <button
                     onClick={handleSendMessage}
                     disabled={!inputValue.trim() || isGenerating}
-                    className="absolute right-2 sm:right-3 top-1/2 transform -translate-y-1/2 w-8 h-8 sm:w-9 sm:h-9 bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-500 hover:to-blue-600 disabled:from-gray-500 disabled:to-gray-600 text-black rounded-full transition-all duration-200 disabled:cursor-not-allowed shadow-lg hover:shadow-xl flex items-center justify-center"
+                    className="absolute right-1.5 sm:right-3 top-1/2 transform -translate-y-1/2 w-7 h-7 sm:w-9 sm:h-9 bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-500 hover:to-blue-600 disabled:from-gray-500 disabled:to-gray-600 text-black rounded-full transition-all duration-200 disabled:cursor-not-allowed shadow-lg hover:shadow-xl flex items-center justify-center"
                     aria-label="Send message"
                   >
-                    <Send className="w-4 h-4" />
+                    <Send className="w-3 h-3 sm:w-4 sm:h-4" />
                   </button>
                 </div>
               </div>
