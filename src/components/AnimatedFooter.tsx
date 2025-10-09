@@ -149,7 +149,7 @@ const AnimatedFooter = () => {
             <ul className="space-y-4">
               <li><Link href="#features" className="text-gray-400 hover:text-cyan-400 transition-colors duration-200 hover:translate-x-2 transform inline-block">Features</Link></li>
               <li><Link href="/pricing" className="text-gray-400 hover:text-cyan-400 transition-colors duration-200 hover:translate-x-2 transform inline-block">Pricing</Link></li>
-              <li><Link href="/dashboard" className="text-gray-400 hover:text-cyan-400 transition-colors duration-200 hover:translate-x-2 transform inline-block">Dashboard</Link></li>
+              <li><Link href="/chat" className="text-gray-400 hover:text-cyan-400 transition-colors duration-200 hover:translate-x-2 transform inline-block">Chat</Link></li>
             </ul>
           </div>
           
