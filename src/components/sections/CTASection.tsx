@@ -48,7 +48,7 @@ export default function CTASection({ visibleElements }: CTASectionProps) {
               {/* CTA Buttons - Mobile Optimized */}
               <div className="flex flex-col sm:flex-row gap-2 sm:gap-3 justify-center items-center">
                 <Link
-                  href="/dashboard"
+                  href="/chat"
                   className="group bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-500 hover:to-blue-600 text-black px-5 sm:px-6 py-2.5 sm:py-3 rounded-xl sm:rounded-full font-semibold text-xs sm:text-base transition-all duration-300 hover:scale-105 relative overflow-hidden w-full sm:w-auto min-h-[40px] flex items-center justify-center shadow-lg hover:shadow-xl"
                 >
                   <span className="relative z-10 flex items-center">
