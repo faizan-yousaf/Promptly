@@ -15,8 +15,10 @@ interface EnvVars {
   // Clerk Authentication
   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: string;
   CLERK_SECRET_KEY: string;
+  CLERK_WEBHOOK_SECRET: string;
   
   // Application Settings
+  ADMIN_EMAIL: string;
   SITE_URL: string;
   NODE_ENV: string;
 }
@@ -60,8 +62,10 @@ export const env: EnvVars = {
   // Clerk Authentication
   NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY: process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || fileEnv.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY || '',
   CLERK_SECRET_KEY: process.env.CLERK_SECRET_KEY || fileEnv.CLERK_SECRET_KEY || '',
+  CLERK_WEBHOOK_SECRET: process.env.CLERK_WEBHOOK_SECRET || fileEnv.CLERK_WEBHOOK_SECRET || '',
   
   // Application Settings
+  ADMIN_EMAIL: process.env.ADMIN_EMAIL || fileEnv.ADMIN_EMAIL || 'admin@example.com',
   SITE_URL: process.env.SITE_URL || fileEnv.SITE_URL || 'http://localhost:3000',
   NODE_ENV: process.env.NODE_ENV || fileEnv.NODE_ENV || 'development',
 };
@@ -94,4 +98,6 @@ export function debugEnv() {
   console.log('GROQ_API_KEY:', env.GROQ_API_KEY ? '✅ Set' : '❌ Missing');
   console.log('CLERK_PUBLISHABLE_KEY:', env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY ? '✅ Set' : '❌ Missing');
   console.log('CLERK_SECRET_KEY:', env.CLERK_SECRET_KEY ? '✅ Set' : '❌ Missing');
+  console.log('CLERK_WEBHOOK_SECRET:', env.CLERK_WEBHOOK_SECRET ? '✅ Set' : '❌ Missing');
+  console.log('ADMIN_EMAIL:', env.ADMIN_EMAIL ? '✅ Set' : '❌ Missing');
 }
