@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { SignIn, useUser } from '@clerk/nextjs';
 import { useRouter } from 'next/navigation';
 
-const ADMIN_EMAIL = 'admin@example.com'; // Replace with your real admin email or use Clerk user ID
+const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@example.com';
 
 export default function AdminLoginPage() {
   const router = useRouter();
