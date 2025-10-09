@@ -131,7 +131,7 @@ export default function Docs() {
     {
       step: 2,
       title: 'Get API Key',
-      description: 'Generate your API key from the dashboard',
+      description: 'Generate your API key from the settings',
       code: 'export PROMPTLY_API_KEY="your-api-key"'
     },
     {
@@ -277,9 +277,9 @@ print(response.prompt)`,
                 <div className="mt-8 pt-8 border-t border-white/10">
                   <h3 className="text-sm font-semibold text-white mb-3">Quick Links</h3>
                   <div className="space-y-2">
-                    <a href="/dashboard" className="flex items-center text-sm text-white/60 hover:text-cyan-400 transition-colors">
+                    <a href="/chat" className="flex items-center text-sm text-white/60 hover:text-cyan-400 transition-colors">
                       <ArrowRight className="w-4 h-4 mr-2" />
-                      Try Dashboard
+                      Start Chatting
                     </a>
                     <a href="/pricing" className="flex items-center text-sm text-white/60 hover:text-cyan-400 transition-colors">
                       <ArrowRight className="w-4 h-4 mr-2" />
@@ -559,7 +559,7 @@ print(response.prompt)`,
                         </div>
                         <div>
                           <h4 className="font-semibold text-white mb-2">Configure API Keys</h4>
-                          <p className="text-white/60 text-sm">Add your model-specific API keys to the dashboard</p>
+                          <p className="text-white/60 text-sm">Add your model-specific API keys to get started</p>
                         </div>
                       </div>
                       
@@ -593,7 +593,7 @@ print(response.prompt)`,
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <a
-                href="/dashboard"
+                href="/chat"
                 className="bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-500 hover:to-blue-600 text-black px-8 py-4 rounded-full font-semibold text-lg transition-all duration-200 hover:shadow-lg hover:shadow-cyan-400/25"
               >
                 Start Building
