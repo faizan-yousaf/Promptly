@@ -81,7 +81,9 @@ ${query}
 
 export async function POST(request: NextRequest) {
   try {
-    console.log('RAG API Route called - Starting request processing');
+    if (process.env.NODE_ENV === 'development') {
+      console.log('RAG API Route called - Starting request processing');
+    }
     
     const body = await request.json();
     const { query, userInput, model = 'groq', top_k = 3, use_cache = true, style, role, language, useRAG, format }: RAGRequest = body;
