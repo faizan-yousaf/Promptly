@@ -39,7 +39,7 @@ export default function ScrollReveal({
     // Set initial state
     gsap.set(element, {
       y: isMobile ? y * 0.5 : y, // Reduce movement on mobile
-      opacity: isMobile ? 0.3 : opacity, // Start with higher opacity on mobile
+      opacity: opacity, // Use same opacity for all devices
       scale: scale
     });
 
