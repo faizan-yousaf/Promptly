@@ -1052,14 +1052,19 @@ export default function ChatPage() {
 
   // Helper function for dropdown styling
   const getDropdownClasses = (width: string = "w-40", padding: string = "p-1.5") => 
-    `absolute bottom-full left-0 mb-2 ${width} bg-black/95 backdrop-blur-xl border border-white/20 rounded-2xl shadow-xl ${padding} z-50`;
+    `absolute top-full left-0 mt-2 ${width} bg-black/95 backdrop-blur-xl border border-white/20 rounded-2xl shadow-xl ${padding} z-50`;
 
   // Add responsive scrollbar hiding utility
   const scrollbarHideClasses = "scrollbar-hide";
 
+  // Debug: Log when component mounts
+  useEffect(() => {
+    console.log('ChatPage mounted, buttons should be clickable');
+  }, []);
+
   return (
-    <div className="min-h-screen bg-black text-white">
-      <div className="flex h-screen">
+    <div className="min-h-screen bg-black text-white overflow-visible">
+      <div className="flex h-screen overflow-visible">
         {/* Mobile Sidebar Overlay */}
         {sidebarOpen && (
           <div 
@@ -1170,7 +1175,7 @@ export default function ChatPage() {
         </div>
 
         {/* Main Chat Area */}
-        <div className={`flex-1 flex flex-col bg-black transition-all duration-300 ${sidebarCollapsed ? 'lg:ml-0' : ''}`}>
+        <div className={`flex-1 flex flex-col bg-black transition-all duration-300 overflow-visible ${sidebarCollapsed ? 'lg:ml-0' : ''}`}>
           {/* Chat Header */}
           <div className="border-b border-white/10 px-3 sm:px-4 py-2 sm:py-3 bg-black/80 backdrop-blur-xl">
             <div className="flex items-center justify-between">
@@ -1595,13 +1600,28 @@ export default function ChatPage() {
           </div>
 
           {/* Configuration Panel */}
-          <div className="px-1 sm:px-4 py-2 sm:py-6 bg-black/80 backdrop-blur-xl">
+          <div className="px-1 sm:px-4 py-2 sm:py-6 bg-black/80 backdrop-blur-xl overflow-visible">
             {/* Configuration Controls Row - Mobile Optimized */}
-            <div className="flex items-center justify-center gap-0.5 sm:gap-2 overflow-x-auto pb-1 sm:pb-2 mb-2 sm:mb-4 scrollbar-hide">
+            <div className="flex items-center justify-center gap-0.5 sm:gap-2 overflow-x-auto overflow-y-visible pb-1 sm:pb-2 mb-2 sm:mb-4 scrollbar-hide">
+              {/* Debug Test Button */}
+              <button
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  console.log('DEBUG: Test button clicked!');
+                  alert('Test button works!');
+                }}
+                className="bg-red-500 hover:bg-red-600 text-white px-4 py-2 rounded-lg touch-target"
+              >
+                TEST
+              </button>
               {/* Role Selector */}
               <div className="relative dropdown-container">
                 <button
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    console.log('Role selector clicked, current state:', showRoleSelector);
                     setShowRoleSelector(!showRoleSelector);
                     setShowFormatSelector(false);
                     setShowLengthSelector(false);
@@ -1646,7 +1666,9 @@ export default function ChatPage() {
               <div className="relative flex-shrink-0 dropdown-container">
                 <button
                   onClick={(e) => {
+                    e.preventDefault();
                     e.stopPropagation();
+                    console.log('Model selector clicked, current state:', showModelSelector);
                     setShowRoleSelector(false);
                     setShowFormatSelector(false);
                     setShowLengthSelector(false);
@@ -1757,7 +1779,10 @@ export default function ChatPage() {
               {/* Length Selector */}
               <div className="relative dropdown-container">
                 <button
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    console.log('Length selector clicked, current state:', showLengthSelector);
                     setShowLengthSelector(!showLengthSelector);
                     setShowRoleSelector(false);
                     setShowFormatSelector(false);
@@ -1801,7 +1826,10 @@ export default function ChatPage() {
               {/* Tone Selector */}
               <div className="relative dropdown-container">
                 <button
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    console.log('Tuning selector clicked, current state:', showTuningSelector);
                     setShowTuningSelector(!showTuningSelector);
                     setShowRoleSelector(false);
                     setShowFormatSelector(false);
@@ -1845,7 +1873,10 @@ export default function ChatPage() {
               {/* Format Selector */}
               <div className="relative dropdown-container">
                 <button
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    console.log('Format selector clicked, current state:', showFormatSelector);
                     setShowFormatSelector(!showFormatSelector);
                     setShowRoleSelector(false);
                     setShowLengthSelector(false);
@@ -1915,7 +1946,12 @@ export default function ChatPage() {
                   
                   {/* Voice Input Button - Inside textarea */}
                   <button
-                    onClick={toggleListening}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      console.log('Voice input button clicked, isListening:', isListening);
+                      toggleListening();
+                    }}
                     disabled={isGenerating}
                     className={`absolute right-10 sm:right-14 top-1/2 transform -translate-y-1/2 w-7 h-7 sm:w-9 sm:h-9 rounded-full transition-all duration-200 flex items-center justify-center ${
                       isListening 
@@ -1934,7 +1970,12 @@ export default function ChatPage() {
                   
                   {/* Send Button - Inside textarea */}
                   <button
-                    onClick={handleSendMessage}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      console.log('Send button clicked, inputValue:', inputValue, 'isGenerating:', isGenerating);
+                      handleSendMessage();
+                    }}
                     disabled={!inputValue.trim() || isGenerating}
                     className="absolute right-1.5 sm:right-3 top-1/2 transform -translate-y-1/2 w-7 h-7 sm:w-9 sm:h-9 bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-500 hover:to-blue-600 disabled:from-gray-500 disabled:to-gray-600 text-black rounded-full transition-all duration-200 disabled:cursor-not-allowed shadow-lg hover:shadow-xl flex items-center justify-center"
                     aria-label="Send message"
