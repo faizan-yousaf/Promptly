@@ -211,13 +211,13 @@ export default function HeroSection({ mousePosition }: HeroSectionProps) {
           </h2>
           
           {/* Value proposition - smaller and subtle */}
-          <p className="font-sans text-xs sm:text-sm md:text-base text-gray-500 max-w-sm sm:max-w-md md:max-w-lg mx-auto leading-relaxed px-2 sm:px-0 tracking-wide">
+          <p className="font-sans text-xs sm:text-sm md:text-base text-gray-500 max-w-sm sm:max-w-md md:max-w-lg mx-auto leading-relaxed px-2 sm:px-0 tracking-wide -mt-2 sm:-mt-3 md:-mt-4">
             Join thousands of users who create better content with AI-powered prompt engineering
           </p>
         </div>
         
         {/* Mini chat input box */}
-        <div className="mx-auto mt-0 sm:mt-1 md:mt-1 w-full max-w-3xl">
+        <div className="mx-auto -mt-4 sm:-mt-3 md:-mt-3 w-full max-w-3xl">
           <div className="relative rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 shadow-2xl">
             <div className="px-4 sm:px-5 py-3 sm:py-4">
               <input
@@ -251,7 +251,7 @@ export default function HeroSection({ mousePosition }: HeroSectionProps) {
         </div>
 
         {/* Social Proof Section - Smaller and more compact */}
-        <div className="mt-0 sm:mt-1 md:mt-1 mb-0 sm:mb-1">
+        <div className="mt-3 sm:mt-4 md:mt-5 mb-0 sm:mb-1">
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 text-xs sm:text-sm text-gray-400">
             <div className="flex items-center gap-2">
               <Users className="w-5 h-5 text-white" />
