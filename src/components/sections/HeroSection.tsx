@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation';
 import { useAuth } from '@clerk/nextjs';
 import { Button } from "@/components/ui/Button"
 import LightRays from '@/components/LightRays'
-import { Send, Mic, MicOff } from 'lucide-react'
+import { Send, Mic, MicOff, Users } from 'lucide-react'
 import StarBorder from '@/components/StarBorder'
 
 interface HeroSectionProps {
@@ -26,6 +26,23 @@ export default function HeroSection({ mousePosition }: HeroSectionProps) {
   const [isListening, setIsListening] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [recognition, setRecognition] = useState<any>(null);
+  
+  // Typing effect states
+  const [displayedText, setDisplayedText] = useState('');
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [showCursor, setShowCursor] = useState(true);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [textIndex, setTextIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+  
+  const headings = [
+    'Create Perfect AI Prompts',
+    'Boost Your AI Results',
+    'Master Prompt Engineering',
+    'Unlock AI Potential',
+    'Generate Better Content',
+    'Transform Ideas into Reality'
+  ];
 
   // Detect device type for optimized rendering
   useEffect(() => {
@@ -44,6 +61,58 @@ export default function HeroSection({ mousePosition }: HeroSectionProps) {
   useEffect(() => {
     setIsClient(true);
   }, []);
+
+  // Cycling typing effect
+  useEffect(() => {
+    if (!isClient) return;
+
+    const typingInterval = setInterval(() => {
+      const currentText = headings[textIndex];
+      
+      if (isPaused) {
+        // Pause for 0.3 seconds after deleting
+        setTimeout(() => setIsPaused(false), 300);
+        return;
+      }
+      
+      if (!isDeleting) {
+        // Typing forward
+        if (currentIndex < currentText.length) {
+          setDisplayedText(currentText.slice(0, currentIndex + 1));
+          setCurrentIndex(currentIndex + 1);
+        } else {
+          // Finished typing, wait 2 seconds then start deleting
+          setTimeout(() => {
+            setIsDeleting(true);
+          }, 2000);
+        }
+      } else {
+        // Deleting backward - much faster speed
+        if (currentIndex > 0) {
+          setDisplayedText(currentText.slice(0, currentIndex - 1));
+          setCurrentIndex(currentIndex - 1);
+        } else {
+          // Finished deleting, move to next text
+          setIsDeleting(false);
+          setIsPaused(true);
+          setTextIndex((textIndex + 1) % headings.length);
+        }
+      }
+    }, isDeleting ? 30 : 60); // Much faster: 30ms erasing, 60ms typing per character
+
+    return () => clearInterval(typingInterval);
+  }, [currentIndex, textIndex, isDeleting, isPaused, isClient, headings]);
+
+  // Cursor blinking effect
+  useEffect(() => {
+    if (!isClient) return;
+
+    const cursorInterval = setInterval(() => {
+      setShowCursor(prev => !prev);
+    }, 400); // Blink every 400ms for smoother effect
+
+    return () => clearInterval(cursorInterval);
+  }, [isClient]);
 
   // Initialize lightweight speech recognition for hero input
   useEffect(() => {
@@ -127,37 +196,39 @@ export default function HeroSection({ mousePosition }: HeroSectionProps) {
       
       {/* Main content container with improved responsive design */}
       <div className="relative z-20 text-center max-w-7xl mx-auto w-full">
-        <div className="mb-6 sm:mb-8 md:mb-10 lg:mb-12">
-          {/* Main heading with fluid typography and gradient text */}
-          <h1 className="font-sans text-4xl xs:text-5xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-9xl font-bold mb-2 sm:mb-3 md:mb-5 tracking-tight leading-tight">
-            <span className="bg-gradient-to-r from-cyan-300 via-sky-300 to-indigo-400 bg-clip-text text-transparent">
+        <div className="mb-6 sm:mb-8 md:mb-10 lg:mb-12 mt-12 sm:mt-16 md:mt-20 lg:mt-24">
+          {/* Main brand name - larger and more prominent */}
+          <h1 className="font-sans text-5xl xs:text-6xl sm:text-7xl md:text-8xl lg:text-9xl xl:text-[10rem] font-black mb-3 sm:mb-4 md:mb-6 tracking-tight leading-[0.8]">
+            <span className="text-white drop-shadow-2xl">
               Promptly
             </span>
           </h1>
           
-          {/* Description */}
-          <p className="font-sans text-sm sm:text-base md:text-lg lg:text-xl text-gray-300 max-w-xs sm:max-w-md md:max-w-2xl lg:max-w-3xl xl:max-w-4xl mx-auto leading-relaxed sm:leading-loose px-2 sm:px-0">
-            Transform your ideas into professional prompts with advanced AI technology
+          {/* Compelling headline - smaller */}
+          <h2 className="font-mono text-base sm:text-lg md:text-xl lg:text-2xl font-medium mb-4 sm:mb-6 text-gray-300 leading-tight tracking-wide">
+            {displayedText}
+            <span className={`inline-block w-0.5 h-6 bg-gray-300 ml-1 ${showCursor ? 'opacity-100' : 'opacity-0'} transition-opacity duration-100`}></span>
+          </h2>
+          
+          {/* Value proposition - smaller and subtle */}
+          <p className="font-sans text-xs sm:text-sm md:text-base text-gray-500 max-w-sm sm:max-w-md md:max-w-lg mx-auto leading-relaxed px-2 sm:px-0 tracking-wide">
+            Join thousands of users who create better content with AI-powered prompt engineering
           </p>
         </div>
         
         {/* Mini chat input box */}
-        <div className="mx-auto mt-6 sm:mt-8 md:mt-10 w-full max-w-3xl">
+        <div className="mx-auto mt-0 sm:mt-1 md:mt-1 w-full max-w-3xl">
           <div className="relative rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 shadow-2xl">
             <div className="px-4 sm:px-5 py-3 sm:py-4">
               <input
                 type="text"
                 value={heroInput}
                 onChange={(e) => setHeroInput(e.target.value)}
-                placeholder="Make me a landing page, summarize notes, draft an email..."
-                className="w-full bg-transparent text-white placeholder-white/50 outline-none text-sm sm:text-base"
+                placeholder="Paste your existing prompt or type a new one..."
+                className="w-full bg-transparent text-white placeholder-white/60 outline-none text-sm sm:text-base"
               />
             </div>
-            <div className="flex items-center justify-between px-3 sm:px-4 pb-3 sm:pb-4">
-              <div className="flex items-center gap-2">
-                <button className="text-[11px] sm:text-xs text-white/70 bg-white/10 hover:bg-white/15 border border-white/20 px-2.5 py-1 rounded-lg">Tools</button>
-                <button className="text-[11px] sm:text-xs text-white/70 bg-white/10 hover:bg-white/15 border border-white/20 px-2.5 py-1 rounded-lg">Import</button>
-              </div>
+            <div className="flex items-center justify-end px-3 sm:px-4 pb-3 sm:pb-4">
               <div className="flex items-center gap-2">
                 <button
                   onClick={toggleListening}
@@ -179,13 +250,33 @@ export default function HeroSection({ mousePosition }: HeroSectionProps) {
           </div>
         </div>
 
-        {/* CTA Button with responsive sizing */}
-        <div className="mt-5 sm:mt-6 md:mt-8 lg:mt-10">
+        {/* Social Proof Section - Smaller and more compact */}
+        <div className="mt-0 sm:mt-1 md:mt-1 mb-0 sm:mb-1">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 text-xs sm:text-sm text-gray-400">
+            <div className="flex items-center gap-2">
+              <Users className="w-5 h-5 text-white" />
+              <span className="font-medium">1.2k+ users</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="flex text-yellow-400 text-sm">
+                ★★★★★
+              </div>
+              <span className="font-medium">4.9/5 rating</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse shadow-lg"></div>
+              <span className="font-medium">100% uptime</span>
+            </div>
+          </div>
+        </div>
+
+        {/* CTA Button - smaller and more compact */}
+        <div className="mt-2 sm:mt-3 md:mt-4">
           {isLoaded && isSignedIn ? (
             <Link href="/chat" target="_blank">
               <StarBorder
                 as="div"
-                className="cursor-pointer inline-block text-[4px] sm:text-[5px] md:text-[6px] lg:text-[7px] px-1 sm:px-1 md:px-1.5 py-0.5 sm:py-0.5 md:py-0.5 transition-all duration-300 hover:scale-105 active:scale-95"
+                className="cursor-pointer inline-block text-[4px] sm:text-[5px] md:text-[6px] lg:text-[7px] px-1.5 sm:px-2 md:px-2.5 py-0.5 sm:py-1 md:py-1.5 transition-all duration-300 hover:scale-105 active:scale-95"
                 color="cyan"
                 speed="5s"
               >
@@ -196,7 +287,7 @@ export default function HeroSection({ mousePosition }: HeroSectionProps) {
             <Link href="/sign-up">
               <StarBorder
                 as="div"
-                className="cursor-pointer inline-block text-[4px] sm:text-[5px] md:text-[6px] lg:text-[7px] px-1 sm:px-1 md:px-1.5 py-0.5 sm:py-0.5 md:py-0.5 transition-all duration-300 hover:scale-105 active:scale-95"
+                className="cursor-pointer inline-block text-[4px] sm:text-[5px] md:text-[6px] lg:text-[7px] px-1.5 sm:px-2 md:px-2.5 py-0.5 sm:py-1 md:py-1.5 transition-all duration-300 hover:scale-105 active:scale-95"
                 color="cyan"
                 speed="5s"
               >
@@ -208,8 +299,9 @@ export default function HeroSection({ mousePosition }: HeroSectionProps) {
         
         {/* Additional mobile-optimized content */}
         {isMobile && (
-          <div className="mt-6 text-xs text-gray-400 max-w-xs mx-auto">
-            <p>Tap to start generating AI prompts</p>
+          <div className="mt-8 text-center">
+            <p className="text-sm text-gray-400 mb-3 font-medium">✨ Trusted by professionals worldwide</p>
+            <p className="text-xs text-gray-500">Tap above to start creating better AI prompts</p>
           </div>
         )}
       </div>
