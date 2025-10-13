@@ -1070,16 +1070,6 @@ export default function ChatPage() {
     const dropdownWidthPx = dropdownWidth === "w-60" ? 240 : 160;
     const leftPosition = Math.max(10, rect.left + (rect.width / 2) - (dropdownWidthPx / 2));
     
-    console.log('Button position:', {
-      top: rect.top,
-      left: rect.left,
-      width: rect.width,
-      height: rect.height,
-      bottom: rect.bottom,
-      calculatedTop: rect.top - 10,
-      calculatedLeft: leftPosition
-    });
-    
     return {
       top: rect.top - 10,
       left: leftPosition,
@@ -1630,10 +1620,10 @@ export default function ChatPage() {
           </div>
 
           {/* Configuration Panel */}
-          {/* Configuration Controls Row - Mobile Optimized */}
-          <div className="flex items-center justify-center gap-0.5 sm:gap-1.5 overflow-x-auto overflow-y-visible pb-1 sm:pb-1.5 mb-1.5 sm:mb-3 scrollbar-hide">
-            {/* Role Selector */}
-            <div className="relative dropdown-container">
+            {/* Configuration Controls Row - Mobile Optimized */}
+          <div className="flex items-center justify-center gap-1.5 overflow-x-auto overflow-y-visible pb-1.5 mb-1 scrollbar-hide">
+              {/* Role Selector */}
+              <div className="relative dropdown-container">
                 <button
                   ref={roleButtonRef}
                   onClick={(e) => {
@@ -1645,60 +1635,16 @@ export default function ChatPage() {
                     setShowTuningSelector(false);
                     setShowModelSelector(false);
                   }}
-                  className={`flex items-center space-x-1 sm:space-x-1.5 px-1.5 sm:px-3 py-1.5 sm:py-2.5 rounded-full border transition-all duration-200 text-xs font-medium touch-target whitespace-nowrap ${
+                  className={`flex items-center space-x-1.5 px-3 py-2.5 rounded-full border transition-all duration-200 text-xs font-medium touch-target whitespace-nowrap ${
                     showRoleSelector ? 'bg-white/20 border-white/30 shadow-lg' : 'bg-white/10 border-white/20 hover:bg-white/20 hover:border-white/30'
                   }`}
                 >
-                  <User className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-white/60" />
+                  <User className="w-3.5 h-3.5 text-white/60" />
                   <span className="text-white">Role</span>
-                  <ChevronDown className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-white/60" />
+                  <ChevronDown className="w-3.5 h-3.5 text-white/60" />
                 </button>
                 
-                {/* Debug: Button position indicator */}
-                {showRoleSelector && (
-                  <>
-                    <div 
-                      style={{
-                        position: 'fixed',
-                        top: '10px',
-                        left: '10px',
-                        backgroundColor: 'red',
-                        color: 'white',
-                        padding: '10px',
-                        zIndex: 99999,
-                        fontSize: '12px'
-                      }}
-                    >
-                      Button Debug Info
-                    </div>
-                    {/* Visual button position indicator */}
-                    <div 
-                      style={{
-                        position: 'fixed',
-                        top: roleButtonRef.current?.getBoundingClientRect().top + 'px',
-                        left: roleButtonRef.current?.getBoundingClientRect().left + 'px',
-                        width: roleButtonRef.current?.getBoundingClientRect().width + 'px',
-                        height: roleButtonRef.current?.getBoundingClientRect().height + 'px',
-                        border: '3px solid yellow',
-                        backgroundColor: 'rgba(255, 255, 0, 0.2)',
-                        zIndex: 99998,
-                        pointerEvents: 'none'
-                      }}
-                    />
-                  </>
-                )}
-
-                {/* Debug indicator for button position */}
-                {showRoleSelector && roleButtonRef.current && (
-                  <div 
-                    className="fixed w-4 h-4 bg-yellow-400 z-[200] pointer-events-none"
-                    style={{
-                      top: roleButtonRef.current.getBoundingClientRect().top + (roleButtonRef.current.getBoundingClientRect().height / 2) - 8,
-                      left: roleButtonRef.current.getBoundingClientRect().left + (roleButtonRef.current.getBoundingClientRect().width / 2) - 8
-                    }}
-                  />
-                )}
-
+                
                 {/* Role Dropdown */}
                 {showRoleSelector && (
                   <div 
@@ -1740,11 +1686,11 @@ export default function ChatPage() {
                     setShowTuningSelector(false);
                     setShowModelSelector(!showModelSelector);
                   }}
-                  className="flex items-center space-x-1 sm:space-x-1.5 px-2.5 sm:px-3 py-2 sm:py-2.5 bg-white/10 hover:bg-white/20 rounded-full border border-white/20 transition-all duration-200 text-xs font-medium hover:border-white/30 touch-target whitespace-nowrap"
+                  className="flex items-center space-x-1.5 px-3 py-2.5 bg-white/10 hover:bg-white/20 rounded-full border border-white/20 transition-all duration-200 text-xs font-medium hover:border-white/30 touch-target whitespace-nowrap"
                 >
-                  <Code className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-white/60" />
+                  <Code className="w-3.5 h-3.5 text-white/60" />
                   <span className="text-white">Model</span>
-                  <ChevronDown className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-white/60" />
+                  <ChevronDown className="w-3.5 h-3.5 text-white/60" />
                 </button>
                 
                 {/* Model Dropdown */}
@@ -1857,13 +1803,13 @@ export default function ChatPage() {
                     setShowTuningSelector(false);
                     setShowModelSelector(false);
                   }}
-                  className={`flex items-center space-x-1 sm:space-x-1.5 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-full border transition-all duration-200 text-xs font-medium touch-target whitespace-nowrap ${
+                  className={`flex items-center space-x-1.5 px-3 py-2.5 rounded-full border transition-all duration-200 text-xs font-medium touch-target whitespace-nowrap ${
                     showLengthSelector ? 'bg-white/20 border-white/30 shadow-lg' : 'bg-white/10 border-white/20 hover:bg-white/20 hover:border-white/30'
                   }`}
                 >
-                  <MessageSquare className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-white/60" />
+                  <MessageSquare className="w-3.5 h-3.5 text-white/60" />
                   <span className="text-white">Length</span>
-                  <ChevronDown className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-white/60" />
+                  <ChevronDown className="w-3.5 h-3.5 text-white/60" />
                 </button>
                 
                 {/* Length Dropdown */}
@@ -1907,13 +1853,13 @@ export default function ChatPage() {
                     setShowLengthSelector(false);
                     setShowModelSelector(false);
                   }}
-                  className={`flex items-center space-x-1 sm:space-x-1.5 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-full border transition-all duration-200 text-xs font-medium touch-target whitespace-nowrap ${
+                  className={`flex items-center space-x-1.5 px-3 py-2.5 rounded-full border transition-all duration-200 text-xs font-medium touch-target whitespace-nowrap ${
                     showTuningSelector ? 'bg-white/20 border-white/30 shadow-lg' : 'bg-white/10 border-white/20 hover:bg-white/20 hover:border-white/30'
                   }`}
                 >
-                  <Palette className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-white/60" />
+                  <Palette className="w-3.5 h-3.5 text-white/60" />
                   <span className="text-white">Tone</span>
-                  <ChevronDown className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-white/60" />
+                  <ChevronDown className="w-3.5 h-3.5 text-white/60" />
                 </button>
                 
                 {/* Tuning Dropdown */}
@@ -1957,13 +1903,13 @@ export default function ChatPage() {
                     setShowTuningSelector(false);
                     setShowModelSelector(false);
                   }}
-                  className={`flex items-center space-x-1 sm:space-x-1.5 px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-full border transition-all duration-200 text-xs font-medium touch-target whitespace-nowrap ${
+                  className={`flex items-center space-x-1.5 px-3 py-2.5 rounded-full border transition-all duration-200 text-xs font-medium touch-target whitespace-nowrap ${
                     showFormatSelector ? 'bg-white/20 border-white/30 shadow-lg' : 'bg-white/10 border-white/20 hover:bg-white/20 hover:border-white/30'
                   }`}
                 >
-                  <FileText className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-white/60" />
+                  <FileText className="w-3.5 h-3.5 text-white/60" />
                   <span className="text-white">Format</span>
-                  <ChevronDown className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-white/60" />
+                  <ChevronDown className="w-3.5 h-3.5 text-white/60" />
                 </button>
                 
                 {/* Format Dropdown */}
@@ -1993,9 +1939,9 @@ export default function ChatPage() {
                   </div>
                 )}
               </div>
-          </div>
+            </div>
 
-          {/* Voice Input Indicator */}
+              {/* Voice Input Indicator */}
               {isRecording && (
                 <div className="mb-3 p-3 sm:p-4 bg-red-500/20 border border-red-500/30 rounded-full flex items-center justify-center space-x-2 sm:space-x-3">
                   <div className="w-2 h-2 sm:w-3 sm:h-3 bg-red-500 rounded-full animate-pulse"></div>
@@ -2005,15 +1951,15 @@ export default function ChatPage() {
               )}
 
               {/* Input Area */}
-              <div className="flex items-center justify-center px-1.5 sm:px-3">
-                <div className="relative flex-1 max-w-4xl">
+              <div className="flex items-center justify-center px-3 mb-6">
+                <div className="relative flex-1 max-w-2xl">
                   <textarea
                     ref={inputRef}
                     value={inputValue}
                     onChange={(e) => setInputValue(e.target.value)}
                     onKeyPress={handleKeyPress}
                     placeholder="Describe what you want to create or accomplish..."
-                    className="w-full bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-2.5 sm:px-5 py-2 sm:py-3 pr-14 sm:pr-20 text-white placeholder-white/40 resize-none focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-transparent transition-all duration-200 text-xs sm:text-sm"
+                    className="w-full bg-white/10 backdrop-blur-sm border border-white/20 rounded-full px-5 py-3 pr-20 text-white placeholder-white/40 resize-none focus:outline-none focus:ring-2 focus:ring-cyan-400/50 focus:border-transparent transition-all duration-200 text-sm"
                     rows={1}
                     style={{ minHeight: '37px', maxHeight: '102px' }}
                   />
@@ -2026,7 +1972,7 @@ export default function ChatPage() {
                       toggleListening();
                     }}
                     disabled={isGenerating}
-                    className={`absolute right-8.5 sm:right-12 top-1/2 transform -translate-y-1/2 w-6 h-6 sm:w-7.5 sm:h-7.5 rounded-full transition-all duration-200 flex items-center justify-center ${
+                    className={`absolute right-12 top-1/2 transform -translate-y-1/2 w-7.5 h-7.5 rounded-full transition-all duration-200 flex items-center justify-center ${
                       isListening 
                         ? 'bg-red-500 hover:bg-red-600 text-white shadow-lg' 
                         : 'bg-white/10 hover:bg-white/20 text-white hover:shadow-lg'
@@ -2035,9 +1981,9 @@ export default function ChatPage() {
                     aria-label={isListening ? 'Stop recording' : 'Start voice input'}
                   >
                     {isListening ? (
-                      <MicOff className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5" />
+                      <MicOff className="w-3.5 h-3.5" />
                     ) : (
-                      <Mic className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5" />
+                      <Mic className="w-3.5 h-3.5" />
                     )}
                   </button>
                   
@@ -2049,13 +1995,13 @@ export default function ChatPage() {
                       handleSendMessage();
                     }}
                     disabled={!inputValue.trim() || isGenerating}
-                    className="absolute right-1 sm:right-2.5 top-1/2 transform -translate-y-1/2 w-6 h-6 sm:w-7.5 sm:h-7.5 bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-500 hover:to-blue-600 disabled:from-gray-500 disabled:to-gray-600 text-black rounded-full transition-all duration-200 disabled:cursor-not-allowed shadow-lg hover:shadow-xl flex items-center justify-center"
+                    className="absolute right-2.5 top-1/2 transform -translate-y-1/2 w-7.5 h-7.5 bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-500 hover:to-blue-600 disabled:from-gray-500 disabled:to-gray-600 text-black rounded-full transition-all duration-200 disabled:cursor-not-allowed shadow-lg hover:shadow-xl flex items-center justify-center"
                     aria-label="Send message"
                   >
-                    <Send className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5" />
+                    <Send className="w-3.5 h-3.5" />
                   </button>
-                </div>
               </div>
+          </div>
         </div>
       </div>
       
