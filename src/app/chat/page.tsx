@@ -1972,18 +1972,18 @@ export default function ChatPage() {
                       toggleListening();
                     }}
                     disabled={isGenerating}
-                    className={`absolute right-12 top-1/2 transform -translate-y-1/2 w-7.5 h-7.5 rounded-full transition-all duration-200 flex items-center justify-center ${
+                    className={`absolute right-12 top-1/2 transform -translate-y-1/2 w-8 h-8 rounded-full transition-all duration-300 flex items-center justify-center backdrop-blur-sm ${
                       isListening 
-                        ? 'bg-red-500 hover:bg-red-600 text-white shadow-lg' 
-                        : 'bg-white/10 hover:bg-white/20 text-white hover:shadow-lg'
-                    } disabled:opacity-50 disabled:cursor-not-allowed`}
+                        ? 'bg-red-500/90 hover:bg-red-600/90 text-white shadow-lg shadow-red-500/25 border border-red-400/30' 
+                        : 'bg-white/15 hover:bg-white/25 text-white/80 hover:text-white shadow-md hover:shadow-lg border border-white/20 hover:border-white/30'
+                    } disabled:opacity-50 disabled:cursor-not-allowed hover:scale-105 active:scale-95`}
                     title={isListening ? 'Stop recording' : 'Start voice input'}
                     aria-label={isListening ? 'Stop recording' : 'Start voice input'}
                   >
                     {isListening ? (
-                      <MicOff className="w-3.5 h-3.5" />
+                      <MicOff className="w-4 h-4" />
                     ) : (
-                      <Mic className="w-3.5 h-3.5" />
+                      <Mic className="w-4 h-4" />
                     )}
                   </button>
                   
@@ -1995,10 +1995,10 @@ export default function ChatPage() {
                       handleSendMessage();
                     }}
                     disabled={!inputValue.trim() || isGenerating}
-                    className="absolute right-2.5 top-1/2 transform -translate-y-1/2 w-7.5 h-7.5 bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-500 hover:to-blue-600 disabled:from-gray-500 disabled:to-gray-600 text-black rounded-full transition-all duration-200 disabled:cursor-not-allowed shadow-lg hover:shadow-xl flex items-center justify-center"
+                    className="absolute right-2.5 top-1/2 transform -translate-y-1/2 w-8 h-8 bg-gradient-to-r from-cyan-400 to-blue-500 hover:from-cyan-500 hover:to-blue-600 disabled:from-gray-500/60 disabled:to-gray-600/60 text-white rounded-full transition-all duration-300 disabled:cursor-not-allowed shadow-lg hover:shadow-xl hover:shadow-cyan-500/25 flex items-center justify-center backdrop-blur-sm border border-cyan-400/20 hover:border-cyan-300/40 hover:scale-105 active:scale-95 disabled:hover:scale-100"
                     aria-label="Send message"
                   >
-                    <Send className="w-3.5 h-3.5" />
+                    <Send className="w-4 h-4" />
                   </button>
               </div>
           </div>
