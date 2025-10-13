@@ -36,32 +36,36 @@ export default function ScrollReveal({
     // Check if mobile device
     const isMobile = window.innerWidth < 768;
     
-    // Set initial state
+    // On mobile, make sections immediately visible to prevent blank space
+    if (isMobile) {
+      gsap.set(element, {
+        y: 0,
+        opacity: 1,
+        scale: 1
+      });
+      return; // Skip animation on mobile
+    }
+    
+    // Set initial state for desktop
     gsap.set(element, {
-      y: isMobile ? y * 0.5 : y, // Reduce movement on mobile
-      opacity: opacity, // Use same opacity for all devices
+      y: y,
+      opacity: opacity,
       scale: scale
     });
 
-    // Create scroll trigger animation
+    // Create scroll trigger animation for desktop only
     gsap.to(element, {
       y: 0,
       opacity: 1,
       scale: 1,
-      duration: isMobile ? duration * 0.8 : duration, // Faster animation on mobile
-      delay: isMobile ? delay * 0.5 : delay, // Less delay on mobile
+      duration: duration,
+      delay: delay,
       ease: 'power2.out',
       scrollTrigger: {
         trigger: element,
-        start: isMobile ? 'top 90%' : 'top 80%', // Earlier trigger on mobile
+        start: 'top 80%',
         end: 'bottom 20%',
-        toggleActions: 'play none none reverse',
-        // Force animation on mobile even if not fully visible
-        onEnter: () => {
-          if (isMobile) {
-            gsap.set(element, { opacity: 1, y: 0, scale: 1 });
-          }
-        }
+        toggleActions: 'play none none reverse'
       }
     });
 
