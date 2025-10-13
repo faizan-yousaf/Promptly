@@ -123,6 +123,14 @@ export default function ChatPage() {
   const formatDropdownRef = useRef<HTMLDivElement>(null);
   const lengthDropdownRef = useRef<HTMLDivElement>(null);
   const tuningDropdownRef = useRef<HTMLDivElement>(null);
+  const modelDropdownRef = useRef<HTMLDivElement>(null);
+  
+  // Button refs for positioning
+  const roleButtonRef = useRef<HTMLButtonElement | null>(null);
+  const modelButtonRef = useRef<HTMLButtonElement | null>(null);
+  const lengthButtonRef = useRef<HTMLButtonElement | null>(null);
+  const tuningButtonRef = useRef<HTMLButtonElement | null>(null);
+  const formatButtonRef = useRef<HTMLButtonElement | null>(null);
 
   // Copy and share functions
   const copyToClipboard = async (text: string) => {
@@ -1052,7 +1060,32 @@ export default function ChatPage() {
 
   // Helper function for dropdown styling
   const getDropdownClasses = (width: string = "w-40", padding: string = "p-1.5") => 
-    `absolute top-full left-0 mt-2 ${width} bg-black/95 backdrop-blur-xl border border-white/20 rounded-2xl shadow-xl ${padding} z-50`;
+    `fixed ${width} bg-black/95 backdrop-blur-xl border border-white/20 rounded-2xl shadow-xl ${padding} z-[100]`;
+
+  // Helper function to get dropdown position - simplified approach
+  const getDropdownPosition = (buttonRef: any, dropdownWidth: string = "w-40") => {
+    if (!buttonRef.current) return { top: 0, left: 0 };
+    
+    const rect = buttonRef.current.getBoundingClientRect();
+    const dropdownWidthPx = dropdownWidth === "w-60" ? 240 : 160;
+    const leftPosition = Math.max(10, rect.left + (rect.width / 2) - (dropdownWidthPx / 2));
+    
+    console.log('Button position:', {
+      top: rect.top,
+      left: rect.left,
+      width: rect.width,
+      height: rect.height,
+      bottom: rect.bottom,
+      calculatedTop: rect.top - 10,
+      calculatedLeft: leftPosition
+    });
+    
+    return {
+      top: rect.top - 10,
+      left: leftPosition,
+      transform: 'translateY(-100%)'
+    };
+  };
 
   // Add responsive scrollbar hiding utility
   const scrollbarHideClasses = "scrollbar-hide";
@@ -1597,12 +1630,12 @@ export default function ChatPage() {
           </div>
 
           {/* Configuration Panel */}
-          <div className="px-1 sm:px-3 py-1.5 sm:py-5 bg-black/80 backdrop-blur-xl overflow-visible">
-            {/* Configuration Controls Row - Mobile Optimized */}
-            <div className="flex items-center justify-center gap-0.5 sm:gap-1.5 overflow-x-auto overflow-y-visible pb-1 sm:pb-1.5 mb-1.5 sm:mb-3 scrollbar-hide">
-              {/* Role Selector */}
-              <div className="relative dropdown-container">
+          {/* Configuration Controls Row - Mobile Optimized */}
+          <div className="flex items-center justify-center gap-0.5 sm:gap-1.5 overflow-x-auto overflow-y-visible pb-1 sm:pb-1.5 mb-1.5 sm:mb-3 scrollbar-hide">
+            {/* Role Selector */}
+            <div className="relative dropdown-container">
                 <button
+                  ref={roleButtonRef}
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
@@ -1617,13 +1650,61 @@ export default function ChatPage() {
                   }`}
                 >
                   <User className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-white/60" />
-                  <span className="text-white">{getCurrentOption('role')?.label || 'Role'}</span>
+                  <span className="text-white">Role</span>
                   <ChevronDown className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-white/60" />
                 </button>
                 
+                {/* Debug: Button position indicator */}
+                {showRoleSelector && (
+                  <>
+                    <div 
+                      style={{
+                        position: 'fixed',
+                        top: '10px',
+                        left: '10px',
+                        backgroundColor: 'red',
+                        color: 'white',
+                        padding: '10px',
+                        zIndex: 99999,
+                        fontSize: '12px'
+                      }}
+                    >
+                      Button Debug Info
+                    </div>
+                    {/* Visual button position indicator */}
+                    <div 
+                      style={{
+                        position: 'fixed',
+                        top: roleButtonRef.current?.getBoundingClientRect().top + 'px',
+                        left: roleButtonRef.current?.getBoundingClientRect().left + 'px',
+                        width: roleButtonRef.current?.getBoundingClientRect().width + 'px',
+                        height: roleButtonRef.current?.getBoundingClientRect().height + 'px',
+                        border: '3px solid yellow',
+                        backgroundColor: 'rgba(255, 255, 0, 0.2)',
+                        zIndex: 99998,
+                        pointerEvents: 'none'
+                      }}
+                    />
+                  </>
+                )}
+
+                {/* Debug indicator for button position */}
+                {showRoleSelector && roleButtonRef.current && (
+                  <div 
+                    className="fixed w-4 h-4 bg-yellow-400 z-[200] pointer-events-none"
+                    style={{
+                      top: roleButtonRef.current.getBoundingClientRect().top + (roleButtonRef.current.getBoundingClientRect().height / 2) - 8,
+                      left: roleButtonRef.current.getBoundingClientRect().left + (roleButtonRef.current.getBoundingClientRect().width / 2) - 8
+                    }}
+                  />
+                )}
+
                 {/* Role Dropdown */}
                 {showRoleSelector && (
-                  <div className={getDropdownClasses()}>
+                  <div 
+                    className={getDropdownClasses()}
+                    style={getDropdownPosition(roleButtonRef, "w-40")}
+                  >
                     {roleOptions.map((option) => (
                       <button
                         key={option.value}
@@ -1649,6 +1730,7 @@ export default function ChatPage() {
               {/* Model Selector */}
               <div className="relative flex-shrink-0 dropdown-container">
                 <button
+                  ref={modelButtonRef}
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
@@ -1661,13 +1743,16 @@ export default function ChatPage() {
                   className="flex items-center space-x-1 sm:space-x-1.5 px-2.5 sm:px-3 py-2 sm:py-2.5 bg-white/10 hover:bg-white/20 rounded-full border border-white/20 transition-all duration-200 text-xs font-medium hover:border-white/30 touch-target whitespace-nowrap"
                 >
                   <Code className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-white/60" />
-                  <span className="text-white">{getCurrentOption('model')?.label || 'Model'}</span>
+                  <span className="text-white">Model</span>
                   <ChevronDown className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-white/60" />
                 </button>
                 
                 {/* Model Dropdown */}
                 {showModelSelector && (
-                  <div className={`${getDropdownClasses("w-60", "p-2")} max-h-60 overflow-y-auto rounded-2xl`}>
+                  <div 
+                    className={`${getDropdownClasses("w-60", "p-2")} max-h-60 overflow-y-auto rounded-2xl`}
+                    style={getDropdownPosition(modelButtonRef, "w-60")}
+                  >
                     <div className="text-xs font-semibold text-white/70 mb-3 px-2 uppercase tracking-wide">Popular LLMs</div>
                     <div className="grid grid-cols-1 gap-1 mb-4">
                       {['chatgpt', 'claude', 'gemini', 'groq', 'qwen'].map((model) => (
@@ -1762,6 +1847,7 @@ export default function ChatPage() {
               {/* Length Selector */}
               <div className="relative dropdown-container">
                 <button
+                  ref={lengthButtonRef}
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
@@ -1776,13 +1862,16 @@ export default function ChatPage() {
                   }`}
                 >
                   <MessageSquare className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-white/60" />
-                  <span className="text-white">{getCurrentOption('length')?.label || 'Length'}</span>
+                  <span className="text-white">Length</span>
                   <ChevronDown className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-white/60" />
                 </button>
                 
                 {/* Length Dropdown */}
                 {showLengthSelector && (
-                  <div className={getDropdownClasses()}>
+                  <div 
+                    className={getDropdownClasses()}
+                    style={getDropdownPosition(lengthButtonRef, "w-40")}
+                  >
                     {lengthOptions.map((option) => (
                       <button
                         key={option.value}
@@ -1808,6 +1897,7 @@ export default function ChatPage() {
               {/* Tone Selector */}
               <div className="relative dropdown-container">
                 <button
+                  ref={tuningButtonRef}
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
@@ -1822,13 +1912,16 @@ export default function ChatPage() {
                   }`}
                 >
                   <Palette className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-white/60" />
-                  <span className="text-white">{getCurrentOption('tuning')?.label || 'Tone'}</span>
+                  <span className="text-white">Tone</span>
                   <ChevronDown className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-white/60" />
                 </button>
                 
                 {/* Tuning Dropdown */}
                 {showTuningSelector && (
-                  <div className={getDropdownClasses()}>
+                  <div 
+                    className={getDropdownClasses()}
+                    style={getDropdownPosition(tuningButtonRef, "w-40")}
+                  >
                     {tuningOptions.map((option) => (
                       <button
                         key={option.value}
@@ -1854,6 +1947,7 @@ export default function ChatPage() {
               {/* Format Selector */}
               <div className="relative dropdown-container">
                 <button
+                  ref={formatButtonRef}
                   onClick={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
@@ -1868,13 +1962,16 @@ export default function ChatPage() {
                   }`}
                 >
                   <FileText className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-white/60" />
-                  <span className="text-white">{getCurrentOption('format')?.label || 'Format'}</span>
+                  <span className="text-white">Format</span>
                   <ChevronDown className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 text-white/60" />
                 </button>
                 
                 {/* Format Dropdown */}
                 {showFormatSelector && (
-                  <div className={getDropdownClasses()}>
+                  <div 
+                    className={getDropdownClasses()}
+                    style={getDropdownPosition(formatButtonRef, "w-40")}
+                  >
                     {formatOptions.map((option) => (
                       <button
                         key={option.value}
@@ -1896,12 +1993,9 @@ export default function ChatPage() {
                   </div>
                 )}
               </div>
+          </div>
 
-            </div>
-
-            
-
-              {/* Voice Input Indicator */}
+          {/* Voice Input Indicator */}
               {isRecording && (
                 <div className="mb-3 p-3 sm:p-4 bg-red-500/20 border border-red-500/30 rounded-full flex items-center justify-center space-x-2 sm:space-x-3">
                   <div className="w-2 h-2 sm:w-3 sm:h-3 bg-red-500 rounded-full animate-pulse"></div>
@@ -1962,7 +2056,6 @@ export default function ChatPage() {
                   </button>
                 </div>
               </div>
-          </div>
         </div>
       </div>
       
