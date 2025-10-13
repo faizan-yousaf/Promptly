@@ -86,8 +86,24 @@ const Navigation: React.FC<NavigationProps> = ({ currentPage = 'home' }) => {
                     <UserButton 
                       appearance={{
                         elements: {
-                          userButtonAvatarBox: "w-8 h-8",
+                          userButtonAvatarBox: "w-8 h-8 rounded-full",
                           userButtonTrigger: "focus:shadow-none",
+                          userButtonPopoverCard: "bg-white border border-gray-300 shadow-xl rounded-lg",
+                          userButtonPopoverMain: "bg-white text-black",
+                          userButtonPopoverActionButton: "text-black hover:bg-gray-100 border-none",
+                          userButtonPopoverActionButtonText: "text-black font-medium",
+                          userButtonPopoverActionButtonIcon: "text-black",
+                          userButtonPopoverFooter: "bg-white border-t border-gray-200 text-black",
+                          userButtonPopoverCardArrow: "fill-white",
+                          userButtonPopoverCardArrowBox: "fill-white",
+                          userButtonPopoverActionButtonIconBox: "text-black",
+                          userButtonPopoverActionButtonTextContainer: "text-black",
+                          userButtonPopoverHeader: "bg-white text-black",
+                          userButtonPopoverHeaderTitle: "text-black font-semibold",
+                          userButtonPopoverHeaderSubtitle: "text-gray-600",
+                          userButtonPopoverFooterAction: "text-black hover:bg-gray-100",
+                          userButtonPopoverFooterActionText: "text-black",
+                          userButtonPopoverFooterActionIcon: "text-black",
                         }
                       }}
                     />
