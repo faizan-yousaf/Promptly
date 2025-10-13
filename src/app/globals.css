@@ -1274,3 +1274,147 @@
     background: white !important;
   }
 }
+
+/* Clerk UserButton Overrides for Better Visibility */
+[data-clerk-component] {
+  background-color: white !important;
+  color: black !important;
+}
+
+.cl-rootBox {
+  background-color: white !important;
+  color: black !important;
+}
+
+.cl-card {
+  background-color: white !important;
+  color: black !important;
+  border: 1px solid #e5e7eb !important;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
+}
+
+.cl-headerTitle {
+  color: black !important;
+  font-weight: 600 !important;
+}
+
+.cl-formFieldLabel {
+  color: black !important;
+}
+
+.cl-formFieldInput {
+  background-color: white !important;
+  color: black !important;
+  border: 1px solid #d1d5db !important;
+}
+
+.cl-button {
+  background-color: #3b82f6 !important;
+  color: white !important;
+  border: none !important;
+}
+
+.cl-button:hover {
+  background-color: #2563eb !important;
+}
+
+.cl-userButtonPopoverCard {
+  background-color: white !important;
+  border: 1px solid #d1d5db !important;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05) !important;
+}
+
+.cl-userButtonPopoverMain {
+  background-color: white !important;
+  color: black !important;
+}
+
+.cl-userButtonPopoverActionButton {
+  color: black !important;
+  background-color: transparent !important;
+  border: none !important;
+}
+
+.cl-userButtonPopoverActionButton:hover {
+  background-color: #f3f4f6 !important;
+  color: black !important;
+}
+
+.cl-userButtonPopoverActionButtonText {
+  color: black !important;
+  font-weight: 500 !important;
+}
+
+.cl-userButtonPopoverActionButtonIcon {
+  color: black !important;
+}
+
+.cl-userButtonPopoverFooter {
+  background-color: white !important;
+  border-top: 1px solid #e5e7eb !important;
+  color: black !important;
+}
+
+.cl-userButtonPopoverCardArrow {
+  fill: white !important;
+}
+
+.cl-userButtonPopoverCardArrowBox {
+  fill: white !important;
+}
+
+.cl-userButtonPopoverActionButtonIconBox {
+  color: black !important;
+}
+
+.cl-userButtonPopoverActionButtonTextContainer {
+  color: black !important;
+}
+
+.cl-userButtonPopoverHeader {
+  background-color: white !important;
+  color: black !important;
+}
+
+.cl-userButtonPopoverHeaderTitle {
+  color: black !important;
+  font-weight: 600 !important;
+}
+
+.cl-userButtonPopoverHeaderSubtitle {
+  color: #6b7280 !important;
+}
+
+.cl-userButtonPopoverFooterAction {
+  color: black !important;
+  background-color: transparent !important;
+}
+
+.cl-userButtonPopoverFooterAction:hover {
+  background-color: #f3f4f6 !important;
+  color: black !important;
+}
+
+.cl-userButtonPopoverFooterActionText {
+  color: black !important;
+}
+
+.cl-userButtonPopoverFooterActionIcon {
+  color: black !important;
+}
+
+/* Override any dark theme styles that might interfere */
+.cl-theme-dark {
+  --cl-color-text: black !important;
+  --cl-color-background: white !important;
+  --cl-color-primary: #3b82f6 !important;
+}
+
+/* Ensure all text elements are black */
+.cl-userButtonPopoverCard * {
+  color: black !important;
+}
+
+.cl-userButtonPopoverCard .cl-userButtonPopoverHeaderSubtitle {
+  color: #6b7280 !important;
+}
