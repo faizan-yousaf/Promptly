@@ -19,6 +19,21 @@
   }
   
          /* Mobile-specific improvements */
+         @media (max-width: 768px) {
+           /* Force visibility on mobile to prevent blank sections */
+           .mobile-force-visible {
+             opacity: 1 !important;
+             transform: none !important;
+             visibility: visible !important;
+           }
+           
+           /* Ensure all sections are visible on mobile */
+           .mobile-section {
+             min-height: 200px;
+             display: block !important;
+           }
+         }
+         
          @media (max-width: 640px) {
            .mobile-padding {
              padding-left: 0.75rem;
