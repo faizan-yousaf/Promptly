@@ -43,9 +43,18 @@ export default function Home() {
   const [visibleElements, setVisibleElements] = useState<Set<string>>(new Set());
   const [isClient, setIsClient] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     setIsClient(true);
+    
+    // Check if mobile device
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
     
     // Hide loading screen after 3 seconds
     const loadingTimer = setTimeout(() => {
@@ -99,6 +108,7 @@ export default function Home() {
     return () => {
       window.removeEventListener('scroll', handleScroll);
       window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('resize', checkMobile);
       observer.disconnect();
       clearTimeout(timeoutId);
       clearTimeout(loadingTimer);
@@ -126,34 +136,62 @@ export default function Home() {
       {/* Content Sections */}
       <div>
         {/* How It Works Section */}
-        <ScrollReveal delay={0.2} y={60}>
-          <Suspense fallback={<SectionSkeleton />}>
-            <HowItWorksSection visibleElements={visibleElements} />
-          </Suspense>
-        </ScrollReveal>
-
-
+        {isMobile ? (
+          <div className="mobile-force-visible mobile-section">
+            <Suspense fallback={<SectionSkeleton />}>
+              <HowItWorksSection visibleElements={visibleElements} />
+            </Suspense>
+          </div>
+        ) : (
+          <ScrollReveal delay={0.2} y={60}>
+            <Suspense fallback={<SectionSkeleton />}>
+              <HowItWorksSection visibleElements={visibleElements} />
+            </Suspense>
+          </ScrollReveal>
+        )}
 
         {/* Features Section */}
-        <ScrollReveal delay={0.5} y={120}>
-          <Suspense fallback={<SectionSkeleton />}>
-            <FeaturesSection />
-          </Suspense>
-        </ScrollReveal>
+        {isMobile ? (
+          <div className="mobile-force-visible mobile-section">
+            <Suspense fallback={<SectionSkeleton />}>
+              <FeaturesSection />
+            </Suspense>
+          </div>
+        ) : (
+          <ScrollReveal delay={0.5} y={120}>
+            <Suspense fallback={<SectionSkeleton />}>
+              <FeaturesSection />
+            </Suspense>
+          </ScrollReveal>
+        )}
 
         {/* Spotlight Effect Section */}
-        <ScrollReveal delay={0.6} y={150}>
-          <div className="relative" style={{backgroundColor: '#000000'}}>
+        {isMobile ? (
+          <div className="mobile-force-visible mobile-section relative" style={{backgroundColor: '#000000'}}>
             <SpotlightPreview />
           </div>
-        </ScrollReveal>
+        ) : (
+          <ScrollReveal delay={0.6} y={150}>
+            <div className="relative" style={{backgroundColor: '#000000'}}>
+              <SpotlightPreview />
+            </div>
+          </ScrollReveal>
+        )}
 
         {/* CTA Section */}
-        <ScrollReveal delay={0.7} y={80}>
-          <Suspense fallback={<SectionSkeleton />}>
-            <CTASection visibleElements={visibleElements} />
-          </Suspense>
-        </ScrollReveal>
+        {isMobile ? (
+          <div className="mobile-force-visible mobile-section">
+            <Suspense fallback={<SectionSkeleton />}>
+              <CTASection visibleElements={visibleElements} />
+            </Suspense>
+          </div>
+        ) : (
+          <ScrollReveal delay={0.7} y={80}>
+            <Suspense fallback={<SectionSkeleton />}>
+              <CTASection visibleElements={visibleElements} />
+            </Suspense>
+          </ScrollReveal>
+        )}
       </div>
 
       <Footer />
