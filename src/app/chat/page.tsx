@@ -1309,30 +1309,34 @@ export default function ChatPage() {
                      Try these examples to get started:
                    </h4>
                    
-                   {/* Mobile: Single column, Tablet+: Grid */}
-                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2 sm:gap-4">
+                   {/* Mobile: 2x2 grid, Tablet+: Grid */}
+                   <div className="grid grid-cols-2 md:grid-cols-2 gap-2 sm:gap-4">
                     {[
                       {
                         title: "React Component",
                         description: "Create a React component for a landing page",
+                        mobileDescription: "Create a React component...",
                         icon: Code,
                         color: "from-blue-500/20 to-cyan-500/20"
                       },
                       {
                         title: "Marketing Email",
                         description: "Generate a marketing email for a SaaS product",
+                        mobileDescription: "Generate a marketing email...",
                         icon: Zap,
                         color: "from-purple-500/20 to-pink-500/20"
                       },
                       {
                         title: "API Documentation",
                         description: "Write documentation for an API endpoint",
+                        mobileDescription: "Write documentation...",
                         icon: FileText,
                         color: "from-green-500/20 to-emerald-500/20"
                       },
                       {
                         title: "Blog Post",
                         description: "Create a blog post about AI trends",
+                        mobileDescription: "Create a blog post...",
                         icon: MessageSquare,
                         color: "from-orange-500/20 to-red-500/20"
                       }
@@ -1351,7 +1355,8 @@ export default function ChatPage() {
                               {suggestion.title}
                             </h5>
                             <p className="text-xs sm:text-sm text-white/70 leading-relaxed">
-                              {suggestion.description}
+                              <span className="sm:hidden">{suggestion.mobileDescription}</span>
+                              <span className="hidden sm:inline">{suggestion.description}</span>
                             </p>
                           </div>
                         </div>
@@ -1637,7 +1642,7 @@ export default function ChatPage() {
 
           {/* Configuration Panel */}
             {/* Configuration Controls Row - Mobile Optimized */}
-          <div className="flex items-center justify-center gap-1 sm:gap-1.5 overflow-x-auto overflow-y-visible pb-1 sm:pb-1.5 mb-1 scrollbar-hide">
+          <div className="flex items-center justify-center gap-0.5 sm:gap-1 sm:gap-1.5 overflow-x-auto overflow-y-visible pb-0.5 sm:pb-1 sm:pb-1.5 mb-0.5 sm:mb-1 scrollbar-hide">
               {/* Role Selector */}
               <div className="relative dropdown-container">
                 <button
@@ -1651,13 +1656,13 @@ export default function ChatPage() {
                     setShowTuningSelector(false);
                     setShowModelSelector(false);
                   }}
-                  className={`flex items-center space-x-1 sm:space-x-1.5 px-1.5 sm:px-2 sm:px-3 py-1.5 sm:py-2 sm:py-2.5 rounded-full border transition-all duration-200 text-xs font-medium touch-target whitespace-nowrap ${
+                  className={`flex items-center space-x-0.5 sm:space-x-1 sm:space-x-1.5 px-0.5 sm:px-1 sm:px-1.5 sm:px-2 sm:px-3 py-0.5 sm:py-1 sm:py-1.5 sm:py-2 rounded-full border transition-all duration-200 text-xs font-medium touch-target whitespace-nowrap ${
                     showRoleSelector ? 'bg-white/20 border-white/30 shadow-lg' : 'bg-white/10 border-white/20 hover:bg-white/20 hover:border-white/30'
                   }`}
                 >
-                  <User className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
-                  <span className="text-white text-xs">Role</span>
-                  <ChevronDown className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
+                  <User className="w-2.5 h-2.5 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
+                  <span className="text-white text-xs sm:text-xs">Role</span>
+                  <ChevronDown className="w-2.5 h-2.5 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
                 </button>
                 
                 
@@ -1702,11 +1707,11 @@ export default function ChatPage() {
                     setShowTuningSelector(false);
                     setShowModelSelector(!showModelSelector);
                   }}
-                  className="flex items-center space-x-1 sm:space-x-1.5 px-1.5 sm:px-2 sm:px-3 py-1.5 sm:py-2 sm:py-2.5 bg-white/10 hover:bg-white/20 rounded-full border border-white/20 transition-all duration-200 text-xs font-medium hover:border-white/30 touch-target whitespace-nowrap"
+                  className="flex items-center space-x-0.5 sm:space-x-1 sm:space-x-1.5 px-0.5 sm:px-1 sm:px-1.5 sm:px-2 sm:px-3 py-0.5 sm:py-1 sm:py-1.5 sm:py-2 bg-white/10 hover:bg-white/20 rounded-full border border-white/20 transition-all duration-200 text-xs font-medium hover:border-white/30 touch-target whitespace-nowrap"
                 >
-                  <Code className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
-                  <span className="text-white text-xs">Model</span>
-                  <ChevronDown className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
+                  <Code className="w-2.5 h-2.5 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
+                  <span className="text-white text-xs sm:text-xs">Model</span>
+                  <ChevronDown className="w-2.5 h-2.5 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
                 </button>
                 
                 {/* Model Dropdown */}
@@ -1819,13 +1824,13 @@ export default function ChatPage() {
                     setShowTuningSelector(false);
                     setShowModelSelector(false);
                   }}
-                  className={`flex items-center space-x-1 sm:space-x-1.5 px-1.5 sm:px-2 sm:px-3 py-1.5 sm:py-2 sm:py-2.5 rounded-full border transition-all duration-200 text-xs font-medium touch-target whitespace-nowrap ${
+                  className={`flex items-center space-x-0.5 sm:space-x-1 sm:space-x-1.5 px-0.5 sm:px-1 sm:px-1.5 sm:px-2 sm:px-3 py-0.5 sm:py-1 sm:py-1.5 sm:py-2 rounded-full border transition-all duration-200 text-xs font-medium touch-target whitespace-nowrap ${
                     showLengthSelector ? 'bg-white/20 border-white/30 shadow-lg' : 'bg-white/10 border-white/20 hover:bg-white/20 hover:border-white/30'
                   }`}
                 >
-                  <MessageSquare className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
-                  <span className="text-white text-xs">Length</span>
-                  <ChevronDown className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
+                  <MessageSquare className="w-2.5 h-2.5 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
+                  <span className="text-white text-xs sm:text-xs">Length</span>
+                  <ChevronDown className="w-2.5 h-2.5 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
                 </button>
                 
                 {/* Length Dropdown */}
@@ -1869,13 +1874,13 @@ export default function ChatPage() {
                     setShowLengthSelector(false);
                     setShowModelSelector(false);
                   }}
-                  className={`flex items-center space-x-1 sm:space-x-1.5 px-1.5 sm:px-2 sm:px-3 py-1.5 sm:py-2 sm:py-2.5 rounded-full border transition-all duration-200 text-xs font-medium touch-target whitespace-nowrap ${
+                  className={`flex items-center space-x-0.5 sm:space-x-1 sm:space-x-1.5 px-0.5 sm:px-1 sm:px-1.5 sm:px-2 sm:px-3 py-0.5 sm:py-1 sm:py-1.5 sm:py-2 rounded-full border transition-all duration-200 text-xs font-medium touch-target whitespace-nowrap ${
                     showTuningSelector ? 'bg-white/20 border-white/30 shadow-lg' : 'bg-white/10 border-white/20 hover:bg-white/20 hover:border-white/30'
                   }`}
                 >
-                  <Palette className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
-                  <span className="text-white text-xs">Tone</span>
-                  <ChevronDown className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
+                  <Palette className="w-2.5 h-2.5 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
+                  <span className="text-white text-xs sm:text-xs">Tone</span>
+                  <ChevronDown className="w-2.5 h-2.5 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
                 </button>
                 
                 {/* Tuning Dropdown */}
@@ -1919,13 +1924,13 @@ export default function ChatPage() {
                     setShowTuningSelector(false);
                     setShowModelSelector(false);
                   }}
-                  className={`flex items-center space-x-1 sm:space-x-1.5 px-1.5 sm:px-2 sm:px-3 py-1.5 sm:py-2 sm:py-2.5 rounded-full border transition-all duration-200 text-xs font-medium touch-target whitespace-nowrap ${
+                  className={`flex items-center space-x-0.5 sm:space-x-1 sm:space-x-1.5 px-0.5 sm:px-1 sm:px-1.5 sm:px-2 sm:px-3 py-0.5 sm:py-1 sm:py-1.5 sm:py-2 rounded-full border transition-all duration-200 text-xs font-medium touch-target whitespace-nowrap ${
                     showFormatSelector ? 'bg-white/20 border-white/30 shadow-lg' : 'bg-white/10 border-white/20 hover:bg-white/20 hover:border-white/30'
                   }`}
                 >
-                  <FileText className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
-                  <span className="text-white text-xs">Format</span>
-                  <ChevronDown className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
+                  <FileText className="w-2.5 h-2.5 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
+                  <span className="text-white text-xs sm:text-xs">Format</span>
+                  <ChevronDown className="w-2.5 h-2.5 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
                 </button>
                 
                 {/* Format Dropdown */}
