@@ -1646,7 +1646,7 @@ export default function ChatPage() {
 
           {/* Configuration Panel */}
             {/* Configuration Controls Row - Mobile Optimized */}
-          <div className="flex items-center justify-center gap-0.5 sm:gap-1 sm:gap-1.5 overflow-x-auto overflow-y-visible pb-0.5 sm:pb-1 sm:pb-1.5 mb-0.5 sm:mb-1 scrollbar-hide">
+          <div className="flex items-center justify-center gap-1 sm:gap-1 sm:gap-1.5 overflow-x-auto overflow-y-visible pb-0.5 sm:pb-1 sm:pb-1.5 mb-0.5 sm:mb-1 scrollbar-hide">
               {/* Role Selector */}
               <div className="relative dropdown-container">
                 <button
