@@ -1289,13 +1289,17 @@ export default function ChatPage() {
           </div>
 
                      {/* Messages */}
-           <div className={`flex-1 overflow-y-auto px-1 sm:px-4 py-1 sm:py-2 sm:py-8 ${currentSession?.messages.length === 0 ? 'flex items-center justify-center' : ''} ${scrollbarHideClasses}`}>
-             {currentSession?.messages.length === 0 ? (
+           <div className={`flex-1 overflow-y-auto px-1 sm:px-4 py-1 sm:py-2 sm:py-8 ${!currentSession || currentSession.messages.length === 0 ? 'flex items-center justify-center' : ''} ${scrollbarHideClasses}`}>
+             {!currentSession || currentSession.messages.length === 0 ? (
                <div className="w-full max-w-4xl mx-auto px-2 sm:px-6">
                  {/* Welcome Section */}
                  <div className="text-center mb-3 sm:mb-4 sm:mb-6 sm:mb-8">
                    <div className="w-10 h-10 sm:w-12 sm:h-12 sm:w-14 sm:h-14 sm:w-20 sm:h-20 mx-auto mb-2 sm:mb-3 sm:mb-4 sm:mb-6 bg-gradient-to-r from-cyan-400/20 to-blue-500/20 rounded-full flex items-center justify-center">
-                     <Bot className="w-5 h-5 sm:w-6 sm:h-6 sm:w-7 sm:h-7 sm:w-10 sm:h-10 text-cyan-400" />
+                     <img 
+                       src="/logo.png" 
+                       alt="Promptly Logo" 
+                       className="w-5 h-5 sm:w-6 sm:h-6 sm:w-7 sm:h-7 sm:w-10 sm:h-10 filter brightness-0 invert"
+                     />
                    </div>
                    <h3 className="text-sm sm:text-base sm:text-lg sm:text-2xl lg:text-3xl font-bold mb-1.5 sm:mb-2 sm:mb-3 sm:mb-4 text-white">Welcome to Promptly</h3>
                    <p className="text-white/70 mb-2 sm:mb-3 sm:mb-4 sm:mb-6 text-xs sm:text-sm sm:text-lg leading-relaxed max-w-2xl mx-auto px-1 sm:px-2">
@@ -1666,8 +1670,8 @@ export default function ChatPage() {
                 {/* Role Dropdown */}
                 {showRoleSelector && (
                   <div 
-                    className={getDropdownClasses()}
-                    style={getDropdownPosition(roleButtonRef, "w-40")}
+                    className="fixed w-32 bg-black/95 backdrop-blur-xl border border-white/20 rounded-lg shadow-xl p-1 z-[100]"
+                    style={getDropdownPosition(roleButtonRef, "w-32")}
                   >
                     {roleOptions.map((option) => (
                       <button
@@ -1677,13 +1681,13 @@ export default function ChatPage() {
                           setSelectedRole(option.value as Role);
                           setShowRoleSelector(false);
                         }}
-                        className={`w-full flex items-center space-x-3 p-2 hover:bg-white/10 rounded-xl transition-colors text-left ${
+                        className={`w-full flex items-center space-x-2 p-1.5 hover:bg-white/10 rounded-lg transition-colors text-left ${
                           selectedRole === option.value ? 'bg-blue-600/20 border border-blue-500/30' : ''
                         }`}
                       >
-                        <option.icon className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white/60" />
+                        <option.icon className="w-3 h-3 text-white/60" />
                         <div>
-                          <div className="text-xs sm:text-sm font-medium text-white">{option.label}</div>
+                          <div className="text-xs font-medium text-white">{option.label}</div>
                         </div>
                       </button>
                     ))}
@@ -1712,12 +1716,16 @@ export default function ChatPage() {
                 
                 {/* Model Dropdown */}
                 {showModelSelector && (
-                  <div 
-                    className={`${getDropdownClasses("w-60", "p-2")} max-h-60 overflow-y-auto rounded-2xl`}
-                    style={getDropdownPosition(modelButtonRef, "w-60")}
-                  >
-                    <div className="text-xs font-semibold text-white/70 mb-3 px-2 uppercase tracking-wide">Popular LLMs</div>
-                    <div className="grid grid-cols-1 gap-1 mb-4">
+        <div 
+          className="fixed w-48 bg-black/95 backdrop-blur-xl border border-white/20 rounded-lg shadow-xl p-1 z-[100] max-h-48 overflow-y-auto scrollbar-thin scrollbar-thumb-gray-500 scrollbar-track-gray-800"
+          style={{
+            ...getDropdownPosition(modelButtonRef, "w-48"),
+            scrollbarWidth: 'thin',
+            scrollbarColor: '#6b7280 #374151'
+          }}
+        >
+                    <div className="text-xs font-semibold text-white/70 mb-2 px-1 uppercase tracking-wide">Popular LLMs</div>
+                    <div className="grid grid-cols-1 gap-0.5 mb-2">
                       {['chatgpt', 'claude', 'gemini', 'groq', 'qwen'].map((model) => (
                         <button
                           key={model}
@@ -1726,20 +1734,20 @@ export default function ChatPage() {
                             setSelectedModel(model as AIModel);
                             setShowModelSelector(false);
                           }}
-                          className={`w-full flex items-center space-x-3 p-2 hover:bg-white/10 rounded-lg transition-colors text-left ${
+                          className={`w-full flex items-center space-x-2 p-1.5 hover:bg-white/10 rounded-lg transition-colors text-left ${
                             selectedModel === model ? 'bg-blue-600/20 border border-blue-500/30' : ''
                           }`}
                         >
-                          <Code className="w-4 h-4 text-white/60" />
+                          <Code className="w-3 h-3 text-white/60" />
                           <div>
-                            <div className="text-sm font-medium text-white">{model.charAt(0).toUpperCase() + model.slice(1)}</div>
+                            <div className="text-xs font-medium text-white">{model.charAt(0).toUpperCase() + model.slice(1)}</div>
                           </div>
                         </button>
                       ))}
                     </div>
                     
-                    <div className="text-xs font-semibold text-white/70 mb-3 px-2 uppercase tracking-wide">Coding Tools</div>
-                    <div className="grid grid-cols-1 gap-1 mb-4">
+                    <div className="text-xs font-semibold text-white/70 mb-2 px-1 uppercase tracking-wide">Coding Tools</div>
+                    <div className="grid grid-cols-1 gap-0.5 mb-2">
                       {['bolt.new', 'v0.dev', 'lovable', 'trae', 'minimax', 'cursor', 'github-copilot', 'replit', 'codespaces'].map((model) => (
                         <button
                           key={model}
@@ -1748,20 +1756,20 @@ export default function ChatPage() {
                             setSelectedModel(model as AIModel);
                             setShowModelSelector(false);
                           }}
-                          className={`w-full flex items-center space-x-3 p-2 hover:bg-white/10 rounded-lg transition-colors text-left ${
+                          className={`w-full flex items-center space-x-2 p-1.5 hover:bg-white/10 rounded-lg transition-colors text-left ${
                             selectedModel === model ? 'bg-blue-600/20 border border-blue-500/30' : ''
                           }`}
                         >
-                          <Code className="w-4 h-4 text-white/60" />
+                          <Code className="w-3 h-3 text-white/60" />
                           <div>
-                            <div className="text-sm font-medium text-white">{model}</div>
+                            <div className="text-xs font-medium text-white">{model}</div>
                           </div>
                         </button>
                       ))}
                     </div>
                     
-                    <div className="text-xs font-semibold text-white/70 mb-3 px-2 uppercase tracking-wide">AI Models</div>
-                    <div className="grid grid-cols-1 gap-1 mb-4">
+                    <div className="text-xs font-semibold text-white/70 mb-2 px-1 uppercase tracking-wide">AI Models</div>
+                    <div className="grid grid-cols-1 gap-0.5 mb-2">
                       {['perplexity', 'anthropic', 'openai', 'mistral', 'llama', 'codellama', 'phind', 'poe', 'bard', 'bing', 'duckduckgo'].map((model) => (
                         <button
                           key={model}
@@ -1770,20 +1778,20 @@ export default function ChatPage() {
                             setSelectedModel(model as AIModel);
                             setShowModelSelector(false);
                           }}
-                          className={`w-full flex items-center space-x-3 p-2 hover:bg-white/10 rounded-lg transition-colors text-left ${
+                          className={`w-full flex items-center space-x-2 p-1.5 hover:bg-white/10 rounded-lg transition-colors text-left ${
                             selectedModel === model ? 'bg-blue-600/20 border border-blue-500/30' : ''
                           }`}
                         >
-                          <Code className="w-4 h-4 text-white/60" />
+                          <Code className="w-3 h-3 text-white/60" />
                           <div>
-                            <div className="text-sm font-medium text-white">{model.charAt(0).toUpperCase() + model.slice(1)}</div>
+                            <div className="text-xs font-medium text-white">{model.charAt(0).toUpperCase() + model.slice(1)}</div>
                           </div>
                         </button>
                       ))}
                     </div>
                     
-                    <div className="text-xs font-semibold text-white/70 mb-3 px-2 uppercase tracking-wide">Image Generation</div>
-                    <div className="grid grid-cols-1 gap-1">
+                    <div className="text-xs font-semibold text-white/70 mb-2 px-1 uppercase tracking-wide">Image Generation</div>
+                    <div className="grid grid-cols-1 gap-0.5">
                       {['dalle', 'midjourney', 'stable-diffusion', 'leonardo', 'runway', 'pika', 'sora', 'firefly'].map((model) => (
                         <button
                           key={model}
@@ -1792,13 +1800,13 @@ export default function ChatPage() {
                             setSelectedModel(model as AIModel);
                             setShowModelSelector(false);
                           }}
-                          className={`w-full flex items-center space-x-3 p-2 hover:bg-white/10 rounded-lg transition-colors text-left ${
+                          className={`w-full flex items-center space-x-2 p-1.5 hover:bg-white/10 rounded-lg transition-colors text-left ${
                             selectedModel === model ? 'bg-blue-600/20 border border-blue-500/30' : ''
                           }`}
                         >
-                          <Image className="w-4 h-4 text-white/60" />
+                          <Image className="w-3 h-3 text-white/60" />
                           <div>
-                            <div className="text-sm font-medium text-white">{model.charAt(0).toUpperCase() + model.slice(1)}</div>
+                            <div className="text-xs font-medium text-white">{model.charAt(0).toUpperCase() + model.slice(1)}</div>
                           </div>
                         </button>
                       ))}
@@ -1829,8 +1837,8 @@ export default function ChatPage() {
                 {/* Length Dropdown */}
                 {showLengthSelector && (
                   <div 
-                    className={getDropdownClasses()}
-                    style={getDropdownPosition(lengthButtonRef, "w-40")}
+                    className="fixed w-32 bg-black/95 backdrop-blur-xl border border-white/20 rounded-lg shadow-xl p-1 z-[100]"
+                    style={getDropdownPosition(lengthButtonRef, "w-32")}
                   >
                     {lengthOptions.map((option) => (
                       <button
@@ -1840,13 +1848,13 @@ export default function ChatPage() {
                           setResponseLength(option.value as ResponseLength);
                           setShowLengthSelector(false);
                         }}
-                        className={`w-full flex items-center space-x-3 p-2 hover:bg-white/10 rounded-lg transition-colors text-left ${
+                        className={`w-full flex items-center space-x-2 p-1.5 hover:bg-white/10 rounded-lg transition-colors text-left ${
                           responseLength === option.value ? 'bg-blue-600/20 border border-blue-500/30' : ''
                         }`}
                       >
-                        <option.icon className="w-4 h-4 text-white/60" />
+                        <option.icon className="w-3 h-3 text-white/60" />
                         <div>
-                          <div className="text-sm font-medium text-white">{option.label}</div>
+                          <div className="text-xs font-medium text-white">{option.label}</div>
                         </div>
                       </button>
                     ))}
@@ -1876,8 +1884,8 @@ export default function ChatPage() {
                 {/* Tuning Dropdown */}
                 {showTuningSelector && (
                   <div 
-                    className={getDropdownClasses()}
-                    style={getDropdownPosition(tuningButtonRef, "w-40")}
+                    className="fixed w-32 bg-black/95 backdrop-blur-xl border border-white/20 rounded-lg shadow-xl p-1 z-[100]"
+                    style={getDropdownPosition(tuningButtonRef, "w-32")}
                   >
                     {tuningOptions.map((option) => (
                       <button
@@ -1887,13 +1895,13 @@ export default function ChatPage() {
                           setTuningOption(option.value as TuningOption);
                           setShowTuningSelector(false);
                         }}
-                        className={`w-full flex items-center space-x-3 p-2 hover:bg-white/10 rounded-lg transition-colors text-left ${
+                        className={`w-full flex items-center space-x-2 p-1.5 hover:bg-white/10 rounded-lg transition-colors text-left ${
                           tuningOption === option.value ? 'bg-blue-600/20 border border-blue-500/30' : ''
                         }`}
                       >
-                        <option.icon className="w-4 h-4 text-white/60" />
+                        <option.icon className="w-3 h-3 text-white/60" />
                         <div>
-                          <div className="text-sm font-medium text-white">{option.label}</div>
+                          <div className="text-xs font-medium text-white">{option.label}</div>
                         </div>
                       </button>
                     ))}
@@ -1923,8 +1931,8 @@ export default function ChatPage() {
                 {/* Format Dropdown */}
                 {showFormatSelector && (
                   <div 
-                    className={getDropdownClasses()}
-                    style={getDropdownPosition(formatButtonRef, "w-40")}
+                    className="fixed w-32 bg-black/95 backdrop-blur-xl border border-white/20 rounded-lg shadow-xl p-1 z-[100]"
+                    style={getDropdownPosition(formatButtonRef, "w-32")}
                   >
                     {formatOptions.map((option) => (
                       <button
@@ -1934,13 +1942,13 @@ export default function ChatPage() {
                           setOutputFormat(option.value as OutputFormat);
                           setShowFormatSelector(false);
                         }}
-                        className={`w-full flex items-center space-x-3 p-2 hover:bg-white/10 rounded-lg transition-colors text-left ${
+                        className={`w-full flex items-center space-x-2 p-1.5 hover:bg-white/10 rounded-lg transition-colors text-left ${
                           outputFormat === option.value ? 'bg-blue-600/20 border border-blue-500/30' : ''
                         }`}
                       >
-                        <option.icon className="w-4 h-4 text-white/60" />
+                        <option.icon className="w-3 h-3 text-white/60" />
                         <div>
-                          <div className="text-sm font-medium text-white">{option.label}</div>
+                          <div className="text-xs font-medium text-white">{option.label}</div>
                         </div>
                       </button>
                     ))}
