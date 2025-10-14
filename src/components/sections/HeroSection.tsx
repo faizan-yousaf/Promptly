@@ -252,19 +252,21 @@ export default function HeroSection({ mousePosition }: HeroSectionProps) {
 
         {/* Social Proof Section - Smaller and more compact */}
         <div className="mt-3 sm:mt-4 md:mt-5 mb-0 sm:mb-1">
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-6 text-xs sm:text-sm text-gray-400">
-            <div className="flex items-center gap-2">
-              <Users className="w-5 h-5 text-white" />
+          <div className={`flex items-center justify-center gap-2 sm:gap-4 md:gap-6 text-xs sm:text-sm text-gray-400 ${
+            isMobile ? 'flex-row flex-wrap' : 'flex-col sm:flex-row'
+          }`}>
+            <div className="flex items-center gap-1 sm:gap-2">
+              <Users className={`${isMobile ? 'w-3 h-3' : 'w-5 h-5'} text-white`} />
               <span className="font-medium">1.2k+ users</span>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="flex text-yellow-400 text-sm">
+            <div className="flex items-center gap-1 sm:gap-2">
+              <div className={`flex text-yellow-400 ${isMobile ? 'text-xs' : 'text-sm'}`}>
                 ★★★★★
               </div>
-              <span className="font-medium">4.9/5 rating</span>
+              <span className="font-medium">4.9/5</span>
             </div>
-            <div className="flex items-center gap-2">
-              <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse shadow-lg"></div>
+            <div className="flex items-center gap-1 sm:gap-2">
+              <div className={`${isMobile ? 'w-1.5 h-1.5' : 'w-2 h-2'} bg-green-400 rounded-full animate-pulse shadow-lg`}></div>
               <span className="font-medium">100% uptime</span>
             </div>
           </div>
