@@ -1656,11 +1656,8 @@ export default function ChatPage() {
                     setShowTuningSelector(false);
                     setShowModelSelector(false);
                   }}
-                  className={`flex items-center space-x-0.5 sm:space-x-1 sm:space-x-1.5 px-0.5 sm:px-1 sm:px-1.5 sm:px-2 sm:px-3 py-0.5 sm:py-1 sm:py-1.5 sm:py-2 rounded-full border transition-all duration-200 text-xs font-medium touch-target whitespace-nowrap ${
-                    showRoleSelector ? 'bg-white/20 border-white/30 shadow-lg' : 'bg-white/10 border-white/20 hover:bg-white/20 hover:border-white/30'
-                  }`}
+                  className="flex items-center space-x-1 sm:space-x-1.5 text-white/80 hover:text-white transition-colors duration-200 cursor-pointer touch-target whitespace-nowrap"
                 >
-                  <User className="w-2 h-2 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
                   <span className="text-white text-xs sm:text-xs" style={{ fontSize: '0.65rem' }}>Role</span>
                   <ChevronDown className="w-2 h-2 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
                 </button>
@@ -1707,9 +1704,8 @@ export default function ChatPage() {
                     setShowTuningSelector(false);
                     setShowModelSelector(!showModelSelector);
                   }}
-                  className="flex items-center space-x-0.5 sm:space-x-1 sm:space-x-1.5 px-0.5 sm:px-1 sm:px-1.5 sm:px-2 sm:px-3 py-0.5 sm:py-1 sm:py-1.5 sm:py-2 bg-white/10 hover:bg-white/20 rounded-full border border-white/20 transition-all duration-200 text-xs font-medium hover:border-white/30 touch-target whitespace-nowrap"
+                  className="flex items-center space-x-1 sm:space-x-1.5 text-white/80 hover:text-white transition-colors duration-200 cursor-pointer touch-target whitespace-nowrap"
                 >
-                  <Code className="w-2 h-2 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
                   <span className="text-white text-xs sm:text-xs" style={{ fontSize: '0.65rem' }}>Model</span>
                   <ChevronDown className="w-2 h-2 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
                 </button>
@@ -1824,11 +1820,8 @@ export default function ChatPage() {
                     setShowTuningSelector(false);
                     setShowModelSelector(false);
                   }}
-                  className={`flex items-center space-x-0.5 sm:space-x-1 sm:space-x-1.5 px-0.5 sm:px-1 sm:px-1.5 sm:px-2 sm:px-3 py-0.5 sm:py-1 sm:py-1.5 sm:py-2 rounded-full border transition-all duration-200 text-xs font-medium touch-target whitespace-nowrap ${
-                    showLengthSelector ? 'bg-white/20 border-white/30 shadow-lg' : 'bg-white/10 border-white/20 hover:bg-white/20 hover:border-white/30'
-                  }`}
+                  className="flex items-center space-x-1 sm:space-x-1.5 text-white/80 hover:text-white transition-colors duration-200 cursor-pointer touch-target whitespace-nowrap"
                 >
-                  <MessageSquare className="w-2 h-2 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
                   <span className="text-white text-xs sm:text-xs" style={{ fontSize: '0.65rem' }}>Length</span>
                   <ChevronDown className="w-2 h-2 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
                 </button>
@@ -1874,11 +1867,8 @@ export default function ChatPage() {
                     setShowLengthSelector(false);
                     setShowModelSelector(false);
                   }}
-                  className={`flex items-center space-x-0.5 sm:space-x-1 sm:space-x-1.5 px-0.5 sm:px-1 sm:px-1.5 sm:px-2 sm:px-3 py-0.5 sm:py-1 sm:py-1.5 sm:py-2 rounded-full border transition-all duration-200 text-xs font-medium touch-target whitespace-nowrap ${
-                    showTuningSelector ? 'bg-white/20 border-white/30 shadow-lg' : 'bg-white/10 border-white/20 hover:bg-white/20 hover:border-white/30'
-                  }`}
+                  className="flex items-center space-x-1 sm:space-x-1.5 text-white/80 hover:text-white transition-colors duration-200 cursor-pointer touch-target whitespace-nowrap"
                 >
-                  <Palette className="w-2 h-2 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
                   <span className="text-white text-xs sm:text-xs" style={{ fontSize: '0.65rem' }}>Tone</span>
                   <ChevronDown className="w-2 h-2 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
                 </button>
@@ -1924,11 +1914,8 @@ export default function ChatPage() {
                     setShowTuningSelector(false);
                     setShowModelSelector(false);
                   }}
-                  className={`flex items-center space-x-0.5 sm:space-x-1 sm:space-x-1.5 px-0.5 sm:px-1 sm:px-1.5 sm:px-2 sm:px-3 py-0.5 sm:py-1 sm:py-1.5 sm:py-2 rounded-full border transition-all duration-200 text-xs font-medium touch-target whitespace-nowrap ${
-                    showFormatSelector ? 'bg-white/20 border-white/30 shadow-lg' : 'bg-white/10 border-white/20 hover:bg-white/20 hover:border-white/30'
-                  }`}
+                  className="flex items-center space-x-1 sm:space-x-1.5 text-white/80 hover:text-white transition-colors duration-200 cursor-pointer touch-target whitespace-nowrap"
                 >
-                  <FileText className="w-2 h-2 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
                   <span className="text-white text-xs sm:text-xs" style={{ fontSize: '0.65rem' }}>Format</span>
                   <ChevronDown className="w-2 h-2 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
                 </button>
