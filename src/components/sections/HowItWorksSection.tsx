@@ -44,7 +44,7 @@ export default function HowItWorksSection({ visibleElements }: HowItWorksSection
         'Choose your preferred AI model (GPT-4, Claude, etc.)',
         'Select tone: Professional, Creative, or Casual',
         'Pick a role: Expert, Teacher, or Collaborator',
-        'Enable Agentic AI for complex reasoning tasks'
+        'Set your preferred output format and style'
       ],
       visualType: 'screenshot',
       visualContent: '/tutorial-step-2.png',
@@ -56,7 +56,7 @@ export default function HowItWorksSection({ visibleElements }: HowItWorksSection
       title: 'Generate & Use Your Prompts',
       description: 'Get professional prompts ready for any AI platform',
       instructions: [
-        'Click "Generate Prompt" to create your optimized prompt',
+        'Click "Send" to create your optimized prompt',
         'Copy the generated prompt to your clipboard',
         'Paste it into ChatGPT, Claude, or any AI tool',
         'Get better results with our professionally crafted prompts'
