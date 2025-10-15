@@ -39,17 +39,14 @@ export async function POST(request: NextRequest) {
       console.log('API Route called - Starting request processing');
     }
     
-    // Check authentication (temporarily disabled for testing)
-    // const { userId } = auth();
-    // if (!userId) {
-    //   return NextResponse.json(
-    //     { error: 'Authentication required' },
-    //     { status: 401 }
-    //   );
-    // }
-    
-    // Temporary: Use a mock user ID for testing
-    const userId = 'test-user-id';
+    // Check authentication
+    const { userId } = auth();
+    if (!userId) {
+      return NextResponse.json(
+        { error: 'Authentication required' },
+        { status: 401 }
+      );
+    }
 
     // Rate limiting
     const clientId = userId;
