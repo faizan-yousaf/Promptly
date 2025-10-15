@@ -12,7 +12,7 @@ export function FeaturesSection() {
     {
       title: "AI-Powered Prompt Generation",
       description:
-        "Generate professional, context-aware prompts using advanced AI technology (RAG and Agents) that understands your specific needs and requirements.",
+        "Generate professional, context-aware prompts using advanced AI technology (RAG) that understands your specific needs and requirements.",
       skeleton: <SkeletonOne />,
       className:
         "col-span-1 md:col-span-2 lg:col-span-4 border-b border-r-0 md:border-r dark:border-neutral-800",
