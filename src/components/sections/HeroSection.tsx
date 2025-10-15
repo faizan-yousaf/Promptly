@@ -162,12 +162,25 @@ export default function HeroSection({ mousePosition }: HeroSectionProps) {
 
   const handleHeroSubmit = () => {
     if (!heroInput.trim()) return;
+    
+    // Store the prompt for later use
     try {
       if (typeof window !== 'undefined') {
         localStorage.setItem('prefillInput', heroInput.trim());
+        localStorage.setItem('autoSendPrompt', 'true'); // Flag to auto-send after login
       }
     } catch {}
-    router.push('/chat');
+    
+    // Check authentication status
+    if (isLoaded) {
+      if (isSignedIn) {
+        // User is logged in, go directly to chat
+        router.push('/chat');
+      } else {
+        // User is not logged in, redirect to sign-in
+        router.push('/sign-in');
+      }
+    }
   };
 
   return (
