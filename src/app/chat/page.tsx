@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import Logo from '@/components/Logo';
 import ShareModal from '@/components/ShareModal';
@@ -210,16 +210,7 @@ export default function ChatPage() {
 
   // Load chat sessions from localStorage on component mount
   useEffect(() => {
-    if (isClient) {
-      // Prefill from hero input if available
-      try {
-        const prefill = localStorage.getItem('prefillInput');
-        if (prefill) {
-          setInputValue(prefill);
-          localStorage.removeItem('prefillInput');
-        }
-      } catch {}
-
+    if (isClient && isLoaded && isSignedIn) {
       const savedSessions = localStorage.getItem('chatSessions');
       if (savedSessions) {
         try {
@@ -240,7 +231,7 @@ export default function ChatPage() {
         }
       }
     }
-  }, [isClient]);
+  }, [isClient, isLoaded, isSignedIn]);
 
   // Save chat sessions to localStorage whenever they change
   useEffect(() => {
@@ -344,7 +335,7 @@ export default function ChatPage() {
       : firstMessage;
   };
 
-  const handleSendMessage = async () => {
+  const handleSendMessage = useCallback(async () => {
     if (!inputValue.trim() || isGenerating) return;
 
     let session = currentSession;
@@ -463,9 +454,31 @@ export default function ChatPage() {
       setIsGenerating(false);
       setIsTyping(false);
     }
-  };
+  }, [inputValue, isGenerating, currentSession, selectedRole, outputFormat, responseLength, tuningOption, selectedModel, chatSessions]);
 
-
+  // Handle prefill and auto-send from hero section
+  useEffect(() => {
+    if (isClient && isLoaded && isSignedIn) {
+      try {
+        const prefill = localStorage.getItem('prefillInput');
+        const autoSend = localStorage.getItem('autoSendPrompt');
+        
+        if (prefill) {
+          setInputValue(prefill);
+          localStorage.removeItem('prefillInput');
+          
+          // Auto-send the prompt if it came from hero section
+          if (autoSend === 'true') {
+            localStorage.removeItem('autoSendPrompt');
+            // Small delay to ensure component is fully mounted
+            setTimeout(() => {
+              handleSendMessage();
+            }, 100);
+          }
+        }
+      } catch {}
+    }
+  }, [isClient, isLoaded, isSignedIn, handleSendMessage]);
 
   // Parse AI response to extract structured data
   const parseAIResponse = (content: string) => {
