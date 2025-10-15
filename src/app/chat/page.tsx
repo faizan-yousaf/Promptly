@@ -1661,10 +1661,12 @@ export default function ChatPage() {
                     setShowTuningSelector(false);
                     setShowModelSelector(false);
                   }}
-                  className="flex items-center space-x-1 sm:space-x-1.5 text-white/80 hover:text-white transition-colors duration-200 cursor-pointer touch-target whitespace-nowrap"
+                  className="flex items-center space-x-1 sm:space-x-1.5 md:space-x-0 text-white/80 hover:text-white transition-colors duration-200 cursor-pointer touch-target whitespace-nowrap md:rounded-full md:w-16 md:h-10 md:justify-center md:bg-white/5 md:hover:bg-white/10"
+                  title="Role"
+                  aria-label="Role Selector"
                 >
-                  <span className="text-white text-xs sm:text-xs" style={{ fontSize: '0.65rem' }}>Role</span>
-                  <ChevronDown className="w-2 h-2 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
+                  <span className="text-white text-xs sm:text-xs md:text-xs md:font-medium" style={{ fontSize: '0.65rem' }}>Role</span>
+                  <ChevronDown className="w-2 h-2 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 md:w-3 md:h-3 text-white/60" />
                 </button>
                 
                 
@@ -1709,10 +1711,12 @@ export default function ChatPage() {
                     setShowTuningSelector(false);
                     setShowModelSelector(!showModelSelector);
                   }}
-                  className="flex items-center space-x-1 sm:space-x-1.5 text-white/80 hover:text-white transition-colors duration-200 cursor-pointer touch-target whitespace-nowrap"
+                  className="flex items-center space-x-1 sm:space-x-1.5 md:space-x-0 text-white/80 hover:text-white transition-colors duration-200 cursor-pointer touch-target whitespace-nowrap md:rounded-full md:w-16 md:h-10 md:justify-center md:bg-white/5 md:hover:bg-white/10"
+                  title="Model"
+                  aria-label="Model Selector"
                 >
-                  <span className="text-white text-xs sm:text-xs" style={{ fontSize: '0.65rem' }}>Model</span>
-                  <ChevronDown className="w-2 h-2 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
+                  <span className="text-white text-xs sm:text-xs md:text-xs md:font-medium" style={{ fontSize: '0.65rem' }}>Model</span>
+                  <ChevronDown className="w-2 h-2 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 md:w-3 md:h-3 text-white/60" />
                 </button>
                 
                 {/* Model Dropdown */}
@@ -1829,10 +1833,12 @@ export default function ChatPage() {
                     setShowTuningSelector(false);
                     setShowModelSelector(false);
                   }}
-                  className="flex items-center space-x-1 sm:space-x-1.5 text-white/80 hover:text-white transition-colors duration-200 cursor-pointer touch-target whitespace-nowrap"
+                  className="flex items-center space-x-1 sm:space-x-1.5 md:space-x-0 text-white/80 hover:text-white transition-colors duration-200 cursor-pointer touch-target whitespace-nowrap md:rounded-full md:w-16 md:h-10 md:justify-center md:bg-white/5 md:hover:bg-white/10"
+                  title="Length"
+                  aria-label="Length Selector"
                 >
-                  <span className="text-white text-xs sm:text-xs" style={{ fontSize: '0.65rem' }}>Length</span>
-                  <ChevronDown className="w-2 h-2 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
+                  <span className="text-white text-xs sm:text-xs md:text-xs md:font-medium" style={{ fontSize: '0.65rem' }}>Length</span>
+                  <ChevronDown className="w-2 h-2 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 md:w-3 md:h-3 text-white/60" />
                 </button>
                 
                 {/* Length Dropdown */}
@@ -1876,10 +1882,12 @@ export default function ChatPage() {
                     setShowLengthSelector(false);
                     setShowModelSelector(false);
                   }}
-                  className="flex items-center space-x-1 sm:space-x-1.5 text-white/80 hover:text-white transition-colors duration-200 cursor-pointer touch-target whitespace-nowrap"
+                  className="flex items-center space-x-1 sm:space-x-1.5 md:space-x-0 text-white/80 hover:text-white transition-colors duration-200 cursor-pointer touch-target whitespace-nowrap md:rounded-full md:w-16 md:h-10 md:justify-center md:bg-white/5 md:hover:bg-white/10"
+                  title="Tone"
+                  aria-label="Tone Selector"
                 >
-                  <span className="text-white text-xs sm:text-xs" style={{ fontSize: '0.65rem' }}>Tone</span>
-                  <ChevronDown className="w-2 h-2 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
+                  <span className="text-white text-xs sm:text-xs md:text-xs md:font-medium" style={{ fontSize: '0.65rem' }}>Tone</span>
+                  <ChevronDown className="w-2 h-2 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 md:w-3 md:h-3 text-white/60" />
                 </button>
                 
                 {/* Tuning Dropdown */}
@@ -1923,10 +1931,12 @@ export default function ChatPage() {
                     setShowTuningSelector(false);
                     setShowModelSelector(false);
                   }}
-                  className="flex items-center space-x-1 sm:space-x-1.5 text-white/80 hover:text-white transition-colors duration-200 cursor-pointer touch-target whitespace-nowrap"
+                  className="flex items-center space-x-1 sm:space-x-1.5 md:space-x-0 text-white/80 hover:text-white transition-colors duration-200 cursor-pointer touch-target whitespace-nowrap md:rounded-full md:w-16 md:h-10 md:justify-center md:bg-white/5 md:hover:bg-white/10"
+                  title="Format"
+                  aria-label="Format Selector"
                 >
-                  <span className="text-white text-xs sm:text-xs" style={{ fontSize: '0.65rem' }}>Format</span>
-                  <ChevronDown className="w-2 h-2 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 text-white/60" />
+                  <span className="text-white text-xs sm:text-xs md:text-xs md:font-medium" style={{ fontSize: '0.65rem' }}>Format</span>
+                  <ChevronDown className="w-2 h-2 sm:w-3 sm:h-3 sm:w-3.5 sm:h-3.5 md:w-3 md:h-3 text-white/60" />
                 </button>
                 
                 {/* Format Dropdown */}
