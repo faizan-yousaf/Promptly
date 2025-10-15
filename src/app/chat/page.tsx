@@ -211,10 +211,14 @@ export default function ChatPage() {
   // Load chat sessions from localStorage on component mount
   useEffect(() => {
     if (isClient && isLoaded && isSignedIn) {
-      const savedSessions = localStorage.getItem('chatSessions');
-      if (savedSessions) {
-        try {
+      try {
+        const savedSessions = localStorage.getItem('chatSessions');
+        console.log('Loading chat sessions from localStorage:', savedSessions ? 'Found sessions' : 'No sessions found');
+        
+        if (savedSessions) {
           const parsedSessions = JSON.parse(savedSessions);
+          console.log('Parsed sessions:', parsedSessions.length, 'sessions');
+          
           // Convert date strings back to Date objects
           const sessionsWithDates = parsedSessions.map((session: any) => ({
             ...session,
@@ -225,10 +229,14 @@ export default function ChatPage() {
               timestamp: new Date(msg.timestamp)
             }))
           }));
+          
           setChatSessions(sessionsWithDates);
-        } catch (error) {
-          console.error('Error loading chat sessions:', error);
+          console.log('Successfully loaded', sessionsWithDates.length, 'chat sessions');
         }
+      } catch (error) {
+        console.error('Error loading chat sessions:', error);
+        // If there's an error parsing, clear the corrupted data
+        localStorage.removeItem('chatSessions');
       }
     }
   }, [isClient, isLoaded, isSignedIn]);
@@ -236,11 +244,14 @@ export default function ChatPage() {
   // Save chat sessions to localStorage whenever they change
   useEffect(() => {
     if (isClient) {
+      // Only save if we have sessions and we're not in the initial loading state
       if (chatSessions.length > 0) {
+        console.log('Saving', chatSessions.length, 'chat sessions to localStorage');
         localStorage.setItem('chatSessions', JSON.stringify(chatSessions));
       } else {
-        localStorage.removeItem('chatSessions');
+        console.log('No chat sessions to save (empty array)');
       }
+      // Don't remove localStorage on empty array - let it persist
     }
   }, [chatSessions, isClient]);
 
