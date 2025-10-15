@@ -304,18 +304,6 @@ export default function ChatPage() {
     }
   };
 
-  // Show loading state while checking authentication
-  if (!isLoaded || !isSignedIn) {
-    return (
-      <div className="min-h-screen bg-black flex items-center justify-center">
-        <div className="text-white text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-[#0ea5e9] mx-auto mb-4"></div>
-          <p>Loading...</p>
-        </div>
-      </div>
-    );
-  }
-
   const createNewSession = () => {
     const newSession: ChatSession = {
       id: Date.now().toString(),
@@ -454,7 +442,7 @@ export default function ChatPage() {
       setIsGenerating(false);
       setIsTyping(false);
     }
-  }, [inputValue, isGenerating, currentSession, selectedRole, outputFormat, responseLength, tuningOption, selectedModel, chatSessions]);
+  }, [inputValue, isGenerating, currentSession, selectedRole, outputFormat, responseLength, tuningOption, selectedModel]);
 
   // Handle prefill and auto-send from hero section
   useEffect(() => {
@@ -478,7 +466,7 @@ export default function ChatPage() {
         }
       } catch {}
     }
-  }, [isClient, isLoaded, isSignedIn, handleSendMessage]);
+  }, [isClient, isLoaded, isSignedIn]);
 
   // Parse AI response to extract structured data
   const parseAIResponse = (content: string) => {
