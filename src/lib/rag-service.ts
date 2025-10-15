@@ -26,7 +26,7 @@ export class RAGService {
   private baseUrl: string;
   private timeout: number;
 
-  constructor(baseUrl: string = 'http://localhost:8000', timeout: number = 10000) {
+  constructor(baseUrl: string = process.env.RAG_API_URL || 'http://localhost:8000', timeout: number = 10000) {
     this.baseUrl = baseUrl;
     this.timeout = timeout;
   }
