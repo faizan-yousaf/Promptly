@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface HowItWorksSectionProps {
   visibleElements: Set<string>;
@@ -19,6 +19,8 @@ interface TutorialStep {
 
 export default function HowItWorksSection({ visibleElements }: HowItWorksSectionProps) {
   const [activeStep, setActiveStep] = useState(0);
+  const videoRefs = useRef<(HTMLVideoElement | null)[]>([]);
+  const stepContainerRefs = useRef<(HTMLDivElement | null)[]>([]);
 
   const tutorialSteps: TutorialStep[] = [
     {
@@ -31,8 +33,8 @@ export default function HowItWorksSection({ visibleElements }: HowItWorksSection
         'Be specific about your goals and context',
         'Our AI understands intent, not just keywords'
       ],
-      visualType: 'screenshot',
-      visualContent: '/tutorial-step-1.png',
+      visualType: 'video',
+      visualContent: '/Step_1.mp4',
       color: 'cyan',
       icon: '💡'
     },
@@ -46,8 +48,8 @@ export default function HowItWorksSection({ visibleElements }: HowItWorksSection
         'Pick a role: Expert, Teacher, or Collaborator',
         'Set your preferred output format and style'
       ],
-      visualType: 'screenshot',
-      visualContent: '/tutorial-step-2.png',
+      visualType: 'video',
+      visualContent: '/Step_2.mp4',
       color: 'purple',
       icon: '⚙️'
     },
@@ -61,12 +63,54 @@ export default function HowItWorksSection({ visibleElements }: HowItWorksSection
         'Paste it into ChatGPT, Claude, or any AI tool',
         'Get better results with our professionally crafted prompts'
       ],
-      visualType: 'demo',
-      visualContent: '/tutorial-step-3.gif',
+      visualType: 'video',
+      visualContent: '/Step_3.mp4',
       color: 'green',
       icon: '🚀'
     }
   ];
+
+  // Autoplay/pause videos when their step container enters/leaves the viewport
+  useEffect(() => {
+    if (!stepContainerRefs.current.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          const indexAttr = (entry.target as HTMLElement).getAttribute('data-step-index');
+          const index = indexAttr ? parseInt(indexAttr, 10) : -1;
+          const video = videoRefs.current[index];
+          if (!video) return;
+
+          if (entry.isIntersecting) {
+            // Ensure smooth, muted inline playback
+            video.muted = true;
+            const playPromise = video.play();
+            if (playPromise && typeof playPromise.then === 'function') {
+              playPromise.catch(() => {
+                // Ignore autoplay rejections (mobile/permissions)
+              });
+            }
+          } else {
+            video.pause();
+          }
+        });
+      },
+      {
+        root: null,
+        rootMargin: '0px 0px -30% 0px',
+        threshold: 0.35,
+      }
+    );
+
+    stepContainerRefs.current.forEach((el) => {
+      if (el) observer.observe(el);
+    });
+
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
 
   const getStepColor = (color: string) => {
     switch (color) {
@@ -126,7 +170,14 @@ export default function HowItWorksSection({ visibleElements }: HowItWorksSection
             const isEven = index % 2 === 0;
             
             return (
-              <div key={step.id} className="relative">
+              <div
+                key={step.id}
+                className="relative"
+                ref={(el) => {
+                  stepContainerRefs.current[index] = el;
+                }}
+                data-step-index={index}
+              >
                 {/* Step Number Badge */}
                 <div className="flex items-center justify-center mb-6 sm:mb-10">
                   <div className={`relative w-12 h-12 sm:w-16 sm:h-16 ${colors.bg} rounded-full flex items-center justify-center ${colors.border} border-2 group hover:scale-110 transition-transform duration-300`}>
@@ -188,7 +239,7 @@ export default function HowItWorksSection({ visibleElements }: HowItWorksSection
                       {/* Minimalistic Visual Container */}
                       <div className="relative bg-gray-900/30 border border-gray-800/50 rounded-xl p-5 sm:p-6 overflow-hidden w-full">
                         {/* Clean Visual Placeholder */}
-                        <div className="aspect-video bg-gray-900/50 rounded-lg flex items-center justify-center relative w-full">
+                        <div className="aspect-video bg-gray-900/50 rounded-lg flex items-center justify-center relative w-full overflow-hidden">
                           {step.visualType === 'screenshot' ? (
                             <div className="text-center">
                               <div className={`w-10 h-10 mx-auto mb-2 ${colors.bg} ${colors.border} border rounded-lg flex items-center justify-center`}>
@@ -197,14 +248,17 @@ export default function HowItWorksSection({ visibleElements }: HowItWorksSection
                               <p className="text-gray-500 text-xs">Step {step.id}</p>
                             </div>
                           ) : step.visualType === 'video' ? (
-                            <div className="text-center">
-                              <div className={`w-12 h-12 mx-auto mb-3 ${colors.bg} ${colors.border} border rounded-full flex items-center justify-center`}>
-                                <svg className={`w-4 h-4 ${colors.text}`} fill="currentColor" viewBox="0 0 24 24">
-                                  <path d="M8 5v14l11-7z"/>
-                                </svg>
-                              </div>
-                              <p className="text-gray-500 text-xs">Step {step.id}</p>
-                            </div>
+                            <video
+                              ref={(el) => {
+                                videoRefs.current[index] = el;
+                              }}
+                              src={step.visualContent}
+                              loop
+                              muted
+                              playsInline
+                              preload="metadata"
+                              className="w-full h-full object-cover rounded-lg"
+                            />
                           ) : (
                             <div className="text-center">
                               <div className={`w-10 h-10 mx-auto mb-2 ${colors.bg} ${colors.border} border rounded-lg flex items-center justify-center`}>
