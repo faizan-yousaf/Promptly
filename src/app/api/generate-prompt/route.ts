@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { generatePromptResponse, PromptRequest, getModelStatus } from '@/lib/ai';
 import { PromptOptimizer } from '@/lib/prompt-optimizer';
-// import { auth } from '@clerk/nextjs/server'; // Temporarily disabled for testing
+import { auth } from '@clerk/nextjs/server';
 
 // Rate limiting storage (in production, use Redis or a proper rate limiter)
 const requestTracker = new Map<string, { count: number; resetTime: number }>();
